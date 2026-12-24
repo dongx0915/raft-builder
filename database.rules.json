@@ -1,0 +1,23 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "rooms": {
+      "$roomId": {
+        ".read": true,
+        ".write": "$roomId.matches(/^[A-Z0-9_-]{4,24}$/)",
+        "meta": {
+          ".validate": "newData.hasChildren(['title', 'createdAt']) && newData.child('title').isString() && newData.child('title').val().length <= 80"
+        },
+        "state": {
+          ".validate": "newData.hasChildren(['payload', 'updatedAt']) && newData.child('payload').isString() && newData.child('payload').val().length <= 500000"
+        },
+        "presence": {
+          "$clientId": {
+            ".validate": "!newData.exists() || (newData.hasChildren(['name', 'joinedAt']) && newData.child('name').isString() && newData.child('name').val().length <= 32)"
+          }
+        }
+      }
+    }
+  }
+}

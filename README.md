@@ -4,9 +4,16 @@ GitHub Pages 정적 호스팅을 지원하는 Raft (Final Chapter 1.0) 2D/3D 건
 
 ## 주요 기능
 - **2D 건축 / 평면 도면(PNG) / 3D WebGL 뷰(Three.js)** 지원
-- **58종 전 카탈로그 실제 Raft 3D 모델 (`./models/*.glb`)** 내장 및 자동 로드 (`./models/manifest.json`)
+- **래프트 동일 3D 자동 적층**: 층 선택 없이 커서가 가리키는 바닥·기둥·벽·지붕 위에 바로 쌓기
+- **실시간 협동 건축 방 (Firebase Realtime Database)**: 방 ID/공유 링크, 실시간 동기화, 접속자 닉네임·인원 표시, 자동/수동 클라우드 저장, 선택적 편집 비밀번호(구경 전용 모드)
+- **58종 전 카탈로그 실제 Raft 3D 모델 (`./models/*.glb`) & 인게임 아이콘 (`./icons/*.png`)**
 - **배치 규칙 검증**: 고정식 닻(`water_hole`), 엔진·전기 정수기(`hybrid_water`), 층/벽부착/수집 그물 규칙
-- **자동 재료 계산기(BOM)** 및 **내장 회귀 테스트 스위트(24종)**
+- **자동 재료 계산기(BOM)**, **`.json` 파일 백업/불러오기**, **내장 회귀 테스트 스위트(36종)**
+
+## 협동 방(Firebase) 연결 설정
+1. [Firebase 콘솔](https://console.firebase.google.com/)에서 무료(Spark) 프로젝트 생성 → **Realtime Database** 생성
+2. **규칙(Rules)** 탭에 `database.rules.json` 내용 붙여넣기 후 게시
+3. 프로젝트 설정 → 내 앱(웹)에서 발급받은 `firebaseConfig`를 `firebase-config.js`에 입력 후 푸시
 
 ## 로컬 실행
 ```powershell
