@@ -1,0 +1,2537 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<title>래프트 건축 플래너 (Raft Architect)</title>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js" onerror="(function(){var s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js';document.head.appendChild(s);})();"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+<style>
+  :root {
+    --bg: #0d1926;
+    --panel: #152536;
+    --panel-2: #1c3147;
+    --border: #243b53;
+    --text: #e6f0fa;
+    --muted: #8aa4bf;
+    --amber: #f59e0b;
+    --cyan: #38bdf8;
+    --aqua: #06b6d4;
+    --green: #22c55e;
+    --red: #ef4444;
+    --safe-top: env(safe-area-inset-top, 0px);
+    --safe-bot: env(safe-area-inset-bottom, 0px);
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0; width: 100%; height: 100dvh; overflow: hidden;
+    background: var(--bg); color: var(--text);
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Malgun Gothic', sans-serif;
+    font-size: 13px; user-select: none;
+  }
+  button, input, select { font-family: inherit; color: inherit; }
+  button { cursor: pointer; border: none; background: none; }
+
+  #app { display: flex; flex-direction: column; width: 100%; height: 100dvh; padding-top: var(--safe-top); }
+
+  /* Header */
+  header {
+    height: 52px; flex: 0 0 52px; display: flex; align-items: center; justify-content: space-between;
+    padding: 0 12px; gap: 8px; background: var(--panel); border-bottom: 1px solid var(--border); z-index: 30;
+  }
+  .brand { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 14px; letter-spacing: -0.02em; white-space: nowrap; }
+  .brand-badge {
+    width: 30px; height: 30px; border-radius: 8px; background: linear-gradient(135deg, #0284c7, #0369a1);
+    display: flex; align-items: center; justify-content: center; color: #fff; box-shadow: 0 2px 8px rgba(2,132,199,0.4);
+  }
+  .seg-tabs { display: flex; background: var(--bg); padding: 3px; border-radius: 9px; border: 1px solid var(--border); gap: 2px; }
+  .seg-btn {
+    display: inline-flex; align-items: center; gap: 5px; padding: 6px 11px; border-radius: 7px;
+    font-size: 12px; font-weight: 700; color: var(--muted); transition: 0.15s; white-space: nowrap;
+  }
+  .seg-btn.active { background: var(--cyan); color: #062033; box-shadow: 0 1px 6px rgba(56,189,248,0.35); }
+  .hdr-actions { display: flex; align-items: center; gap: 5px; }
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+    padding: 7px 10px; border-radius: 8px; font-size: 12px; font-weight: 600;
+    background: var(--panel-2); border: 1px solid var(--border); color: var(--text); transition: 0.15s; white-space: nowrap;
+  }
+  .btn:hover { border-color: var(--cyan); color: #fff; }
+  .btn.active, .btn.primary { background: var(--amber); border-color: var(--amber); color: #1a1204; }
+  .btn.cyan { background: var(--cyan); border-color: var(--cyan); color: #062033; }
+  .btn.danger { background: rgba(239,68,68,0.16); border-color: rgba(239,68,68,0.5); color: #fca5a5; }
+  .btn.sm { padding: 5px 8px; font-size: 11px; }
+  .btn.icon-only { padding: 7px; width: 32px; height: 32px; }
+  .mob-only { display: none !important; }
+
+  /* Workspace */
+  .workspace { flex: 1 1 0%; min-height: 0; display: flex; position: relative; overflow: hidden; }
+
+  /* Left Catalog Panel */
+  .panel-left {
+    width: 286px; flex: 0 0 286px; background: var(--panel); border-right: 1px solid var(--border);
+    display: flex; flex-direction: column; min-height: 0; z-index: 20;
+  }
+  .panel-head {
+    padding: 10px 12px; border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between; font-weight: 700; font-size: 12px; color: var(--muted);
+  }
+  .search-wrap { padding: 8px 10px 6px; }
+  .search-input {
+    width: 100%; padding: 7px 10px; border-radius: 8px; background: var(--bg);
+    border: 1px solid var(--border); color: var(--text); font-size: 12px; outline: none;
+  }
+  .search-input:focus { border-color: var(--cyan); }
+  .cat-pills {
+    display: flex; gap: 5px; padding: 4px 10px 8px; overflow-x: auto; flex-shrink: 0; scrollbar-width: none;
+  }
+  .cat-pills::-webkit-scrollbar { display: none; }
+  .cat-pill {
+    flex: 0 0 auto; padding: 5px 9px; border-radius: 99px; font-size: 11px; font-weight: 600;
+    background: var(--bg); border: 1px solid var(--border); color: var(--muted);
+  }
+  .cat-pill.active { background: var(--cyan); border-color: var(--cyan); color: #062033; }
+  .catalog-scroll {
+    flex: 1 1 0%; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch;
+    padding: 6px 10px 16px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 7px; align-content: start;
+  }
+  .item-card {
+    background: var(--panel-2); border: 1px solid var(--border); border-radius: 9px;
+    padding: 7px 6px 6px; display: flex; flex-direction: column; align-items: center; gap: 4px;
+    text-align: center; transition: 0.14s; position: relative;
+  }
+  .item-card:hover { border-color: var(--cyan); transform: translateY(-1px); }
+  .item-card.selected { border-color: var(--amber); background: rgba(245,158,11,0.14); box-shadow: 0 0 0 1px var(--amber); }
+  .item-thumb { width: 44px; height: 44px; padding: 3px; border-radius: 7px; background: #0c1b29; border: 1px solid rgba(255,255,255,0.08); object-fit: contain; }
+  .item-name { font-size: 11px; font-weight: 700; line-height: 1.2; color: var(--text); word-break: keep-all; }
+  .item-size {
+    position: absolute; top: 4px; right: 4px; font-size: 9px; font-weight: 800;
+    padding: 1px 4px; border-radius: 4px; background: rgba(13,25,38,0.88); color: var(--cyan); border: 1px solid var(--border);
+  }
+  .rule-tag {
+    font-size: 9px; font-weight: 700; padding: 1px 5px; border-radius: 99px;
+    background: rgba(148,163,184,0.14); color: var(--muted); white-space: nowrap;
+  }
+  .rule-tag.water { background: rgba(6,182,212,0.18); color: #67e8f9; }
+  .rule-tag.hybrid { background: rgba(245,158,11,0.18); color: #fcd34d; }
+  .rule-tag.upper { background: rgba(168,85,247,0.2); color: #d8b4fe; }
+  .rule-tag.wall { background: rgba(34,197,94,0.16); color: #86efac; }
+
+  /* Center Viewport */
+  .viewport { flex: 1 1 0%; min-width: 0; min-height: 0; position: relative; background: #091724; overflow: hidden; }
+  .view-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+  .view-canvas.hidden { display: none; }
+
+  .top-bar {
+    position: absolute; top: 10px; left: 50%; transform: translateX(-50%); z-index: 15;
+    display: flex; align-items: center; gap: 5px; padding: 5px 8px; border-radius: 10px;
+    background: rgba(21,37,54,0.88); backdrop-filter: blur(8px); border: 1px solid var(--border);
+    max-width: calc(100% - 20px); overflow-x: auto; scrollbar-width: none;
+  }
+  .top-bar::-webkit-scrollbar { display: none; }
+  .top-bar.hidden { display: none; }
+  .bar-sep { width: 1px; height: 18px; background: var(--border); flex: 0 0 1px; margin: 0 2px; }
+  .slicer-wrap { display: flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 700; color: var(--cyan); white-space: nowrap; padding: 0 4px; }
+  .slicer-wrap input[type=range] { width: 64px; accent-color: var(--cyan); }
+
+  .tool-bar {
+    position: absolute; bottom: 14px; left: 50%; transform: translateX(-50%); z-index: 15;
+    display: flex; align-items: center; gap: 5px; padding: 6px 8px; border-radius: 12px;
+    background: rgba(21,37,54,0.92); backdrop-filter: blur(8px); border: 1px solid var(--border);
+    box-shadow: 0 8px 24px rgba(0,0,0,0.45); max-width: calc(100% - 16px); overflow-x: auto;
+  }
+  .tool-btn {
+    display: inline-flex; align-items: center; gap: 5px; padding: 7px 10px; border-radius: 8px;
+    font-size: 12px; font-weight: 700; color: var(--muted); transition: 0.14s; white-space: nowrap;
+  }
+  .tool-btn:hover { background: var(--panel-2); color: #fff; }
+  .tool-btn.active { background: var(--amber); color: #1a1204; }
+
+  .status-toast {
+    position: absolute; top: 58px; left: 50%; transform: translateX(-50%); z-index: 25;
+    padding: 7px 13px; border-radius: 8px; font-size: 12px; font-weight: 700;
+    background: rgba(13,25,38,0.94); border: 1px solid var(--cyan); color: #fff;
+    pointer-events: none; opacity: 0; transition: opacity 0.2s; max-width: calc(100% - 24px); text-align: center;
+  }
+  .status-toast.show { opacity: 1; }
+  .status-toast.err { border-color: var(--red); color: #fecaca; }
+
+  .sel-popover {
+    position: absolute; top: 58px; left: 12px; z-index: 18; width: 236px;
+    background: rgba(21,37,54,0.95); backdrop-filter: blur(8px); border: 1px solid var(--amber);
+    border-radius: 10px; padding: 10px; box-shadow: 0 8px 24px rgba(0,0,0,0.5); display: none;
+  }
+  .sel-popover.show { display: block; }
+  .stack-chips { display: flex; flex-wrap: wrap; gap: 4px; margin: 6px 0; }
+  .stack-chip {
+    padding: 3px 7px; border-radius: 6px; font-size: 11px; font-weight: 600;
+    background: var(--bg); border: 1px solid var(--border); color: var(--muted);
+  }
+  .stack-chip.active { background: var(--amber); color: #1a1204; border-color: var(--amber); }
+
+  /* Right Panel */
+  .panel-right {
+    width: 288px; flex: 0 0 288px; background: var(--panel); border-left: 1px solid var(--border);
+    display: flex; flex-direction: column; min-height: 0; z-index: 20;
+  }
+  .card-sec { border-bottom: 1px solid var(--border); padding: 10px 12px; flex-shrink: 0; }
+  .card-sec.grow { flex: 1 1 0%; min-height: 0; display: flex; flex-direction: column; border-bottom: none; }
+  .sec-title {
+    display: flex; align-items: center; justify-content: space-between;
+    font-size: 11px; font-weight: 800; color: var(--muted); text-transform: uppercase; margin-bottom: 8px;
+  }
+  .floor-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 5px; }
+  .floor-btn {
+    padding: 7px 0; border-radius: 7px; font-size: 12px; font-weight: 800;
+    background: var(--bg); border: 1px solid var(--border); color: var(--muted);
+  }
+  .floor-btn.active { background: var(--cyan); border-color: var(--cyan); color: #062033; }
+  .bom-list { flex: 1 1 0%; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; display: flex; flex-direction: column; gap: 5px; }
+  .bom-row {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 6px 8px; border-radius: 7px; background: var(--bg); border: 1px solid rgba(36,59,83,0.7); font-size: 12px;
+  }
+  .bom-qty { font-weight: 800; color: var(--amber); }
+
+  /* Mobile UI */
+  .mob-sel-pill {
+    display: none; position: absolute; right: 10px; bottom: 68px; z-index: 16;
+    align-items: center; gap: 7px; padding: 5px 10px 5px 6px; border-radius: 99px;
+    background: rgba(21,37,54,0.94); border: 1px solid var(--amber); box-shadow: 0 4px 16px rgba(0,0,0,0.45);
+  }
+  .mob-sel-pill img { width: 26px; height: 26px; border-radius: 6px; background: #0c1b29; }
+  .mob-nav {
+    display: none; flex: 0 0 auto; background: var(--panel); border-top: 1px solid var(--border);
+    padding: 6px 8px calc(6px + var(--safe-bot)); justify-content: space-around; z-index: 30;
+  }
+  .mob-tab {
+    display: flex; flex-direction: column; align-items: center; gap: 3px;
+    padding: 4px 12px; border-radius: 8px; font-size: 10px; font-weight: 700; color: var(--muted);
+  }
+  .mob-tab.active { color: var(--cyan); background: rgba(56,189,248,0.12); }
+  .sheet-backdrop { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 35; }
+  .sheet-backdrop.show { display: block; }
+  .sheet-head {
+    display: none; align-items: center; justify-content: space-between;
+    padding: 8px 12px; border-bottom: 1px solid var(--border); flex-shrink: 0;
+  }
+
+  /* Modals & Tables */
+  .modal-bg {
+    display: none; position: fixed; inset: 0; background: rgba(5,12,20,0.75); z-index: 60;
+    align-items: center; justify-content: center; padding: 14px;
+  }
+  .modal-bg.show { display: flex; }
+  .modal-box {
+    width: 100%; max-width: 580px; max-height: 86dvh; background: var(--panel);
+    border: 1px solid var(--border); border-radius: 14px; display: flex; flex-direction: column; overflow: hidden;
+    box-shadow: 0 18px 48px rgba(0,0,0,0.6);
+  }
+  .modal-hdr {
+    padding: 12px 14px; border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between; font-weight: 800; font-size: 14px;
+  }
+  .modal-body { padding: 14px; overflow-y: auto; flex: 1 1 auto; display: flex; flex-direction: column; gap: 10px; }
+  .modal-ftr { padding: 10px 14px; border-top: 1px solid var(--border); display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap; }
+  textarea.code-box {
+    width: 100%; min-height: 150px; background: var(--bg); border: 1px solid var(--border);
+    border-radius: 8px; padding: 10px; color: #bae6fd; font-family: monospace; font-size: 11px; resize: vertical;
+  }
+  .spec-table { width: 100%; border-collapse: collapse; font-size: 11px; }
+  .spec-table th, .spec-table td { padding: 7px 6px; border-bottom: 1px solid var(--border); text-align: left; }
+  .spec-table th { color: var(--cyan); font-weight: 800; position: sticky; top: 0; background: var(--panel); }
+  .test-suite { background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; }
+  .test-suite-title { font-weight: 800; font-size: 12px; color: var(--cyan); margin-bottom: 5px; }
+  .test-row { font-size: 11px; padding: 2px 0; display: flex; gap: 6px; }
+  .test-row.pass { color: #86efac; }
+  .test-row.fail { color: #fca5a5; }
+  .webgl-warn {
+    position: absolute; inset: 0; display: none; align-items: center; justify-content: center;
+    background: rgba(9,23,36,0.92); z-index: 12; padding: 20px; text-align: center;
+  }
+  .webgl-warn.show { display: flex; }
+
+  /* GLB Drag Overlay & Manager */
+  .glb-drop-overlay {
+    display: none; position: fixed; inset: 0; z-index: 90;
+    background: rgba(6, 24, 42, 0.86); backdrop-filter: blur(6px);
+    align-items: center; justify-content: center; padding: 24px; pointer-events: none;
+  }
+  .glb-drop-overlay.show { display: flex; }
+  .glb-drop-box {
+    border: 2px dashed var(--cyan); border-radius: 18px; padding: 36px 44px;
+    text-align: center; background: rgba(13, 37, 58, 0.85); color: #e0f2fe;
+  }
+  .glb-zone {
+    border: 2px dashed var(--border); border-radius: 10px; padding: 14px;
+    text-align: center; background: var(--bg); transition: 0.15s; cursor: pointer;
+  }
+  .glb-zone:hover { border-color: var(--cyan); background: rgba(56,189,248,0.08); }
+  .glb-item-row {
+    background: var(--bg); border: 1px solid var(--border); border-radius: 9px;
+    padding: 8px 10px; display: flex; flex-direction: column; gap: 6px;
+  }
+  .glb-row-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+  .glb-pill { font-size: 10px; font-weight: 800; padding: 2px 6px; border-radius: 99px; background: rgba(148,163,184,0.16); color: var(--muted); }
+  .glb-pill.loaded { background: rgba(34,197,94,0.18); color: #86efac; border: 1px solid rgba(34,197,94,0.4); }
+  .glb-calib { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; padding-top: 6px; border-top: 1px solid rgba(36,59,83,0.6); font-size: 11px; color: var(--muted); }
+  .glb-calib label { display: flex; align-items: center; gap: 5px; }
+  .glb-calib input[type=range] { flex: 1; min-width: 60px; accent-color: var(--cyan); }
+  .glb-unmatched { background: rgba(245,158,11,0.1); border: 1px solid rgba(245,158,11,0.45); border-radius: 9px; padding: 8px 10px; display: flex; flex-direction: column; gap: 6px; }
+  .glb-select { background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: 6px; padding: 4px 6px; font-size: 11px; }
+
+  @media (max-width: 900px) {
+    .desk-only { display: none !important; }
+    .mob-only { display: inline-flex !important; }
+    header { height: 48px; flex: 0 0 48px; padding: 0 8px; }
+    .brand span { display: none; }
+    .seg-btn { padding: 5px 10px; font-size: 11px; }
+    .panel-left, .panel-right {
+      position: fixed; left: 0; right: 0; bottom: 0; width: 100%; flex: none;
+      height: 68dvh; max-height: 82dvh; border-left: none; border-right: none;
+      border-top: 1px solid var(--cyan); border-radius: 16px 16px 0 0;
+      transform: translateY(110%); transition: transform 0.22s ease, height 0.2s ease;
+      z-index: 40; padding-bottom: var(--safe-bot);
+    }
+    .panel-left.open, .panel-right.open { transform: translateY(0); }
+    .panel-left.expanded, .panel-right.expanded { height: 82dvh; }
+    .sheet-head { display: flex; }
+    .panel-left .panel-head { display: none; }
+    .catalog-scroll { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; padding: 6px 8px 18px; }
+    .item-thumb { width: 38px; height: 38px; }
+    .item-name { font-size: 10px; }
+    .mob-nav { display: flex; }
+    .mob-sel-pill { display: flex; }
+    .tool-bar { bottom: 10px; padding: 5px 6px; gap: 3px; }
+    .tool-btn { padding: 6px 8px; font-size: 11px; }
+    .tool-btn span.lbl { display: none; }
+    .sel-popover { width: 210px; top: 54px; left: 8px; }
+  }
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <div class="brand">
+      <div class="brand-badge" id="brandBadge"></div>
+      <span>래프트 건축 플래너</span>
+    </div>
+
+    <div class="seg-tabs">
+      <button class="seg-btn active" id="tab-3d" data-testid="view-3d" onclick="setViewMode('3d')"><span class="ui-ico" data-ico="cube"></span>3D 뷰</button>
+      <button class="seg-btn" id="tab-2d" data-testid="view-2d" onclick="setViewMode('2d')"><span class="ui-ico" data-ico="grid"></span>2D 건축</button>
+      <button class="seg-btn" id="tab-bp" data-testid="view-blueprint" onclick="setViewMode('bp')"><span class="ui-ico" data-ico="map"></span>평면 도면</button>
+    </div>
+
+    <div class="hdr-actions">
+      <button class="btn sm cyan desk-only" id="btnGlb" onclick="openGlbModal()">3D 모델(GLB)</button>
+      <button class="btn sm desk-only" onclick="openSpecModal()">규격표</button>
+      <button class="btn sm active desk-only" id="btnRule" onclick="toggleRules()">규칙 ON</button>
+      <button class="btn sm desk-only" onclick="loadSampleRaft()">샘플</button>
+      <button class="btn sm desk-only" onclick="openSaveModal()">저장/불러오기</button>
+      <button class="btn sm desk-only" onclick="openTestModal()">테스트</button>
+      <button class="btn icon-only mob-only" onclick="openModal('moreModal')" aria-label="더보기"><span class="ui-ico" data-ico="more"></span></button>
+    </div>
+  </header>
+
+  <div class="workspace">
+    <!-- Left Catalog -->
+    <aside class="panel-left" id="panelCatalog">
+      <div class="sheet-head">
+        <strong style="font-size:13px;">아이템 카탈로그</strong>
+        <div style="display:flex;gap:6px;">
+          <button class="btn sm" id="btnExpandCat" onclick="toggleSheetExpand('panelCatalog','btnExpandCat')">크게 보기</button>
+          <button class="btn sm" onclick="closeSheets()">닫기</button>
+        </div>
+      </div>
+      <div class="panel-head">
+        <span>아이템 카탈로그</span>
+        <span id="catCount" style="color:var(--cyan);">0</span>
+      </div>
+      <div class="search-wrap">
+        <input type="text" id="searchInput" class="search-input" placeholder="검색 (예: 고정식 닻, 엔진, 전기 정수기...)" oninput="renderCatalog()" />
+      </div>
+      <div class="cat-pills" id="catPills"></div>
+      <div class="catalog-scroll" id="catalogGrid" data-testid="catalog-scroll"></div>
+    </aside>
+
+    <!-- Center Viewport -->
+    <main class="viewport" id="viewport">
+      <canvas id="canvas3D" class="view-canvas" data-testid="canvas-3d"></canvas>
+      <canvas id="canvas2D" class="view-canvas hidden" data-testid="canvas-2d"></canvas>
+      <canvas id="canvasBP" class="view-canvas hidden" data-testid="canvas-blueprint"></canvas>
+
+      <div class="webgl-warn" id="webglWarn">
+        <div>
+          <h3 style="margin:0 0 8px;color:var(--amber);">3D WebGL을 초기화할 수 없습니다</h3>
+          <p style="margin:0 0 12px;color:var(--muted);font-size:12px;">2D 건축 및 평면 도면은 정상 사용 가능합니다.</p>
+          <button class="btn cyan" onclick="setViewMode('2d')">2D 건축 뷰로 전환</button>
+        </div>
+      </div>
+
+      <div class="top-bar" id="bar3D">
+        <button class="btn sm" onclick="Raft3D.setPreset('iso')">쿼터뷰</button>
+        <button class="btn sm" onclick="Raft3D.setPreset('front')">정면</button>
+        <button class="btn sm" onclick="Raft3D.setPreset('side')">측면</button>
+        <button class="btn sm" onclick="Raft3D.setPreset('top')">탑뷰</button>
+        <div class="bar-sep"></div>
+        <button class="btn sm" onclick="Raft3D.zoomBy(-2.2)">+</button>
+        <button class="btn sm" onclick="Raft3D.zoomBy(2.2)">-</button>
+        <button class="btn sm" onclick="Raft3D.resetCamera()">초기화</button>
+        <div class="bar-sep"></div>
+        <div class="slicer-wrap">
+          <span>표시 <b id="lblMaxFloor">6F</b></span>
+          <input type="range" id="maxFloorSlider" min="1" max="6" value="6" oninput="setMaxVisibleFloor(this.value)" />
+        </div>
+      </div>
+
+      <div class="top-bar hidden" id="barBP">
+        <span style="font-size:12px;font-weight:700;color:var(--cyan);padding:0 6px;" id="bpFloorLabel">1층 평면 도면</span>
+        <button class="btn sm cyan" onclick="downloadBlueprintPNG()">PNG 저장</button>
+      </div>
+
+      <div class="status-toast" id="statusToast"></div>
+
+      <div class="sel-popover" id="selPopover">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <strong id="popTitle" style="font-size:12px;color:var(--amber);">선택됨</strong>
+          <button class="btn sm" style="padding:2px 6px;" onclick="clearSelection()">X</button>
+        </div>
+        <div id="popMeta" style="font-size:11px;color:var(--muted);margin-top:2px;"></div>
+        <div class="stack-chips" id="popStack"></div>
+        <div style="display:flex;gap:5px;margin-top:8px;">
+          <button class="btn sm" style="flex:1;" onclick="rotateSelected()">회전(R)</button>
+          <button class="btn sm" style="flex:1;" onclick="cloneSelected()">복제</button>
+          <button class="btn sm danger" style="flex:1;" onclick="deleteSelected()">삭제</button>
+        </div>
+      </div>
+
+      <button class="mob-sel-pill" id="mobSelPill" onclick="openMobileSheet('catalog')">
+        <img id="mobSelImg" alt="" />
+        <span id="mobSelName" style="font-size:11px;font-weight:700;color:#fff;">나무 기초</span>
+      </button>
+
+      <div class="tool-bar">
+        <button class="tool-btn" id="tool-pan" onclick="setTool('pan')"><span class="ui-ico" data-ico="move"></span><span class="lbl">회전/이동</span></button>
+        <button class="tool-btn active" id="tool-place" onclick="setTool('place')"><span class="ui-ico" data-ico="plus"></span><span class="lbl">배치</span></button>
+        <button class="tool-btn" id="tool-select" onclick="setTool('select')"><span class="ui-ico" data-ico="cursor"></span><span class="lbl">선택</span></button>
+        <button class="tool-btn" id="tool-erase" onclick="setTool('erase')"><span class="ui-ico" data-ico="trash"></span><span class="lbl">삭제</span></button>
+        <div class="bar-sep"></div>
+        <button class="tool-btn" onclick="rotateBrush()"><span class="ui-ico" data-ico="rotate"></span><span class="lbl" id="lblRot">0°</span></button>
+        <button class="tool-btn" onclick="undoAction()"><span class="ui-ico" data-ico="undo"></span><span class="lbl">취소</span></button>
+      </div>
+    </main>
+
+    <!-- Right Panel -->
+    <aside class="panel-right" id="panelRight">
+      <div class="sheet-head">
+        <strong id="rightSheetTitle" style="font-size:13px;">층 관리 & 재료</strong>
+        <div style="display:flex;gap:6px;">
+          <button class="btn sm" id="btnExpandRight" onclick="toggleSheetExpand('panelRight','btnExpandRight')">크게 보기</button>
+          <button class="btn sm" onclick="closeSheets()">닫기</button>
+        </div>
+      </div>
+
+      <div class="card-sec" id="secFloors">
+        <div class="sec-title">
+          <span>편집 층 선택</span>
+          <span id="lblCurFloor" style="color:var(--cyan);">1층 편집 중</span>
+        </div>
+        <div class="floor-grid" id="floorGrid"></div>
+      </div>
+
+      <div class="card-sec" id="secInspector">
+        <div class="sec-title">
+          <span>선택 항목 인스펙터</span>
+          <span id="inspCoord" style="color:var(--amber);">-</span>
+        </div>
+        <div id="inspBody" style="font-size:12px;color:var(--muted);">캔버스에서 아이템을 클릭해 선택하세요.</div>
+      </div>
+
+      <div class="card-sec grow" id="secBOM">
+        <div class="sec-title">
+          <span>필요 재료 (BOM)</span>
+          <div style="display:flex;gap:4px;">
+            <button class="btn sm active" id="bomAllBtn" onclick="setBomScope('all')">전체</button>
+            <button class="btn sm" id="bomCurBtn" onclick="setBomScope('current')">현재층</button>
+            <button class="btn sm" onclick="copyBOM()">복사</button>
+          </div>
+        </div>
+        <div class="bom-list" id="bomList"></div>
+      </div>
+    </aside>
+  </div>
+
+  <nav class="mob-nav">
+    <button class="mob-tab" id="mobTab-catalog" onclick="openMobileSheet('catalog')"><span class="ui-ico" data-ico="box"></span>아이템</button>
+    <button class="mob-tab" id="mobTab-floors" onclick="openMobileSheet('floors')"><span class="ui-ico" data-ico="layers"></span>층 관리</button>
+    <button class="mob-tab" id="mobTab-bom" onclick="openMobileSheet('bom')"><span class="ui-ico" data-ico="list"></span>재료(BOM)</button>
+  </nav>
+</div>
+
+<div class="sheet-backdrop" id="sheetBackdrop" onclick="closeSheets()"></div>
+
+<div class="glb-drop-overlay" id="glbDropOverlay">
+  <div class="glb-drop-box">
+    <div style="font-size:16px;font-weight:800;margin-bottom:6px;color:var(--cyan);">.GLB 3D 모델 파일 놓기</div>
+    <div style="font-size:12px;color:var(--muted);">여러 개의 .glb 파일을 놓으면 파일명 기준으로 자동 매핑되어 브라우저에 영구 저장됩니다.</div>
+  </div>
+</div>
+
+<!-- Mobile More Modal -->
+<div class="modal-bg" id="moreModal" onclick="if(event.target===this)closeModal('moreModal')">
+  <div class="modal-box" style="max-width:340px;">
+    <div class="modal-hdr"><span>설정 및 도구</span><button class="btn sm" onclick="closeModal('moreModal')">닫기</button></div>
+    <div class="modal-body">
+      <button class="btn cyan" onclick="closeModal('moreModal');openGlbModal()">3D 모델(GLB) 관리</button>
+      <button class="btn" onclick="closeModal('moreModal');openSpecModal()">전체 아이템 규격표</button>
+      <button class="btn" id="btnRuleMob" onclick="toggleRules()">래프트 배치 규칙: ON</button>
+      <button class="btn" onclick="loadSampleRaft();closeModal('moreModal')">2층 샘플 뗏목 불러오기</button>
+      <button class="btn" onclick="closeModal('moreModal');openSaveModal()">저장 / JSON 불러오기</button>
+      <button class="btn" onclick="closeModal('moreModal');openTestModal()">회귀 테스트 실행</button>
+      <button class="btn danger" onclick="clearAllFloors();closeModal('moreModal')">전체 초기화</button>
+    </div>
+  </div>
+</div>
+
+<!-- Spec Table Modal -->
+<div class="modal-bg" id="specModal" onclick="if(event.target===this)closeModal('specModal')">
+  <div class="modal-box" style="max-width:720px;">
+    <div class="modal-hdr"><span>래프트 아이템 규격 & 설치 규칙표</span><button class="btn sm" onclick="closeModal('specModal')">닫기</button></div>
+    <div class="modal-body">
+      <input type="text" id="specSearch" class="search-input" placeholder="규격표 검색 (예: 닻, 엔진, 바다, 2층...)" oninput="renderSpecTable()" />
+      <div style="overflow:auto;max-height:58dvh;">
+        <table class="spec-table">
+          <thead><tr><th>아이템</th><th>크기</th><th>설치 방식</th><th>필요 재료</th></tr></thead>
+          <tbody id="specTbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- GLB Manager Modal -->
+<div class="modal-bg" id="glbModal" onclick="if(event.target===this)closeModal('glbModal')">
+  <div class="modal-box" style="max-width:600px;">
+    <div class="modal-hdr"><span>커스텀 3D 모델 (.GLB) 관리</span><button class="btn sm" onclick="closeModal('glbModal')">닫기</button></div>
+    <div class="modal-body">
+      <div class="glb-zone" onclick="document.getElementById('glbFileInput').click()">
+        <div style="font-weight:800;color:var(--cyan);margin-bottom:4px;">.GLB 파일 드래그 또는 클릭해서 선택 (다중 선택 가능)</div>
+        <div style="font-size:11px;color:var(--muted);">예: <code>engine.glb</code>, <code>anchor.glb</code>, <code>purifier_elec.glb</code> → IndexedDB 자동 영구 저장</div>
+        <input type="file" id="glbFileInput" accept=".glb,.gltf" multiple hidden onchange="GlbManager.handleFiles(this.files);this.value='';" />
+      </div>
+      <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;padding:6px 8px;background:var(--bg);border-radius:8px;border:1px solid var(--border);">
+        <span id="glbSummaryBadge" style="font-size:12px;font-weight:800;color:var(--amber);">적용된 GLB 모델: 0개</span>
+        <div style="display:flex;gap:5px;flex-wrap:wrap;align-items:center;">
+          <label style="display:inline-flex;align-items:center;gap:4px;font-size:11px;color:var(--muted);cursor:pointer;">
+            <input type="checkbox" id="glbAutoLoadChk" onchange="GlbManager.setAutoLoadStatic(this.checked)" /> 시작 시 ./models/ 자동 로드
+          </label>
+          <button class="btn sm" onclick="GlbManager.loadFromStaticFolder(false)">./models/ 불러오기</button>
+          <button class="btn sm" onclick="GlbManager.copyMappingTable()">매핑표 복사</button>
+          <button class="btn sm danger" onclick="GlbManager.clearAll()">전체 초기화</button>
+        </div>
+      </div>
+      <div id="glbUnmatchedWrap" style="display:none;"></div>
+      <div id="glbItemList" style="display:flex;flex-direction:column;gap:6px;max-height:42dvh;overflow-y:auto;"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Save / Load Modal -->
+<div class="modal-bg" id="saveModal" onclick="if(event.target===this)closeModal('saveModal')">
+  <div class="modal-box">
+    <div class="modal-hdr"><span>설계도 저장 / 불러오기 (JSON)</span><button class="btn sm" onclick="closeModal('saveModal')">닫기</button></div>
+    <div class="modal-body">
+      <textarea id="jsonArea" class="code-box"></textarea>
+    </div>
+    <div class="modal-ftr">
+      <button class="btn" onclick="copyTextFallback(document.getElementById('jsonArea').value,'JSON이 복사되었습니다.')">JSON 복사</button>
+      <button class="btn cyan" onclick="importJSON()">불러오기</button>
+      <button class="btn danger" onclick="clearAllFloors();closeModal('saveModal')">전체 비우기</button>
+    </div>
+  </div>
+</div>
+
+<!-- Test Modal -->
+<div class="modal-bg" id="testModal" onclick="if(event.target===this)closeModal('testModal')">
+  <div class="modal-box">
+    <div class="modal-hdr"><span>내장 회귀 테스트 (RaftArchitectTests)</span><button class="btn sm" onclick="closeModal('testModal')">닫기</button></div>
+    <div class="modal-body">
+      <div id="testSummary" style="display:flex;justify-content:space-between;align-items:center;padding:8px 10px;background:var(--bg);border-radius:8px;border:1px solid var(--border);"></div>
+      <div id="testSuites" style="display:flex;flex-direction:column;gap:8px;"></div>
+    </div>
+    <div class="modal-ftr">
+      <button class="btn" onclick="runAndRenderTests()">다시 실행</button>
+      <button class="btn cyan" onclick="copyTestResultsJSON()">결과 JSON 복사</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ============================================================================
+   1. INLINE STROKE SVG ICONS (ZERO EMOJIS)
+   ============================================================================ */
+const UI_SVG = {
+  logo: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 18c2 1.5 4 1.5 6 0s4-1.5 6 0 4 1.5 6 0"/><path d="M5 14h14l-1.5 3h-11z"/><path d="M12 14V4l6 6h-6"/></svg>`,
+  cube: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l9 5-9 5-9-5 9-5z"/><path d="M3 7v10l9 5 9-5V7"/><path d="M12 12v10"/></svg>`,
+  grid: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>`,
+  map: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/><line x1="9" y1="3" x2="9" y2="18"/><line x1="15" y1="6" x2="15" y2="21"/></svg>`,
+  more: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="5" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="12" cy="19" r="1.5"/></svg>`,
+  move: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="5 9 2 12 5 15"/><polyline points="9 5 12 2 15 5"/><polyline points="15 19 12 22 9 19"/><polyline points="19 9 22 12 19 15"/><line x1="2" y1="12" x2="22" y2="12"/><line x1="12" y1="2" x2="12" y2="22"/></svg>`,
+  plus: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>`,
+  cursor: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4l7 16 2.5-6.5L20 11 4 4z"/></svg>`,
+  trash: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/></svg>`,
+  rotate: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><polyline points="21 3 21 8 16 8"/></svg>`,
+  undo: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 14 4 9 9 4"/><path d="M20 20v-7a4 4 0 0 0-4-4H4"/></svg>`,
+  box: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>`,
+  layers: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>`,
+  list: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/></svg>`
+};
+
+/* ============================================================================
+   2. COMPLETE RAFT (FINAL CHAPTER 1.0) AUDITED CATALOG & PLACEMENT RULES
+   ============================================================================ */
+const GRID_SIZE = 24;
+const FLOOR_H = 1.6;
+const MAX_FLOORS = 6; // 0..5 (displayed as 1F..6F)
+
+const MATS = {
+  plank: '판자', plastic: '플라스틱', palm: '야자잎', scrap: '고철', nail: '못', rope: '로프',
+  stone: '돌', brick: '건조벽돌', clay: '점토', dirt: '흙', hinge: '경첩', bolt: '볼트',
+  glass: '유리', metal: '금속주괴', copper: '구리주괴', circuit: '회로기판', titanium: '티타늄주괴'
+};
+
+const CATEGORIES = [
+  { id: 'all', name: '전체' },
+  { id: 'struct', name: '건축/구조' },
+  { id: 'nav', name: '항해/동력' },
+  { id: 'surv', name: '물/요리' },
+  { id: 'craft', name: '제작/연료' },
+  { id: 'farm', name: '농사/보관' }
+];
+
+const RULE_META = {
+  water_level: { label: '1층 수면', cls: 'water' },
+  water_hole: { label: '빈 바다 2×2', cls: 'water' },
+  hybrid_water: { label: '기초+바다', cls: 'hybrid' },
+  upper_floor: { label: '2층+ 바닥', cls: 'upper' },
+  pillar: { label: '기둥', cls: '' },
+  wall: { label: '바닥 테두리', cls: 'wall' },
+  wall_attach: { label: '벽 부착', cls: 'wall' },
+  roof: { label: '2층+ 지붕', cls: 'upper' },
+  floor: { label: '바닥 위', cls: '' },
+  upper_only: { label: '2층 이상', cls: 'upper' }
+};
+
+const ITEMS = [
+  // 1. water_level (Floor 0 only)
+  { id: 'foundation', name: '나무 기초', cat: 'struct', layer: 'base', placeRule: 'water_level', walkable: true, w: 1, h: 1, cost: { plank: 2, plastic: 2 } },
+  { id: 'tri_foundation', name: '삼각형 기초', cat: 'struct', layer: 'base', placeRule: 'water_level', walkable: true, w: 1, h: 1, cost: { plank: 1, plastic: 1 } },
+  { id: 'reinforced', name: '강화 기초', cat: 'struct', layer: 'base', placeRule: 'water_level', walkable: true, w: 1, h: 1, cost: { plank: 2, plastic: 2, metal: 1, nail: 2 } },
+  { id: 'net', name: '수집 그물', cat: 'struct', layer: 'base', placeRule: 'water_level', walkable: false, w: 1, h: 1, cost: { plank: 4, rope: 6, nail: 2 } },
+  { id: 'adv_net', name: '고급 수집 그물', cat: 'struct', layer: 'base', placeRule: 'water_level', walkable: false, w: 1, h: 1, cost: { plank: 4, rope: 6, titanium: 1, nail: 2 } },
+
+  // 2. water_hole (Floor 0 only, ALL 2x2 open ocean, adjacent to foundation)
+  { id: 'anchor', name: '고정식 닻', cat: 'nav', layer: 'object', placeRule: 'water_hole', w: 2, h: 2, cost: { plank: 10, rope: 6, metal: 4, hinge: 1 } },
+  { id: 'adv_anchor', name: '고급 고정식 닻', cat: 'nav', layer: 'object', placeRule: 'water_hole', w: 2, h: 2, cost: { titanium: 4, metal: 4, circuit: 1, bolt: 4 } },
+
+  // 3. hybrid_water (Floor 0 only, per-cell foundation vs open water)
+  {
+    id: 'engine', name: '엔진', cat: 'nav', layer: 'object', placeRule: 'hybrid_water', w: 3, h: 2,
+    cellMask: [
+      ['foundation', 'foundation', 'foundation'], // ly=0: 보일러·본체
+      ['water', 'water', 'water']                 // ly=1: 외륜(패들휠) 바다
+    ],
+    cost: { plank: 20, metal: 6, rope: 5, circuit: 1 }
+  },
+  {
+    id: 'purifier_elec', name: '전기 정수기', cat: 'surv', layer: 'object', placeRule: 'hybrid_water', w: 2, h: 1,
+    cellMask: [
+      ['foundation', 'water'] // (0,0): 본체 기초, (1,0): 해수 흡입 파이프 바다
+    ],
+    cost: { metal: 6, plastic: 6, glass: 4, circuit: 2, titanium: 2 }
+  },
+
+  // 4. upper_floor (Floor 1+ only)
+  { id: 'floor', name: '나무 바닥', cat: 'struct', layer: 'base', placeRule: 'upper_floor', walkable: true, w: 1, h: 1, cost: { plank: 2 } },
+  { id: 'tri_floor', name: '삼각형 바닥', cat: 'struct', layer: 'base', placeRule: 'upper_floor', walkable: true, w: 1, h: 1, cost: { plank: 1 } },
+
+  // 5. pillar
+  { id: 'pillar', name: '나무 기둥', cat: 'struct', layer: 'pillar', placeRule: 'pillar', w: 1, h: 1, cost: { plank: 2 } },
+  { id: 'half_pillar', name: '나무 반기둥', cat: 'struct', layer: 'pillar', placeRule: 'pillar', w: 1, h: 1, cost: { plank: 1 } },
+
+  // 6. wall (edge N/E/S/W)
+  { id: 'wall', name: '나무 벽', cat: 'struct', layer: 'edge', placeRule: 'wall', w: 1, h: 1, cost: { plank: 2 } },
+  { id: 'half_wall', name: '나무 반벽', cat: 'struct', layer: 'edge', placeRule: 'wall', w: 1, h: 1, cost: { plank: 1 } },
+  { id: 'window', name: '나무 창문', cat: 'struct', layer: 'edge', placeRule: 'wall', w: 1, h: 1, cost: { plank: 2 } },
+  { id: 'door', name: '나무 문', cat: 'struct', layer: 'edge', placeRule: 'wall', w: 1, h: 1, cost: { plank: 3 } },
+  { id: 'railing', name: '난간', cat: 'struct', layer: 'edge', placeRule: 'wall', w: 1, h: 1, cost: { plank: 2 } },
+  { id: 'ladder', name: '사다리', cat: 'struct', layer: 'edge', placeRule: 'wall', w: 1, h: 1, cost: { plank: 6, rope: 2 } },
+
+  // 7. wall_attach (edge N/E/S/W, requires existing wall/half_wall/window)
+  { id: 'lantern', name: '벽 랜턴', cat: 'struct', layer: 'attach', placeRule: 'wall_attach', w: 1, h: 1, cost: { scrap: 4, glass: 1, nail: 2 } },
+  { id: 'sign', name: '벽 표지판/선반', cat: 'struct', layer: 'attach', placeRule: 'wall_attach', w: 1, h: 1, cost: { plank: 4, nail: 2 } },
+
+  // 8. roof (Floor 1+ only)
+  { id: 'roof', name: '경사 지붕', cat: 'struct', layer: 'object', placeRule: 'roof', w: 1, h: 1, cost: { plank: 2 } },
+  { id: 'roof_corner', name: '지붕 코너', cat: 'struct', layer: 'object', placeRule: 'roof', w: 1, h: 1, cost: { plank: 2 } },
+
+  // 9. floor (walkable floor/foundation ONLY, NOT nets, NOT water)
+  { id: 'stair', name: '나무 계단', cat: 'struct', layer: 'object', placeRule: 'floor', w: 1, h: 2, cost: { plank: 6, nail: 2 } },
+  { id: 'half_stair', name: '반계단', cat: 'struct', layer: 'object', placeRule: 'floor', w: 1, h: 1, cost: { plank: 3, nail: 1 } },
+  { id: 'sail', name: '돛', cat: 'nav', layer: 'object', placeRule: 'floor', w: 1, h: 1, cost: { plank: 10, palm: 20 } },
+  { id: 'wheel', name: '조타륜', cat: 'nav', layer: 'object', placeRule: 'floor', w: 1, h: 1, cost: { plank: 10, metal: 2, bolt: 2, rope: 4 } },
+  { id: 'engine_ctrl', name: '엔진 제어장치', cat: 'nav', layer: 'object', placeRule: 'floor', w: 1, h: 1, cost: { metal: 4, bolt: 2, circuit: 1, hinge: 1 } },
+  { id: 'streamer', name: '바람깃발', cat: 'nav', layer: 'object', placeRule: 'floor', w: 1, h: 1, cost: { plank: 2, palm: 4 } },
+  { id: 'throw_anchor', name: '투척식 닻', cat: 'nav', layer: 'object', placeRule: 'floor', w: 1, h: 1, cost: { plank: 2, stone: 4, rope: 4 } },
+
+  { id: 'purifier_simple', name: '단순 정수기', cat: 'surv', layer: 'object', placeRule: 'floor', w: 1, h: 1, cost: { plank: 6, palm: 6, plastic: 4 } },
+  { id: 'purifier_adv', name: '고급 정수기', cat: 'surv', layer: 'object', placeRule: 'floor', w: 1, h: 1, cost: { plank: 6, plastic: 6, glass: 4, nail: 4 } },
+  { id: 'water_tank', name: '물탱크', cat: 'surv', layer: 'object', placeRule: 'floor', w: 1, h: 1, cost: { metal: 4, glass: 2, plastic: 4 } },
+  { id: 'grill_simple', name: '단순 그릴', cat: 'surv', layer: 'object', placeRule: 'floor', w: 1, h: 1, cost: { plank: 6, plastic: 1, rope: 2, nail: 2 } },
+  { id: 'grill_adv', name: '고급 그릴', cat: 'surv', layer: 'object', placeRule: 'floor', w: 2, h: 1, cost: { plank: 8, scrap: 6, nail: 6, rope: 4 } },
+  { id: 'grill_elec', name: '전기 그릴', cat: 'surv', layer: 'object', placeRule: 'floor', w: 2, h: 1, cost: { metal: 4, scrap: 4, circuit: 2, bolt: 2 } },
+  { id: 'cooking_pot', name: '요리 냄비', cat: 'surv', layer: 'object', placeRule: 'floor', w: 1, h: 1, cost: { plank: 6, scrap: 4, nail: 4, rope: 2 } },
+  { id: 'juicer', name: '주서기', cat: 'surv', layer: 'object', placeRule: 'floor', w: 1, h: 1, cost: { plastic: 6, metal: 2, glass: 2, bolt: 1 } },
+
+  { id: 'smelter', name: '제련소', cat: 'craft', layer: 'object', placeRule: 'floor', w: 1, h: 1, cost: { brick: 6, plank: 4, nail: 4, scrap: 4 } },
+  { id: 'smelter_elec', name: '전기 제련소', cat: 'craft', layer: 'object', placeRule: 'floor', w: 2, h: 1, cost: { titanium: 4, metal: 4, circuit: 2, brick: 6 } },
+  { id: 'research', name: '연구 테이블', cat: 'craft', layer: 'object', placeRule: 'floor', w: 2, h: 1, cost: { plank: 14, plastic: 2, scrap: 4 } },
+  { id: 'recycler', name: '재활용기', cat: 'craft', layer: 'object', placeRule: 'floor', w: 2, h: 1, cost: { plastic: 6, metal: 4, circuit: 1, bolt: 2 } },
+  { id: 'biofuel', name: '바이오연료 정제기', cat: 'craft', layer: 'object', placeRule: 'floor', w: 2, h: 1, cost: { plank: 10, metal: 4, glass: 4, bolt: 2 } },
+  { id: 'fuel_tank', name: '연료 탱크', cat: 'craft', layer: 'object', placeRule: 'floor', w: 2, h: 1, cost: { metal: 6, plastic: 4, glass: 2, bolt: 2 } },
+  { id: 'charger', name: '배터리 충전기', cat: 'craft', layer: 'object', placeRule: 'floor', w: 1, h: 1, cost: { metal: 2, circuit: 2, bolt: 2, copper: 2 } },
+
+  { id: 'plot_sm', name: '소형 밭', cat: 'farm', layer: 'object', placeRule: 'floor', w: 1, h: 1, cost: { plank: 4, rope: 2 } },
+  { id: 'plot_md', name: '중형 밭', cat: 'farm', layer: 'object', placeRule: 'floor', w: 2, h: 1, cost: { plank: 6, rope: 4, nail: 4 } },
+  { id: 'plot_lg', name: '대형 밭', cat: 'farm', layer: 'object', placeRule: 'floor', w: 2, h: 2, cost: { plank: 8, rope: 6, nail: 6 } },
+  { id: 'grass_plot', name: '잔디 밭', cat: 'farm', layer: 'object', placeRule: 'floor', w: 1, h: 1, cost: { plank: 4, dirt: 2, nail: 2 } },
+  { id: 'sprinkler', name: '스프링클러', cat: 'farm', layer: 'object', placeRule: 'floor', w: 1, h: 1, cost: { plastic: 6, scrap: 4, circuit: 1, bolt: 2 } },
+  { id: 'beehive', name: '벌집', cat: 'farm', layer: 'object', placeRule: 'floor', w: 1, h: 1, cost: { plank: 8, clay: 4, hinge: 1 } },
+  { id: 'chest_sm', name: '소형 상자', cat: 'farm', layer: 'object', placeRule: 'floor', w: 1, h: 1, cost: { plank: 8, scrap: 2 } },
+  { id: 'chest_lg', name: '대형 상자', cat: 'farm', layer: 'object', placeRule: 'floor', w: 2, h: 1, cost: { plank: 12, scrap: 6, hinge: 1 } },
+  { id: 'bed', name: '단순 침대', cat: 'farm', layer: 'object', placeRule: 'floor', w: 2, h: 1, cost: { plank: 6, palm: 8, plastic: 4, nail: 4 } },
+  { id: 'hammock', name: '해먹', cat: 'farm', layer: 'object', placeRule: 'floor', w: 2, h: 1, cost: { plank: 6, palm: 12, rope: 4, nail: 4 } },
+
+  // 10. upper_only (Floor 1+ only, walkable upper floor)
+  { id: 'receiver', name: '수신기', cat: 'nav', layer: 'object', placeRule: 'upper_only', w: 1, h: 1, cost: { plank: 8, plastic: 6, circuit: 2, hinge: 1 } },
+  { id: 'antenna', name: '안테나', cat: 'nav', layer: 'object', placeRule: 'upper_only', w: 1, h: 1, cost: { scrap: 4, circuit: 1, bolt: 1 } },
+  { id: 'wind_turbine', name: '풍력 터빈', cat: 'craft', layer: 'object', placeRule: 'upper_only', w: 1, h: 1, cost: { titanium: 4, metal: 4, plastic: 6, circuit: 1 } }
+];
+const ITEM_MAP = Object.fromEntries(ITEMS.map(i => [i.id, i]));
+
+/* ============================================================================
+   3. RAFT CORE LOGIC (MATHEMATICALLY LOCKED ROTATION & STRICT RULES)
+   ============================================================================ */
+const RaftCore = {
+  createEmptyFloors() {
+    const f = {};
+    for (let i = 0; i < MAX_FLOORS; i++) f[i] = { base: {}, edge: {}, attach: {}, pillar: {}, objects: [], occ: {} };
+    return f;
+  },
+  getDims(item, rot) {
+    const r = ((rot % 4) + 4) % 4;
+    return (r % 2 === 1) ? { rw: item.h, rh: item.w } : { rw: item.w, rh: item.h };
+  },
+  getCells(x, y, item, rot) {
+    const r = ((rot % 4) + 4) % 4;
+    const { w, h } = item;
+    const cells = [];
+    for (let ly = 0; ly < h; ly++) {
+      for (let lx = 0; lx < w; lx++) {
+        let dx, dy;
+        if (r === 0) { dx = lx; dy = ly; }
+        else if (r === 1) { dx = h - 1 - ly; dy = lx; }
+        else if (r === 2) { dx = w - 1 - lx; dy = h - 1 - ly; }
+        else { dx = ly; dy = w - 1 - lx; }
+        const req = item.placeRule === 'water_hole'
+          ? 'water'
+          : (item.cellMask ? item.cellMask[ly][lx] : 'foundation');
+        cells.push({ x: x + dx, y: y + dy, lx, ly, req });
+      }
+    }
+    return cells;
+  },
+  rebuildOcc(fl) {
+    fl.occ = {};
+    for (const obj of fl.objects) {
+      const it = ITEM_MAP[obj.id];
+      if (!it) continue;
+      for (const c of this.getCells(obj.x, obj.y, it, obj.rot)) fl.occ[`${c.x},${c.y}`] = obj.uid;
+    }
+  },
+  isWalkableBase(fl, x, y) {
+    const b = fl.base[`${x},${y}`];
+    return !!(b && ITEM_MAP[b.id] && ITEM_MAP[b.id].walkable);
+  },
+  isOpenOcean(fl0, x, y) {
+    return !fl0.base[`${x},${y}`];
+  },
+  gridToWorld(gx, gz, f) {
+    return { wx: gx - GRID_SIZE / 2 + 0.5, wy: f * FLOOR_H, wz: gz - GRID_SIZE / 2 + 0.5 };
+  },
+  worldToGrid(wx, wz) {
+    return { gx: Math.floor(wx + GRID_SIZE / 2), gz: Math.floor(wz + GRID_SIZE / 2) };
+  },
+  edgeSnapRot(fx, fz) {
+    const m = Math.min(fz, 1 - fx, 1 - fz, fx);
+    if (m === fz) return 0;      // N
+    if (m === 1 - fx) return 1;  // E
+    if (m === 1 - fz) return 2;  // S
+    return 3;                    // W
+  },
+  validatePlacement(floors, f, x, y, item, rot, rulesOn) {
+    const cells = this.getCells(x, y, item, rot);
+    const cellStates = cells.map(c => ({ ...c, ok: true }));
+    const fail = (reason) => ({ ok: false, reason, cellStates });
+
+    for (const c of cellStates) {
+      if (c.x < 0 || c.y < 0 || c.x >= GRID_SIZE || c.y >= GRID_SIZE) {
+        c.ok = false;
+        return fail('그리드 범위를 벗어났습니다.');
+      }
+    }
+    if (!rulesOn) return { ok: true, cellStates };
+
+    const fl = floors[f];
+    const rule = item.placeRule;
+
+    if (rule === 'water_level') {
+      if (f !== 0) { cellStates[0].ok = false; return fail('1층 수면에만 배치할 수 있습니다.'); }
+      const k = `${x},${y}`;
+      if (fl.base[k] || fl.occ[k]) { cellStates[0].ok = false; return fail('이미 구조물이 있는 수면입니다.'); }
+      const hasAny = Object.keys(fl.base).length > 0;
+      if (hasAny) {
+        const adj = [[1,0],[-1,0],[0,1],[0,-1]].some(([dx,dy]) => fl.base[`${x+dx},${y+dy}`]);
+        if (!adj) { cellStates[0].ok = false; return fail('기존 1층 수면 구조물과 인접해야 합니다.'); }
+      }
+      return { ok: true, cellStates };
+    }
+
+    if (rule === 'water_hole') {
+      if (f !== 0) { cellStates.forEach(c => c.ok = false); return fail('고정식 닻은 1층 바다 구멍에만 설치할 수 있습니다.'); }
+      let allOk = true;
+      for (const c of cellStates) {
+        const k = `${c.x},${c.y}`;
+        if (!this.isOpenOcean(fl, c.x, c.y) || fl.occ[k]) { c.ok = false; allOk = false; }
+      }
+      if (!allOk) return fail('고정식 닻은 바닥 위가 아닌 2×2 빈 바다(구멍)에 설치해야 합니다.');
+
+      // Perimeter adjacency check
+      const cellSet = new Set(cellStates.map(c => `${c.x},${c.y}`));
+      let adjFoundations = 0;
+      const sides = new Set();
+      for (const c of cellStates) {
+        [[0,-1,'N'],[1,0,'E'],[0,1,'S'],[-1,0,'W']].forEach(([dx,dy,s]) => {
+          const nk = `${c.x+dx},${c.y+dy}`;
+          if (!cellSet.has(nk) && this.isWalkableBase(fl, c.x+dx, c.y+dy)) { adjFoundations++; sides.add(s); }
+        });
+      }
+      if (adjFoundations === 0) {
+        cellStates.forEach(c => c.ok = false);
+        return fail('최소 1면 이상 인접한 기초(바닥)와 연결되어야 합니다.');
+      }
+      const note = sides.size < 2 ? '참고: 고정식 닻은 양옆(2면 이상)에 기초를 두면 더 안전합니다.' : '';
+      return { ok: true, note, cellStates };
+    }
+
+    if (rule === 'hybrid_water') {
+      if (f !== 0) { cellStates.forEach(c => c.ok = false); return fail(`${item.name}은(는) 1층 수면 경계에만 설치할 수 있습니다.`); }
+      let allOk = true;
+      let errMsg = '';
+      for (const c of cellStates) {
+        const k = `${c.x},${c.y}`;
+        if (fl.occ[k]) { c.ok = false; allOk = false; errMsg = '이미 다른 구조물이 점유 중입니다.'; continue; }
+        if (c.req === 'foundation') {
+          if (!this.isWalkableBase(fl, c.x, c.y)) { c.ok = false; allOk = false; errMsg = '본체 칸(초록)은 기초 위에 있어야 합니다.'; }
+        } else {
+          if (!this.isOpenOcean(fl, c.x, c.y)) { c.ok = false; allOk = false; errMsg = '바다 칸(청록)은 기초 없는 빈 바다여야 합니다.'; }
+        }
+      }
+      return allOk ? { ok: true, cellStates } : fail(errMsg);
+    }
+
+    if (rule === 'upper_floor') {
+      if (f < 1) { cellStates[0].ok = false; return fail('상층 바닥은 2층 이상에만 배치할 수 있습니다.'); }
+      if (fl.base[`${x},${y}`]) { cellStates[0].ok = false; return fail('이미 바닥이 있습니다.'); }
+      const below = floors[f - 1];
+      const hasSup = [[0,0],[1,0],[-1,0],[0,1],[0,-1]].some(([dx,dy]) => {
+        const k = `${x+dx},${y+dy}`;
+        if (below.pillar[k]) return true;
+        if ([0,1,2,3].some(r => below.edge[`${k},${r}`])) return true;
+        if (below.occ[k]) {
+          const o = below.objects.find(obj => obj.uid === below.occ[k]);
+          if (o && (o.id === 'stair' || o.id === 'half_stair')) return true;
+        }
+        return false;
+      });
+      if (!hasSup) { cellStates[0].ok = false; return fail('아래층 기둥, 벽 또는 계단 지지가 필요합니다.'); }
+      return { ok: true, cellStates };
+    }
+
+    if (rule === 'pillar') {
+      if (!this.isWalkableBase(fl, x, y)) { cellStates[0].ok = false; return fail('기초 또는 상층 바닥 위에만 설치할 수 있습니다.'); }
+      return { ok: true, cellStates };
+    }
+
+    if (rule === 'wall') {
+      if (!this.isWalkableBase(fl, x, y)) { cellStates[0].ok = false; return fail('기초 또는 상층 바닥 테두리에만 설치할 수 있습니다.'); }
+      return { ok: true, cellStates };
+    }
+
+    if (rule === 'wall_attach') {
+      const existing = fl.edge[`${x},${y},${rot}`];
+      if (!existing || !['wall', 'half_wall', 'window'].includes(existing.id)) {
+        cellStates[0].ok = false;
+        return fail('기존 벽(나무 벽/반벽/창문) 위에만 부착할 수 있습니다.');
+      }
+      return { ok: true, cellStates };
+    }
+
+    if (rule === 'roof') {
+      if (f < 1) { cellStates[0].ok = false; return fail('지붕은 2층 이상에만 설치할 수 있습니다.'); }
+      if (fl.occ[`${x},${y}`]) { cellStates[0].ok = false; return fail('이미 다른 구조물이 있습니다.'); }
+      const below = floors[f - 1];
+      const sup = this.isWalkableBase(fl, x, y) || below.pillar[`${x},${y}`] || [0,1,2,3].some(r => below.edge[`${x},${y},${r}`] || fl.edge[`${x},${y},${r}`]);
+      if (!sup) { cellStates[0].ok = false; return fail('벽, 기둥 또는 바닥 지지가 필요합니다.'); }
+      return { ok: true, cellStates };
+    }
+
+    if (rule === 'upper_only' && f < 1) {
+      cellStates.forEach(c => c.ok = false);
+      return fail(`${item.name}은(는) 2층 이상에만 설치할 수 있습니다.`);
+    }
+
+    // floor & upper_only
+    let allOk = true, errMsg = '';
+    for (const c of cellStates) {
+      const k = `${c.x},${c.y}`;
+      if (!this.isWalkableBase(fl, c.x, c.y)) {
+        c.ok = false; allOk = false;
+        errMsg = fl.base[k] ? '수집 그물 위에는 가구/설비를 올릴 수 없습니다.' : '모든 칸에 기초 또는 바닥이 필요합니다.';
+      } else if (fl.occ[k]) {
+        c.ok = false; allOk = false;
+        errMsg = '이미 다른 아이템이 배치되어 있습니다.';
+      }
+    }
+    if (!allOk) return fail(errMsg);
+
+    let note = '';
+    if (item.id === 'antenna') {
+      const tooClose = fl.objects.some(o => o.id === 'receiver' && Math.hypot(o.x - x, o.y - y) < 3);
+      if (tooClose) note = '참고: 안테나는 수신기와 3칸 이상 떨어뜨려야 신호가 잡힙니다.';
+    }
+    return { ok: true, note, cellStates };
+  },
+  calcBOM(floors, scope, curFloor) {
+    const mats = {};
+    let total = 0;
+    const list = scope === 'current' ? [curFloor] : [0,1,2,3,4,5];
+    const addCost = (id) => {
+      const it = ITEM_MAP[id]; if (!it) return;
+      total++;
+      for (const [m, q] of Object.entries(it.cost)) mats[m] = (mats[m] || 0) + q;
+    };
+    for (const f of list) {
+      const fl = floors[f];
+      Object.values(fl.base).forEach(v => addCost(v.id));
+      Object.values(fl.edge).forEach(v => addCost(v.id));
+      Object.values(fl.attach).forEach(v => addCost(v.id));
+      Object.values(fl.pillar).forEach(v => addCost(v.id));
+      fl.objects.forEach(v => addCost(v.id));
+    }
+    return { mats, total };
+  },
+  buildSampleFloors() {
+    const floors = this.createEmptyFloors();
+    let uid = 1;
+    const addObj = (f, id, x, y, rot = 0) => {
+      floors[f].objects.push({ uid: uid++, id, x, y, rot });
+      this.rebuildOcc(floors[f]);
+    };
+
+    // Floor 0 Foundations: x=9..15, y=10..12 + left wing x=9..10, y=13..14 + right wing x=13..15, y=13..14
+    // Open 2x2 Ocean Bay at x=11..12, y=13..14 for Stationary Anchor!
+    const isF0Tile = (x, y) => (x >= 9 && x <= 15 && y >= 10 && y <= 12) || (x >= 9 && x <= 10 && y >= 13 && y <= 14) || (x >= 13 && x <= 15 && y >= 13 && y <= 14);
+    for (let y = 10; y <= 14; y++) {
+      for (let x = 9; x <= 15; x++) {
+        if (!isF0Tile(x, y)) continue;
+        const outer = !isF0Tile(x-1,y) || !isF0Tile(x+1,y) || !isF0Tile(x,y-1) || !isF0Tile(x,y+1);
+        floors[0].base[`${x},${y}`] = { id: outer ? 'reinforced' : 'foundation', rot: 0 };
+      }
+    }
+    // 4 Collection Nets along North ocean edge (10..13, 9)
+    for (let x = 10; x <= 13; x++) floors[0].base[`${x},9`] = { id: 'net', rot: 0 };
+
+    // Floor 0 Pillars & Walls
+    [[10,10],[14,10],[10,12],[13,12]].forEach(([x,y]) => { floors[0].pillar[`${x},${y}`] = { id: 'pillar', rot: 0 }; });
+    floors[0].edge['10,10,0'] = { id: 'wall', rot: 0 };
+    floors[0].edge['11,10,0'] = { id: 'window', rot: 0 };
+    floors[0].edge['12,10,0'] = { id: 'wall', rot: 0 };
+    floors[0].edge['13,10,0'] = { id: 'door', rot: 0 };
+    floors[0].attach['10,10,0'] = { id: 'lantern', rot: 0 };
+
+    // Floor 0 Objects (100% strict rule compliant!)
+    addObj(0, 'anchor', 11, 13, 0);        // 2x2 in OPEN OCEAN bay (11..12, 13..14) surrounded L/R/N by foundations
+    addObj(0, 'engine', 8, 10, 1);         // 3x2 rot=1 -> boiler on (9,10..12) foundations, paddlewheel in (8,10..12) ocean!
+    addObj(0, 'purifier_elec', 15, 11, 0); // 2x1 rot=0 -> body on (15,11) foundation, pipe in (16,11) ocean!
+    addObj(0, 'stair', 14, 12, 0);         // 1x2 at (14,12)-(14,13)
+    addObj(0, 'purifier_adv', 11, 11, 0);
+    addObj(0, 'grill_adv', 12, 10, 0);     // 2x1 at (12,10)-(13,10)
+    addObj(0, 'chest_lg', 10, 10, 0);      // 2x1 at (10,10)-(11,10)
+    addObj(0, 'smelter', 10, 13, 0);
+    addObj(0, 'water_tank', 15, 12, 0);
+
+    // Floor 1 Upper Floors: x=10..14, y=10..12 excluding stairwell (14,12)
+    for (let y = 10; y <= 12; y++) {
+      for (let x = 10; x <= 14; x++) {
+        if (x === 14 && y === 12) continue;
+        floors[1].base[`${x},${y}`] = { id: 'floor', rot: 0 };
+      }
+    }
+    // Floor 1 Railings
+    for (let x = 10; x <= 14; x++) floors[1].edge[`${x},10,0`] = { id: 'railing', rot: 0 };
+    for (let y = 10; y <= 12; y++) floors[1].edge[`10,${y},3`] = { id: 'railing', rot: 3 };
+    for (let x = 10; x <= 13; x++) floors[1].edge[`${x},12,2`] = { id: 'railing', rot: 2 };
+
+    // Floor 1 Objects
+    addObj(1, 'sail', 11, 10, 0);
+    addObj(1, 'wheel', 12, 10, 0);
+    addObj(1, 'receiver', 10, 10, 0);
+    addObj(1, 'antenna', 13, 10, 0);
+    addObj(1, 'research', 10, 12, 0);
+    addObj(1, 'bed', 12, 12, 0);
+
+    return { floors, nextUid: uid };
+  }
+};
+
+/* ============================================================================
+   4. STATE
+   ============================================================================ */
+const state = {
+  viewMode: '3d',
+  tool: 'place',
+  curFloor: 0, // 0 = 1F
+  maxVisFloor: 6,
+  brushId: 'anchor',
+  brushRot: 0,
+  rulesOn: true,
+  catFilter: 'all',
+  bomScope: 'all',
+  floors: RaftCore.createEmptyFloors(),
+  nextUid: 1,
+  history: [],
+  selected: null,
+  hover2d: null,
+  cam2d: { x: 0, y: 0, scale: 36 }
+};
+
+/* ============================================================================
+   5. GLB CUSTOM 3D MODEL MANAGER (IndexedDB, Drag&Drop, Auto-Fit, ./models/)
+   ============================================================================ */
+const GLB_ALIASES = {
+  reinforced_foundation: 'reinforced',
+  collection_net: 'net',
+  advanced_purifier: 'purifier_adv',
+  simple_purifier: 'purifier_simple',
+  electric_purifier: 'purifier_elec',
+  stationary_anchor: 'anchor',
+  advanced_anchor: 'adv_anchor',
+  steering_wheel: 'wheel',
+  stairs: 'stair'
+};
+
+const GlbManager = {
+  DB_NAME: 'RaftArchitectGLBDB_v2',
+  STORE: 'models',
+  db: null,
+  loaded: {},
+  unmatched: [],
+
+  openDB() {
+    if (this.db) return Promise.resolve(this.db);
+    return new Promise((resolve, reject) => {
+      if (typeof indexedDB === 'undefined') return reject(new Error('No IndexedDB'));
+      const req = indexedDB.open(this.DB_NAME, 1);
+      req.onupgradeneeded = e => {
+        const db = e.target.result;
+        if (!db.objectStoreNames.contains(this.STORE)) db.createObjectStore(this.STORE, { keyPath: 'id' });
+      };
+      req.onsuccess = e => { this.db = e.target.result; resolve(this.db); };
+      req.onerror = () => reject(req.error);
+    });
+  },
+  async saveToDB(id, buffer, meta) {
+    try {
+      const db = await this.openDB();
+      return new Promise((res, rej) => {
+        const tx = db.transaction(this.STORE, 'readwrite');
+        tx.objectStore(this.STORE).put({ id, buffer, meta });
+        tx.oncomplete = () => res(true);
+        tx.onerror = () => rej(tx.error);
+      });
+    } catch (e) { return false; }
+  },
+  async deleteFromDB(id) {
+    try {
+      const db = await this.openDB();
+      const tx = db.transaction(this.STORE, 'readwrite');
+      tx.objectStore(this.STORE).delete(id);
+    } catch (e) {}
+  },
+  async clearAll() {
+    this.loaded = {}; this.unmatched = [];
+    try { const db = await this.openDB(); db.transaction(this.STORE, 'readwrite').objectStore(this.STORE).clear(); } catch (e) {}
+    this.renderModal(); Raft3D.rebuildScene();
+    showToast('모든 커스텀 GLB 모델이 초기화되었습니다.');
+  },
+  matchFilenameToItemId(filename) {
+    const norm = String(filename || '').replace(/\.(glb|gltf)$/i, '').trim().toLowerCase().replace(/[\s\-]+/g, '_');
+    if (ITEM_MAP[norm]) return norm;
+    if (GLB_ALIASES[norm] && ITEM_MAP[GLB_ALIASES[norm]]) return GLB_ALIASES[norm];
+    const compact = norm.replace(/_/g, '');
+    for (const it of ITEMS) {
+      if (it.id.replace(/_/g, '') === compact) return it.id;
+      if (it.name.replace(/\s+/g, '').toLowerCase() === compact) return it.id;
+    }
+    return null;
+  },
+  parseGLB(buffer) {
+    return new Promise((resolve, reject) => {
+      if (typeof THREE === 'undefined' || !THREE.GLTFLoader) return reject(new Error('GLTFLoader 없음'));
+      new THREE.GLTFLoader().parse(buffer, '', gltf => {
+        const root = gltf.scene || gltf.scenes[0];
+        root.traverse(ch => {
+          if (!ch.isMesh) return;
+          if (ch.geometry && ch.geometry.attributes && ch.geometry.attributes.color) {
+            ch.geometry.deleteAttribute('color');
+          }
+          const mats = Array.isArray(ch.material) ? ch.material : (ch.material ? [ch.material] : []);
+          mats.forEach(m => {
+            if (m.vertexColors) { m.vertexColors = false; m.needsUpdate = true; }
+            if (typeof m.metalness === 'number' && !m.metalnessMap && m.metalness >= 0.9) m.metalness = 0.08;
+            if (typeof m.roughness === 'number' && !m.roughnessMap && m.roughness >= 0.95) m.roughness = 0.72;
+          });
+        });
+        resolve(root);
+      }, reject);
+    });
+  },
+  async bindBufferToItem(id, buffer, fileName, size, metaOverride = null, persist = true, rebuild = true) {
+    const proto = await this.parseGLB(buffer);
+    const meta = Object.assign({ id, fileName, size: size || buffer.byteLength, autoFit: true, scale: 1, rotY: 0, cx: 0, cz: 0, offsetX: 0, offsetY: 0, offsetZ: 0 }, metaOverride || {});
+    this.loaded[id] = { proto, meta, buffer };
+    if (persist) await this.saveToDB(id, buffer, meta);
+    this.updateBadge();
+    if (rebuild) Raft3D.rebuildScene();
+  },
+  async handleFiles(fileList, forcedItemId = null) {
+    if (!fileList || !fileList.length) return;
+    let ok = 0, un = 0;
+    for (const file of Array.from(fileList)) {
+      if (!/\.(glb|gltf)$/i.test(file.name)) continue;
+      try {
+        const buf = await file.arrayBuffer();
+        const tid = forcedItemId || this.matchFilenameToItemId(file.name);
+        if (tid && ITEM_MAP[tid]) { await this.bindBufferToItem(tid, buf, file.name, file.size); ok++; }
+        else { this.unmatched.push({ uid: Date.now() + Math.random(), fileName: file.name, buffer: buf, size: file.size }); un++; }
+      } catch (e) { showToast(`${file.name} 로드 실패`, true); }
+    }
+    this.renderModal();
+    if (ok) showToast(`GLB 모델 ${ok}개가 적용 및 저장되었습니다.`);
+    if (un) { openModal('glbModal'); showToast(`미매칭 파일 ${un}개를 연결해 주세요.`, true); }
+  },
+  async assignUnmatched(uid, itemId) {
+    if (!itemId) return;
+    const idx = this.unmatched.findIndex(u => u.uid === uid);
+    if (idx < 0) return;
+    const u = this.unmatched.splice(idx, 1)[0];
+    await this.bindBufferToItem(itemId, u.buffer, u.fileName, u.size);
+    this.renderModal();
+  },
+  async removeModel(id) {
+    delete this.loaded[id]; await this.deleteFromDB(id);
+    this.updateBadge(); this.renderModal(); Raft3D.rebuildScene();
+  },
+  async updateCalibration(id, patch) {
+    const rec = this.loaded[id]; if (!rec) return;
+    Object.assign(rec.meta, patch);
+    await this.saveToDB(id, rec.buffer, rec.meta);
+    Raft3D.rebuildScene();
+  },
+  computeAutoFitParams(box, item) {
+    const size = new THREE.Vector3(), center = new THREE.Vector3();
+    box.getSize(size); box.getCenter(center);
+    const scale = Math.max(item.w * 0.96, item.h * 0.96) / Math.max(size.x, size.z, 0.001);
+    return { scale, cx: center.x, cz: center.z, minY: box.min.y };
+  },
+  hasModel(id) { return !!this.loaded[id]; },
+  buildCalibratedInstance(item, rot, overrideMat) {
+    const rec = this.loaded[item.id]; if (!rec) return null;
+    const wrapper = new THREE.Group();
+    const clone = rec.proto.clone(true);
+    const needDoubleSide = item.id === 'sail' || item.id === 'net' || item.id === 'adv_net' || item.id === 'streamer' || item.id === 'purifier_adv';
+    clone.traverse(ch => {
+      if (ch.isMesh) {
+        ch.castShadow = true; ch.receiveShadow = true;
+        if (overrideMat) { ch.material = overrideMat; }
+        else if (needDoubleSide && ch.material) {
+          const mats = Array.isArray(ch.material) ? ch.material : [ch.material];
+          mats.forEach(m => { m.side = THREE.DoubleSide; });
+        }
+      }
+    });
+    const inner = new THREE.Group(); inner.add(clone);
+    const { autoFit, scale, rotY, cx, cz, offsetX, offsetY, offsetZ } = rec.meta;
+    if (autoFit) {
+      const box = new THREE.Box3().setFromObject(clone);
+      if (!box.isEmpty()) {
+        const fit = this.computeAutoFitParams(box, item);
+        clone.position.set(-fit.cx, -fit.minY, -fit.cz);
+        inner.scale.setScalar(fit.scale);
+      }
+    } else {
+      clone.position.set(-(cx || 0), 0, -(cz || 0));
+    }
+    const calib = new THREE.Group(); calib.add(inner);
+    calib.scale.multiplyScalar(scale || 1);
+    calib.rotation.y = ((rotY || 0) * Math.PI) / 180;
+    calib.position.set(offsetX || 0, offsetY || 0, offsetZ || 0);
+    wrapper.add(calib);
+    wrapper.rotation.y = -rot * (Math.PI / 2);
+    return wrapper;
+  },
+  async loadAllFromDB() {
+    try {
+      const db = await this.openDB();
+      const rows = await new Promise((res, rej) => {
+        const req = db.transaction(this.STORE, 'readonly').objectStore(this.STORE).getAll();
+        req.onsuccess = () => res(req.result || []); req.onerror = () => rej(req.error);
+      });
+      for (const r of rows) {
+        if (r && r.id && ITEM_MAP[r.id] && r.buffer) {
+          try { await this.bindBufferToItem(r.id, r.buffer, r.meta.fileName, r.meta.size, r.meta, false); } catch (e) {}
+        }
+      }
+      this.updateBadge();
+    } catch (e) {}
+  },
+  isAutoLoadStaticEnabled() {
+    try { return localStorage.getItem('raft_glb_autoload_static') !== '0'; } catch (e) { return true; }
+  },
+  setAutoLoadStatic(enabled) { try { localStorage.setItem('raft_glb_autoload_static', enabled ? '1' : '0'); } catch (e) {} },
+  _staticPromise: null,
+  async loadFromStaticFolder(silent = false) {
+    if (location.protocol !== 'http:' && location.protocol !== 'https:') {
+      if (!silent) showToast('./models/ 자동 로드는 웹 호스팅(http/https) 환경에서 동작합니다.', true);
+      return 0;
+    }
+    if (this._staticPromise) return this._staticPromise;
+    this._staticPromise = (async () => {
+      let manifest = null;
+      try {
+        const mr = await fetch('./models/manifest.json');
+        if (mr.ok) manifest = await mr.json();
+      } catch (e) {}
+
+      // Prioritize items currently placed on the raft so 3D view updates almost instantly
+      const activeIds = new Set();
+      for (let f = 0; f < MAX_FLOORS; f++) {
+        const fl = state.floors[f]; if (!fl) continue;
+        Object.values(fl.base).forEach(v => activeIds.add(v.id));
+        Object.values(fl.edge).forEach(v => activeIds.add(v.id));
+        Object.values(fl.attach).forEach(v => activeIds.add(v.id));
+        Object.values(fl.pillar).forEach(v => activeIds.add(v.id));
+        fl.objects.forEach(o => activeIds.add(o.id));
+      }
+
+      const entries = manifest && manifest.models
+        ? Object.entries(manifest.models).filter(([id]) => ITEM_MAP[id] && !this.loaded[id])
+        : ITEMS.filter(it => !this.loaded[it.id]).map(it => [it.id, { file: `./models/${it.id}.glb` }]);
+
+      entries.sort(([a], [b]) => (activeIds.has(b) ? 1 : 0) - (activeIds.has(a) ? 1 : 0));
+
+      let count = 0;
+      const loadOne = async ([id, cfg]) => {
+        try {
+          const res = await fetch(cfg.file || `./models/${id}.glb`);
+          if (!res.ok) return;
+          const buf = await res.arrayBuffer();
+          const metaOverride = manifest ? {
+            autoFit: !!cfg.autoFit,
+            scale: cfg.scale ?? 1,
+            rotY: cfg.rotY ?? 0,
+            cx: cfg.cx ?? 0,
+            cz: cfg.cz ?? 0,
+            offsetX: cfg.offsetX ?? 0,
+            offsetY: cfg.offsetY ?? 0,
+            offsetZ: cfg.offsetZ ?? 0
+          } : null;
+          await this.bindBufferToItem(id, buf, `${id}.glb`, buf.byteLength, metaOverride, false, false);
+          count++;
+        } catch (e) {}
+      };
+
+      const BATCH = 6;
+      let rebuiltVisible = false;
+      for (let i = 0; i < entries.length; i += BATCH) {
+        await Promise.all(entries.slice(i, i + BATCH).map(loadOne));
+        if (!rebuiltVisible && i + BATCH >= activeIds.size) {
+          rebuiltVisible = true;
+          Raft3D.rebuildScene();
+        }
+      }
+      Raft3D.rebuildScene();
+      this.renderModal();
+      if (!silent) showToast(count ? `./models/에서 ${count}개 로드 완료` : './models/에서 새 파일을 찾지 못했습니다.', !count);
+      return count;
+    })().finally(() => { this._staticPromise = null; });
+    return this._staticPromise;
+  },
+  copyMappingTable() {
+    copyTextFallback(ITEMS.map(i => `${i.id}.glb -> ${i.name} (${i.w}x${i.h})`).join('\n'), 'GLB 파일명 매핑표 복사 완료');
+  },
+  updateBadge() {
+    const n = Object.keys(this.loaded).length;
+    const btn = document.getElementById('btnGlb');
+    if (btn) btn.textContent = n ? `3D 모델(${n})` : '3D 모델(GLB)';
+    const sum = document.getElementById('glbSummaryBadge');
+    if (sum) sum.textContent = `적용된 GLB 모델: ${n} / ${ITEMS.length}개`;
+  },
+  renderModal() {
+    this.updateBadge();
+    const chk = document.getElementById('glbAutoLoadChk');
+    if (chk) chk.checked = this.isAutoLoadStaticEnabled();
+    const unWrap = document.getElementById('glbUnmatchedWrap');
+    if (this.unmatched.length) {
+      unWrap.style.display = 'flex'; unWrap.style.flexDirection = 'column'; unWrap.style.gap = '6px';
+      const opts = `<option value="">-- 연결할 아이템 선택 --</option>` + ITEMS.map(i => `<option value="${i.id}">${i.name} (${i.id}.glb)</option>`).join('');
+      unWrap.innerHTML = this.unmatched.map(u => `<div class="glb-unmatched"><div style="font-size:11px;font-weight:700;color:var(--amber);">미매칭: ${u.fileName}</div><select class="glb-select" onchange="GlbManager.assignUnmatched(${u.uid},this.value)">${opts}</select></div>`).join('');
+    } else { unWrap.style.display = 'none'; unWrap.innerHTML = ''; }
+
+    document.getElementById('glbItemList').innerHTML = ITEMS.map(it => {
+      const rec = this.loaded[it.id], m = rec ? rec.meta : null;
+      return `<div class="glb-item-row">
+        <div class="glb-row-top">
+          <div style="display:flex;align-items:center;gap:6px;"><strong style="font-size:12px;">${it.name}</strong><code style="font-size:10px;color:var(--cyan);">${it.id}.glb</code><span class="glb-pill ${rec ? 'loaded' : ''}">${rec ? 'GLB 적용됨' : '기본 모델'}</span></div>
+          <div style="display:flex;gap:4px;">
+            <label class="btn sm" style="cursor:pointer;">업로드<input type="file" accept=".glb,.gltf" hidden onchange="GlbManager.handleFiles(this.files,'${it.id}');this.value='';" /></label>
+            ${rec ? `<button class="btn sm danger" onclick="GlbManager.removeModel('${it.id}')">제거</button>` : ''}
+          </div>
+        </div>
+        ${rec ? `<div class="glb-calib">
+          <label><input type="checkbox" ${m.autoFit ? 'checked' : ''} onchange="GlbManager.updateCalibration('${it.id}',{autoFit:this.checked})" /> Auto-Fit</label>
+          <label>회전 <button class="btn sm" onclick="GlbManager.updateCalibration('${it.id}',{rotY:((GlbManager.loaded['${it.id}'].meta.rotY||0)+90)%360});GlbManager.renderModal()">${m.rotY||0}°</button></label>
+          <label>크기 <input type="range" min="0.2" max="3" step="0.05" value="${m.scale}" oninput="GlbManager.updateCalibration('${it.id}',{scale:Number(this.value)})" /></label>
+          <label>높이 <input type="range" min="-1" max="1" step="0.05" value="${m.offsetY}" oninput="GlbManager.updateCalibration('${it.id}',{offsetY:Number(this.value)})" /></label>
+        </div>` : ''}
+      </div>`;
+    }).join('');
+  },
+  bindGlobalDragDrop() {
+    const ov = document.getElementById('glbDropOverlay');
+    let depth = 0;
+    window.addEventListener('dragenter', e => { if (e.dataTransfer && Array.from(e.dataTransfer.types).includes('Files')) { depth++; ov.classList.add('show'); } });
+    window.addEventListener('dragover', e => e.preventDefault());
+    window.addEventListener('dragleave', () => { depth = Math.max(0, depth - 1); if (!depth) ov.classList.remove('show'); });
+    window.addEventListener('drop', e => { e.preventDefault(); depth = 0; ov.classList.remove('show'); if (e.dataTransfer && e.dataTransfer.files.length) this.handleFiles(e.dataTransfer.files); });
+  }
+};
+
+/* ============================================================================
+   6. 2D TOP-DOWN RENDERER & THUMBNAILS
+   ============================================================================ */
+const THUMB_CACHE = {};
+
+function drawItem2D(ctx, item, x, y, w, h, rot) {
+  ctx.save();
+  ctx.translate(x + w / 2, y + h / 2);
+  ctx.rotate((rot * Math.PI) / 2);
+  const rw = (rot % 2 === 1) ? h : w;
+  const rh = (rot % 2 === 1) ? w : h;
+  const ox = -rw / 2, oy = -rh / 2;
+
+  const plankRect = (px, py, pw, ph, col = '#b07b48', line = '#6e4723') => {
+    ctx.fillStyle = col; ctx.fillRect(px, py, pw, ph);
+    ctx.strokeStyle = line; ctx.lineWidth = Math.max(1, Math.min(pw, ph) * 0.03);
+    ctx.strokeRect(px + 0.5, py + 0.5, pw - 1, ph - 1);
+    for (let i = 1; i < 4; i++) {
+      ctx.beginPath(); ctx.moveTo(px, py + (ph * i) / 4); ctx.lineTo(px + pw, py + (ph * i) / 4); ctx.stroke();
+    }
+  };
+
+  switch (item.id) {
+    case 'foundation': case 'floor':
+      plankRect(ox + 1, oy + 1, rw - 2, rh - 2, item.id === 'floor' ? '#c59560' : '#a87442');
+      break;
+    case 'tri_foundation': case 'tri_floor':
+      ctx.fillStyle = item.id === 'tri_floor' ? '#c59560' : '#a87442';
+      ctx.beginPath(); ctx.moveTo(ox + 1, oy + 1); ctx.lineTo(ox + rw - 1, oy + 1); ctx.lineTo(ox + 1, oy + rh - 1); ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = '#6e4723'; ctx.lineWidth = 1.5; ctx.stroke();
+      break;
+    case 'reinforced':
+      plankRect(ox + 1, oy + 1, rw - 2, rh - 2, '#9e6d3e');
+      ctx.strokeStyle = '#64748b'; ctx.lineWidth = Math.max(3, rw * 0.1);
+      ctx.strokeRect(ox + rw * 0.07, oy + rh * 0.07, rw * 0.86, rh * 0.86);
+      break;
+    case 'net': case 'adv_net':
+      ctx.fillStyle = '#0e4a66'; ctx.fillRect(ox + 2, oy + 2, rw - 4, rh - 4);
+      ctx.strokeStyle = item.id === 'adv_net' ? '#93c5fd' : '#d6c39c'; ctx.lineWidth = 1.2;
+      for (let i = 1; i < 5; i++) {
+        ctx.beginPath(); ctx.moveTo(ox + (rw*i)/5, oy + 4); ctx.lineTo(ox + (rw*i)/5, oy + rh - 4); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(ox + 4, oy + (rh*i)/5); ctx.lineTo(ox + rw - 4, oy + (rh*i)/5); ctx.stroke();
+      }
+      ctx.strokeStyle = item.id === 'adv_net' ? '#64748b' : '#8b5a2b'; ctx.lineWidth = Math.max(3, rw * 0.1);
+      ctx.strokeRect(ox + rw*0.06, oy + rh*0.06, rw*0.88, rh*0.88);
+      break;
+    case 'anchor': case 'adv_anchor':
+      // Open ocean center + wooden/metal bridge frame + anchor flukes in water
+      ctx.fillStyle = 'rgba(6,182,212,0.28)'; ctx.fillRect(ox + 2, oy + 2, rw - 4, rh - 4);
+      ctx.strokeStyle = item.id === 'adv_anchor' ? '#94a3b8' : '#9a683a'; ctx.lineWidth = Math.max(3, rw * 0.08);
+      ctx.strokeRect(ox + rw*0.06, oy + rh*0.06, rw*0.88, rh*0.88);
+      ctx.fillStyle = item.id === 'adv_anchor' ? '#475569' : '#784824';
+      ctx.fillRect(ox + rw*0.1, oy + rh*0.38, rw*0.8, rh*0.24);
+      ctx.fillStyle = '#334155'; ctx.beginPath(); ctx.arc(ox + rw*0.5, oy + rh*0.5, rw*0.16, 0, Math.PI*2); ctx.fill();
+      ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(ox + rw*0.5, oy + rh*0.5, rw*0.11, 0.2*Math.PI, 0.8*Math.PI); ctx.stroke();
+      break;
+    case 'engine':
+      // ly=0 (top half): boiler on foundation; ly=1 (bottom half): paddlewheel in water
+      ctx.fillStyle = 'rgba(6,182,212,0.25)'; ctx.fillRect(ox + 2, oy + rh*0.5, rw - 4, rh*0.48);
+      ctx.fillStyle = '#475569'; ctx.fillRect(ox + rw*0.06, oy + rh*0.08, rw*0.88, rh*0.42);
+      ctx.fillStyle = '#7c4a2d'; ctx.fillRect(ox + rw*0.14, oy + rh*0.14, rw*0.58, rh*0.3);
+      ctx.fillStyle = '#f97316'; ctx.fillRect(ox + rw*0.76, oy + rh*0.18, rw*0.14, rh*0.22);
+      // Paddlewheel in water half
+      ctx.fillStyle = '#b45309'; ctx.fillRect(ox + rw*0.26, oy + rh*0.56, rw*0.48, rh*0.34);
+      ctx.strokeStyle = '#fde68a'; ctx.lineWidth = 1.5;
+      for (let i = 1; i < 4; i++) { ctx.beginPath(); ctx.moveTo(ox + rw*(0.26 + i*0.12), oy + rh*0.56); ctx.lineTo(ox + rw*(0.26 + i*0.12), oy + rh*0.9); ctx.stroke(); }
+      break;
+    case 'purifier_elec':
+      // (0,0) left: body on foundation; (1,0) right: sea intake pipe over water
+      ctx.fillStyle = 'rgba(6,182,212,0.25)'; ctx.fillRect(ox + rw*0.5, oy + 2, rw*0.48, rh - 4);
+      ctx.fillStyle = '#64748b'; ctx.fillRect(ox + rw*0.06, oy + rh*0.12, rw*0.44, rh*0.76);
+      ctx.fillStyle = '#38bdf8'; ctx.beginPath(); ctx.arc(ox + rw*0.28, oy + rh*0.5, rh*0.26, 0, Math.PI*2); ctx.fill();
+      ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = Math.max(3, rh*0.16);
+      ctx.beginPath(); ctx.moveTo(ox + rw*0.48, oy + rh*0.5); ctx.lineTo(ox + rw*0.78, oy + rh*0.5); ctx.stroke();
+      ctx.fillStyle = '#06b6d4'; ctx.beginPath(); ctx.arc(ox + rw*0.78, oy + rh*0.5, rh*0.16, 0, Math.PI*2); ctx.fill();
+      break;
+    case 'wall': case 'window': case 'door': case 'half_wall': case 'railing': case 'ladder':
+      ctx.fillStyle = item.id === 'railing' ? '#d4a36a' : (item.id === 'ladder' ? '#b45309' : '#8a5628');
+      ctx.fillRect(ox + 2, oy + 1, rw - 4, Math.max(4, rh * 0.16));
+      if (item.id === 'window') { ctx.fillStyle = '#38bdf8'; ctx.fillRect(ox + rw*0.3, oy + 2, rw*0.4, Math.max(2, rh*0.1)); }
+      if (item.id === 'door') { ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(ox + rw*0.25, oy + rh*0.14, rw*0.42, 0, Math.PI*0.5); ctx.stroke(); }
+      break;
+    case 'lantern': case 'sign':
+      ctx.fillStyle = item.id === 'lantern' ? '#fbbf24' : '#d4a36a';
+      ctx.fillRect(ox + rw*0.35, oy + rh*0.12, rw*0.3, rh*0.18);
+      break;
+    case 'pillar': case 'half_pillar':
+      ctx.fillStyle = '#7c4d25'; ctx.fillRect(ox + rw*0.34, oy + rh*0.34, rw*0.32, rh*0.32);
+      ctx.strokeStyle = '#fde68a'; ctx.lineWidth = 1.5; ctx.strokeRect(ox + rw*0.34, oy + rh*0.34, rw*0.32, rh*0.32);
+      break;
+    case 'stair': case 'half_stair':
+      for (let i = 0; i < (item.h === 2 ? 7 : 4); i++) {
+        const steps = item.h === 2 ? 7 : 4;
+        plankRect(ox + 4, oy + 2 + (i * (rh - 4)) / steps, rw - 8, (rh - 4) / steps - 1, '#b8824d');
+      }
+      break;
+    case 'purifier_simple': case 'purifier_adv': case 'water_tank':
+      ctx.fillStyle = item.id === 'water_tank' ? '#475569' : '#784824';
+      ctx.fillRect(ox + rw*0.12, oy + rh*0.15, rw*0.76, rh*0.7);
+      ctx.fillStyle = '#38bdf8'; ctx.beginPath(); ctx.arc(ox + rw*0.56, oy + rh*0.5, Math.min(rw,rh)*0.24, 0, Math.PI*2); ctx.fill();
+      break;
+    case 'grill_simple': case 'grill_adv': case 'grill_elec': case 'cooking_pot':
+      ctx.fillStyle = '#334155'; ctx.fillRect(ox + rw*0.1, oy + rh*0.18, rw*0.8, rh*0.64);
+      ctx.fillStyle = '#ea580c'; ctx.fillRect(ox + rw*0.16, oy + rh*0.26, rw*0.68, rh*0.48);
+      break;
+    case 'plot_sm': case 'plot_md': case 'plot_lg': case 'grass_plot':
+      plankRect(ox + rw*0.06, oy + rh*0.06, rw*0.88, rh*0.88, '#6b4226');
+      ctx.fillStyle = item.id === 'grass_plot' ? '#16a34a' : '#3f2e21';
+      ctx.fillRect(ox + rw*0.14, oy + rh*0.14, rw*0.72, rh*0.72);
+      ctx.fillStyle = '#22c55e'; ctx.beginPath(); ctx.arc(ox + rw*0.5, oy + rh*0.5, Math.min(rw,rh)*0.22, 0, Math.PI*2); ctx.fill();
+      break;
+    case 'sail':
+      ctx.fillStyle = '#e7dcc5'; ctx.fillRect(ox + rw*0.14, oy + rh*0.32, rw*0.72, rh*0.24);
+      ctx.fillStyle = '#784824'; ctx.beginPath(); ctx.arc(ox + rw*0.5, oy + rh*0.5, rw*0.12, 0, Math.PI*2); ctx.fill();
+      break;
+    case 'receiver':
+      ctx.fillStyle = '#784824'; ctx.fillRect(ox + rw*0.12, oy + rh*0.18, rw*0.76, rh*0.64);
+      ctx.fillStyle = '#064e3b'; ctx.fillRect(ox + rw*0.2, oy + rh*0.25, rw*0.42, rh*0.48);
+      ctx.strokeStyle = '#34d399'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(ox + rw*0.41, oy + rh*0.49, rw*0.14, 0, Math.PI*2); ctx.stroke();
+      break;
+    case 'bed': case 'hammock':
+      plankRect(ox + rw*0.06, oy + rh*0.14, rw*0.88, rh*0.72, '#8b5a2b');
+      ctx.fillStyle = item.id === 'bed' ? '#38bdf8' : '#d6c39c'; ctx.fillRect(ox + rw*0.12, oy + rh*0.22, rw*0.6, rh*0.56);
+      ctx.fillStyle = '#f8fafc'; ctx.fillRect(ox + rw*0.74, oy + rh*0.25, rw*0.14, rh*0.5);
+      break;
+    default:
+      plankRect(ox + rw*0.1, oy + rh*0.1, rw*0.8, rh*0.8, '#8b5a2b');
+      ctx.fillStyle = '#cbd5e1'; ctx.fillRect(ox + rw*0.24, oy + rh*0.24, rw*0.52, rh*0.52);
+  }
+  ctx.restore();
+}
+
+function getThumbFallbackURL(id) {
+  if (THUMB_CACHE[id]) return THUMB_CACHE[id];
+  const c = document.createElement('canvas'); c.width = 64; c.height = 64;
+  const ctx = c.getContext('2d');
+  const it = ITEM_MAP[id];
+  const scale = Math.min(54 / it.w, 54 / it.h);
+  const w = it.w * scale, h = it.h * scale;
+  drawItem2D(ctx, it, (64 - w) / 2, (64 - h) / 2, w, h, 0);
+  return (THUMB_CACHE[id] = c.toDataURL());
+}
+function getThumbURL(id) {
+  return `./icons/${id}.png`;
+}
+
+/* ============================================================================
+   7. THREE.JS WEBGL 3D ENGINE
+   ============================================================================ */
+const Raft3D = {
+  ready: false,
+  scene: null, camera: null, renderer: null,
+  worldGroup: null, ghostGroup: null, selectBox: null, gridPlane: null, oceanMesh: null,
+  raycaster: null, anims: [],
+  orbit: { yaw: 0.65, pitch: 0.56, dist: 12.5, tx: 0, ty: 0.8, tz: 0 },
+  tex: {}, mats: {}, geos: {},
+  drag: { down: false, btn: 0, sx: 0, sy: 0, lx: 0, ly: 0, moved: false },
+
+  init() {
+    if (typeof THREE === 'undefined') { document.getElementById('webglWarn').classList.add('show'); return false; }
+    try {
+      const canvas = document.getElementById('canvas3D');
+      this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+      this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      this.renderer.shadowMap.enabled = true;
+      this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+      this.renderer.outputEncoding = THREE.sRGBEncoding;
+
+      this.scene = new THREE.Scene();
+      this.scene.background = new THREE.Color(0x5fa8dc);
+      this.scene.fog = new THREE.FogExp2(0x5fa8dc, 0.014);
+      this.camera = new THREE.PerspectiveCamera(44, 1, 0.1, 150);
+      this.raycaster = new THREE.Raycaster();
+
+      this.scene.add(new THREE.HemisphereLight(0xfffaf0, 0x2b7fa3, 1.05));
+      const sun = new THREE.DirectionalLight(0xfff5e0, 1.3);
+      sun.position.set(14, 22, 12);
+      sun.castShadow = true; sun.shadow.mapSize.set(1024, 1024);
+      const d = 14; sun.shadow.camera.left = -d; sun.shadow.camera.right = d; sun.shadow.camera.top = d; sun.shadow.camera.bottom = -d;
+      sun.shadow.bias = -0.0005;
+      this.scene.add(sun);
+      const fill = new THREE.DirectionalLight(0xcbe8ff, 0.45);
+      fill.position.set(-14, 14, -12);
+      this.scene.add(fill);
+
+      this.buildTexturesAndMaterials();
+      this.buildOceanAndGrid();
+
+      this.worldGroup = new THREE.Group();
+      this.ghostGroup = new THREE.Group();
+      this.scene.add(this.worldGroup);
+      this.scene.add(this.ghostGroup);
+
+      this.selectBox = new THREE.LineSegments(
+        new THREE.EdgesGeometry(new THREE.BoxGeometry(1, 1, 1)),
+        new THREE.LineBasicMaterial({ color: 0xfbbf24, depthTest: false })
+      );
+      this.selectBox.visible = false; this.selectBox.renderOrder = 999;
+      this.scene.add(this.selectBox);
+
+      this.ready = true;
+      this.resize();
+      this.rebuildScene();
+      this.centerOnRaft();
+      this.bind3DEvents(canvas);
+      this.animate();
+      return true;
+    } catch (e) {
+      document.getElementById('webglWarn').classList.add('show');
+      return false;
+    }
+  },
+
+  makeTex(w, h, fn, rep = 1) {
+    const c = document.createElement('canvas'); c.width = w; c.height = h;
+    fn(c.getContext('2d'), w, h);
+    const t = new THREE.CanvasTexture(c);
+    t.wrapS = t.wrapT = THREE.RepeatWrapping;
+    if (rep > 1) t.repeat.set(rep, rep);
+    t.encoding = THREE.sRGBEncoding;
+    return t;
+  },
+
+  buildTexturesAndMaterials() {
+    this.tex.wood = this.makeTex(256, 256, (ctx, w, h) => {
+      ctx.fillStyle = '#a47040'; ctx.fillRect(0, 0, w, h);
+      for (let i = 0; i < 4; i++) {
+        ctx.fillStyle = ['#ab7644', '#9c693a', '#b37e4c', '#966437'][i];
+        ctx.fillRect(0, i * 64, w, 61);
+        ctx.fillStyle = '#4e3116'; ctx.fillRect(0, (i + 1) * 64 - 3, w, 3);
+      }
+    });
+    this.tex.reinforced = this.makeTex(256, 256, (ctx, w, h) => {
+      ctx.drawImage(this.tex.wood.image, 0, 0);
+      ctx.strokeStyle = '#52606d'; ctx.lineWidth = 28; ctx.strokeRect(14, 14, w - 28, h - 28);
+    });
+    this.tex.net = this.makeTex(256, 256, (ctx, w, h) => {
+      ctx.clearRect(0, 0, w, h); ctx.strokeStyle = '#d4c098'; ctx.lineWidth = 5;
+      for (let i = -w; i < w * 2; i += 24) {
+        ctx.beginPath(); ctx.moveTo(i, 0); ctx.lineTo(i + h, h); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(i + h, 0); ctx.lineTo(i, h); ctx.stroke();
+      }
+    });
+    this.tex.iron = this.makeTex(128, 128, (ctx, w, h) => {
+      ctx.fillStyle = '#4a5562'; ctx.fillRect(0, 0, w, h);
+      for (let i = 0; i < 50; i++) {
+        ctx.fillStyle = i % 3 === 0 ? 'rgba(154,75,38,0.38)' : 'rgba(30,41,59,0.28)';
+        ctx.beginPath(); ctx.arc((i*37)%w, (i*53)%h, 6 + (i%10), 0, Math.PI*2); ctx.fill();
+      }
+    });
+    this.tex.sail = this.makeTex(256, 256, (ctx, w, h) => {
+      ctx.fillStyle = '#e6dac0'; ctx.fillRect(0, 0, w, h);
+      ctx.fillStyle = '#d5c4a1'; ctx.fillRect(30, 40, 70, 65);
+      ctx.fillStyle = '#cbb790'; ctx.fillRect(145, 135, 75, 70);
+    });
+    this.tex.soil = this.makeTex(128, 128, (ctx, w, h) => { ctx.fillStyle = '#473020'; ctx.fillRect(0, 0, w, h); });
+    this.tex.ocean = this.makeTex(256, 256, (ctx, w, h) => {
+      ctx.fillStyle = '#0f5e84'; ctx.fillRect(0, 0, w, h);
+      ctx.strokeStyle = 'rgba(125,211,252,0.2)'; ctx.lineWidth = 3;
+      for (let y = 16; y < h; y += 32) { ctx.beginPath(); ctx.moveTo(0, y); ctx.bezierCurveTo(w*0.25, y-8, w*0.75, y+8, w, y); ctx.stroke(); }
+    }, 18);
+
+    const std = (p) => new THREE.MeshStandardMaterial(p);
+    this.mats = {
+      wood: std({ map: this.tex.wood, roughness: 0.85 }),
+      woodDark: std({ map: this.tex.wood, color: 0xb89470, roughness: 0.9 }),
+      reinforced: std({ map: this.tex.reinforced, roughness: 0.65, metalness: 0.25 }),
+      net: std({ map: this.tex.net, transparent: true, side: THREE.DoubleSide }),
+      iron: std({ map: this.tex.iron, roughness: 0.55, metalness: 0.6 }),
+      copper: std({ color: 0xb87333, roughness: 0.4, metalness: 0.7 }),
+      sail: std({ map: this.tex.sail, side: THREE.DoubleSide }),
+      soil: std({ map: this.tex.soil, roughness: 0.95 }),
+      leaf: std({ color: 0x3b9c46, side: THREE.DoubleSide }),
+      water: std({ color: 0x38bdf8, transparent: true, opacity: 0.75 }),
+      fire: new THREE.MeshBasicMaterial({ color: 0xff7b1a }),
+      screen: new THREE.MeshBasicMaterial({ color: 0x10b981 }),
+      white: std({ color: 0xf1f5f9 }),
+      blueCloth: std({ color: 0x2563eb }),
+      rope: std({ color: 0xc9b082 }),
+      ghostOk: new THREE.MeshBasicMaterial({ color: 0x22c55e, transparent: true, opacity: 0.45, depthWrite: false }),
+      ghostWater: new THREE.MeshBasicMaterial({ color: 0x06b6d4, transparent: true, opacity: 0.5, depthWrite: false }),
+      ghostBad: new THREE.MeshBasicMaterial({ color: 0xef4444, transparent: true, opacity: 0.5, depthWrite: false })
+    };
+    this.geos.box = new THREE.BoxGeometry(1, 1, 1);
+    this.geos.cyl = new THREE.CylinderGeometry(0.5, 0.5, 1, 12);
+    this.geos.cone = new THREE.ConeGeometry(0.5, 1, 10);
+  },
+
+  buildOceanAndGrid() {
+    this.oceanMesh = new THREE.Mesh(
+      new THREE.PlaneGeometry(140, 140),
+      new THREE.MeshStandardMaterial({ map: this.tex.ocean, roughness: 0.3, metalness: 0.15, transparent: true, opacity: 0.88 })
+    );
+    this.oceanMesh.rotation.x = -Math.PI / 2;
+    this.oceanMesh.position.y = -0.14;
+    this.oceanMesh.receiveShadow = true;
+    this.scene.add(this.oceanMesh);
+
+    this.gridPlane = new THREE.GridHelper(GRID_SIZE, GRID_SIZE, 0x38bdf8, 0x1e4d6b);
+    this.gridPlane.material.transparent = true; this.gridPlane.material.opacity = 0.35;
+    this.gridPlane.position.y = 0.02;
+    this.scene.add(this.gridPlane);
+  },
+
+  addPart(g, geo, mat, sx, sy, sz, px, py, pz, rx = 0, ry = 0, rz = 0) {
+    const m = new THREE.Mesh(geo, mat);
+    m.scale.set(sx, sy, sz); m.position.set(px, py, pz);
+    if (rx || ry || rz) m.rotation.set(rx, ry, rz);
+    m.castShadow = true; m.receiveShadow = true;
+    g.add(m);
+    return m;
+  },
+
+  createItemMesh3D(item, rot, overrideMat) {
+    if (GlbManager.hasModel(item.id)) {
+      const custom = GlbManager.buildCalibratedInstance(item, rot, overrideMat);
+      if (custom) return custom;
+    }
+    const g = new THREE.Group();
+    const M = (k) => overrideMat || this.mats[k];
+    const B = (mat, sx, sy, sz, px, py, pz, rx, ry, rz) => this.addPart(g, this.geos.box, M(mat), sx, sy, sz, px, py, pz, rx, ry, rz);
+    const C = (mat, sx, sy, sz, px, py, pz, rx, ry, rz) => this.addPart(g, this.geos.cyl, M(mat), sx, sy, sz, px, py, pz, rx, ry, rz);
+    const K = (mat, sx, sy, sz, px, py, pz, rx, ry, rz) => this.addPart(g, this.geos.cone, M(mat), sx, sy, sz, px, py, pz, rx, ry, rz);
+
+    switch (item.id) {
+      case 'foundation': case 'tri_foundation':
+        B('wood', 0.98, 0.12, 0.98, 0, 0.06, 0);
+        C('woodDark', 0.16, 0.96, 0.16, -0.32, -0.04, 0, Math.PI/2, 0, 0);
+        C('woodDark', 0.16, 0.96, 0.16, 0.32, -0.04, 0, Math.PI/2, 0, 0);
+        break;
+      case 'reinforced':
+        B('reinforced', 0.98, 0.13, 0.98, 0, 0.065, 0);
+        C('woodDark', 0.16, 0.96, 0.16, -0.32, -0.04, 0, Math.PI/2, 0, 0);
+        C('woodDark', 0.16, 0.96, 0.16, 0.32, -0.04, 0, Math.PI/2, 0, 0);
+        break;
+      case 'net': case 'adv_net':
+        B(item.id === 'adv_net' ? 'iron' : 'wood', 0.98, 0.1, 0.1, 0, 0.05, -0.44);
+        B(item.id === 'adv_net' ? 'iron' : 'wood', 0.98, 0.1, 0.1, 0, 0.05, 0.44);
+        B(item.id === 'adv_net' ? 'iron' : 'wood', 0.1, 0.1, 0.8, -0.44, 0.05, 0);
+        B(item.id === 'adv_net' ? 'iron' : 'wood', 0.1, 0.1, 0.8, 0.44, 0.05, 0);
+        B('net', 0.82, 0.02, 0.82, 0, -0.04, 0);
+        break;
+      case 'anchor': case 'adv_anchor': {
+        // 2x2 OPEN OCEAN HOLE frame + bridge + winch + anchor descending INTO ocean water!
+        const frameMat = item.id === 'adv_anchor' ? 'iron' : 'wood';
+        B(frameMat, 1.96, 0.12, 0.16, 0, 0.06, -0.9);
+        B(frameMat, 1.96, 0.12, 0.16, 0, 0.06, 0.9);
+        B(frameMat, 0.16, 0.12, 1.66, -0.9, 0.06, 0);
+        B(frameMat, 0.16, 0.12, 1.66, 0.9, 0.06, 0);
+        // Cross-beam & Winch
+        B('woodDark', 1.84, 0.14, 0.22, 0, 0.55, 0);
+        C('iron', 0.38, 0.92, 0.38, 0, 0.65, 0, 0, 0, Math.PI/2);
+        C(frameMat, 0.14, 0.72, 0.14, -0.62, 0.38, 0);
+        C(frameMat, 0.14, 0.72, 0.14, 0.62, 0.38, 0);
+        // Chain & Anchor Flukes descending BELOW ocean surface!
+        C('rope', 0.07, 1.45, 0.07, 0, -0.1, 0);
+        C('iron', 0.14, 0.65, 0.14, 0, -0.55, 0);
+        B('iron', 0.72, 0.14, 0.14, 0, -0.78, 0);
+        K('iron', 0.22, 0.32, 0.22, -0.36, -0.66, 0, 0, 0, 0.4);
+        K('iron', 0.22, 0.32, 0.22, 0.36, -0.66, 0, 0, 0, -0.4);
+        break;
+      }
+      case 'engine': {
+        // 3x2: ly=0 (z=-0.5) boiler on foundation; ly=1 (z=+0.5) paddlewheel spinning IN WATER!
+        B('woodDark', 2.7, 0.12, 0.9, 0, 0.15, -0.5);
+        C('iron', 0.85, 1.65, 0.85, -0.35, 0.65, -0.5, 0, 0, Math.PI/2);
+        C('iron', 0.24, 1.15, 0.24, -0.82, 1.25, -0.5);
+        B('iron', 0.72, 0.68, 0.78, 0.75, 0.48, -0.5);
+        const fire = B('fire', 0.34, 0.26, 0.06, 0.75, 0.38, -0.1);
+        // Paddlewheel in water cell (z = +0.48, dipped down to y = 0.25)
+        const wheel = new THREE.Group();
+        wheel.position.set(-0.2, 0.3, 0.48);
+        C('iron', 0.22, 1.1, 0.22, 0, 0, 0, 0, 0, Math.PI/2);
+        for (let i = 0; i < 6; i++) {
+          const p = new THREE.Mesh(this.geos.box, M('wood'));
+          p.scale.set(0.95, 0.96, 0.12);
+          p.rotation.x = (i * Math.PI) / 3;
+          wheel.add(p);
+        }
+        g.add(wheel);
+        if (!overrideMat) this.anims.push({ type: 'spinX', obj: wheel }, { type: 'flicker', obj: fire });
+        break;
+      }
+      case 'purifier_elec': {
+        // 2x1: (0,0) x=-0.5 body on foundation; (1,0) x=+0.5 intake pipe dipping INTO ocean!
+        B('iron', 0.88, 0.65, 0.78, -0.5, 0.42, 0);
+        C('water', 0.42, 0.7, 0.42, -0.5, 0.92, 0);
+        B('screen', 0.24, 0.16, 0.05, -0.5, 0.55, 0.4);
+        // Overhanging pipe dipping into ocean at x=+0.5
+        C('iron', 0.12, 0.9, 0.12, 0.02, 0.55, 0, 0, 0, Math.PI/2);
+        C('iron', 0.14, 0.95, 0.14, 0.48, 0.12, 0);
+        C('copper', 0.22, 0.18, 0.22, 0.48, -0.3, 0);
+        break;
+      }
+      case 'floor': case 'tri_floor':
+        B('wood', 0.98, 0.1, 0.98, 0, 0.05, 0);
+        break;
+      case 'wall':
+        B('wood', 0.98, FLOOR_H, 0.1, 0, FLOOR_H/2, -0.45);
+        break;
+      case 'half_wall':
+        B('wood', 0.98, FLOOR_H*0.52, 0.1, 0, FLOOR_H*0.26, -0.45);
+        break;
+      case 'window':
+        B('wood', 0.98, 0.46, 0.1, 0, 0.23, -0.45);
+        B('wood', 0.98, 0.24, 0.1, 0, FLOOR_H-0.12, -0.45);
+        B('wood', 0.22, 0.68, 0.1, -0.38, 0.78, -0.45);
+        B('wood', 0.22, 0.68, 0.1, 0.38, 0.78, -0.45);
+        break;
+      case 'door':
+        B('wood', 0.2, FLOOR_H, 0.11, -0.39, FLOOR_H/2, -0.45);
+        B('wood', 0.2, FLOOR_H, 0.11, 0.39, FLOOR_H/2, -0.45);
+        B('wood', 0.98, 0.22, 0.11, 0, FLOOR_H-0.11, -0.45);
+        B('woodDark', 0.54, 1.08, 0.07, -0.1, 0.54, -0.22, 0, 0.65, 0);
+        break;
+      case 'railing':
+        C('woodDark', 0.09, 0.65, 0.09, -0.44, 0.32, -0.45);
+        C('woodDark', 0.09, 0.65, 0.09, 0.44, 0.32, -0.45);
+        B('wood', 0.96, 0.07, 0.08, 0, 0.58, -0.45);
+        B('rope', 0.92, 0.04, 0.04, 0, 0.32, -0.45);
+        break;
+      case 'lantern':
+        B('iron', 0.12, 0.24, 0.16, 0, 0.92, -0.34);
+        B('fire', 0.14, 0.16, 0.14, 0, 0.84, -0.28);
+        break;
+      case 'pillar': case 'half_pillar':
+        C('woodDark', 0.14, item.id === 'half_pillar' ? FLOOR_H*0.5 : FLOOR_H, 0.14, 0, item.id === 'half_pillar' ? FLOOR_H*0.25 : FLOOR_H/2, 0);
+        break;
+      case 'stair': case 'half_stair': {
+        const steps = item.h === 2 ? 7 : 4;
+        const len = item.h === 2 ? 1.85 : 0.9;
+        for (let i = 0; i < steps; i++) B('wood', 0.82, 0.08, len/steps, 0, 0.14 + (i/steps)*(FLOOR_H*0.85), (len/2) - (i+0.5)*(len/steps));
+        break;
+      }
+      case 'sail': {
+        C('woodDark', 0.12, 2.35, 0.12, 0, 1.25, 0);
+        C('woodDark', 0.08, 1.25, 0.08, 0, 2.15, 0.08, 0, 0, Math.PI/2);
+        const cloth = B('sail', 1.15, 1.35, 0.04, 0, 1.45, 0.14, 0.12, 0, 0);
+        if (!overrideMat) this.anims.push({ type: 'sway', obj: cloth });
+        break;
+      }
+      case 'wind_turbine': {
+        C('iron', 0.14, 2.5, 0.14, 0, 1.25, 0);
+        const hub = new THREE.Group(); hub.position.set(0, 2.45, 0.14);
+        for (let i = 0; i < 3; i++) {
+          const bl = new THREE.Mesh(this.geos.box, M('white'));
+          bl.scale.set(0.14, 1.2, 0.04); bl.rotation.z = (i * Math.PI * 2) / 3;
+          hub.add(bl);
+        }
+        g.add(hub);
+        if (!overrideMat) this.anims.push({ type: 'spinZ', obj: hub });
+        break;
+      }
+      case 'purifier_simple': case 'purifier_adv': {
+        C('woodDark', 0.07, 1.05, 0.07, -0.32, 0.55, -0.25, 0.2, 0, -0.2);
+        C('woodDark', 0.07, 1.05, 0.07, 0.32, 0.55, -0.25, 0.2, 0, 0.2);
+        C('woodDark', 0.07, 1.05, 0.07, 0, 0.55, 0.32, -0.25, 0, 0);
+        C('iron', 0.34, 0.18, 0.34, 0, 0.24, 0);
+        const f = K('fire', 0.24, 0.24, 0.24, 0, 0.38, 0);
+        C('water', 0.3, 0.42, 0.3, 0, 0.74, 0);
+        if (!overrideMat) this.anims.push({ type: 'flicker', obj: f });
+        break;
+      }
+      case 'grill_simple': case 'grill_adv': case 'grill_elec': {
+        const w = item.w === 2 ? 1.65 : 0.72;
+        B('iron', w, 0.24, 0.52, 0, 0.52, 0);
+        const f = B('fire', w * 0.84, 0.08, 0.38, 0, 0.64, 0);
+        if (!overrideMat) this.anims.push({ type: 'flicker', obj: f });
+        break;
+      }
+      case 'receiver':
+        B('wood', 0.8, 0.68, 0.6, 0, 0.42, 0);
+        B('iron', 0.56, 0.44, 0.42, -0.05, 0.92, -0.04);
+        B('screen', 0.36, 0.28, 0.04, -0.05, 0.94, 0.18);
+        break;
+      case 'antenna':
+        C('iron', 0.08, 2.1, 0.08, 0, 1.1, 0);
+        B('iron', 0.95, 0.06, 0.06, 0, 1.85, 0);
+        B('fire', 0.12, 0.12, 0.12, 0, 2.18, 0);
+        break;
+      case 'bed': case 'hammock':
+        B('wood', 1.75, 0.22, 0.82, 0, 0.32, 0);
+        B('blueCloth', 1.35, 0.14, 0.74, -0.14, 0.48, 0);
+        B('white', 0.32, 0.16, 0.64, 0.62, 0.52, 0);
+        break;
+      default: {
+        const w = item.w * 0.82, d = item.h * 0.82;
+        B('wood', w, 0.62, d, 0, 0.4, 0);
+        B('iron', w * 0.62, 0.26, d * 0.62, 0, 0.82, 0);
+      }
+    }
+
+    g.rotation.y = -rot * (Math.PI / 2);
+    return g;
+  },
+
+  rebuildScene() {
+    if (!this.ready) return;
+    while (this.worldGroup.children.length) this.worldGroup.remove(this.worldGroup.children[0]);
+    this.anims = [];
+
+    for (let f = 0; f < Math.min(state.maxVisFloor, MAX_FLOORS); f++) {
+      const fl = state.floors[f];
+      const yBase = f * FLOOR_H;
+
+      const placeMesh = (item, x, y, rot, meta) => {
+        const mesh = this.createItemMesh3D(item, rot, null);
+        const { rw, rh } = RaftCore.getDims(item, rot);
+        const wp = RaftCore.gridToWorld(x, y, f);
+        mesh.position.set(wp.wx + (rw - 1) * 0.5, yBase, wp.wz + (rh - 1) * 0.5);
+        mesh.traverse(ch => { if (ch.isMesh) ch.userData.pick = meta; });
+        this.worldGroup.add(mesh);
+      };
+
+      for (const [k, v] of Object.entries(fl.base)) { const [x, y] = k.split(',').map(Number); placeMesh(ITEM_MAP[v.id], x, y, v.rot, { f, x, y, kind: 'base', key: k }); }
+      for (const [k, v] of Object.entries(fl.edge)) { const [x, y, r] = k.split(',').map(Number); placeMesh(ITEM_MAP[v.id], x, y, r, { f, x, y, kind: 'edge', key: k }); }
+      for (const [k, v] of Object.entries(fl.attach)) { const [x, y, r] = k.split(',').map(Number); placeMesh(ITEM_MAP[v.id], x, y, r, { f, x, y, kind: 'attach', key: k }); }
+      for (const [k, v] of Object.entries(fl.pillar)) { const [x, y] = k.split(',').map(Number); placeMesh(ITEM_MAP[v.id], x, y, v.rot, { f, x, y, kind: 'pillar', key: k }); }
+      for (const obj of fl.objects) { placeMesh(ITEM_MAP[obj.id], obj.x, obj.y, obj.rot, { f, x: obj.x, y: obj.y, kind: 'object', uid: obj.uid }); }
+    }
+    this.gridPlane.position.y = state.curFloor * FLOOR_H + 0.03;
+    this.updateSelectionWireframe();
+  },
+
+  updateSelectionWireframe() {
+    if (!this.ready) return;
+    if (!state.selected || !state.selected.stack.length) { this.selectBox.visible = false; return; }
+    const cur = state.selected.stack[state.selected.idx];
+    const it = ITEM_MAP[cur.id];
+    const { rw, rh } = RaftCore.getDims(it, cur.rot);
+    const wp = RaftCore.gridToWorld(state.selected.x, state.selected.y, state.selected.f);
+    const h = it.layer === 'base' ? 0.22 : FLOOR_H;
+    this.selectBox.scale.set(rw + 0.06, h, rh + 0.06);
+    this.selectBox.position.set(wp.wx + (rw - 1) * 0.5, wp.wy + h / 2, wp.wz + (rh - 1) * 0.5);
+    this.selectBox.visible = true;
+  },
+
+  centerOnRaft() {
+    const keys = Object.keys(state.floors[0].base);
+    if (!keys.length) { this.orbit.tx = 0; this.orbit.ty = 0.6; this.orbit.tz = 0; this.updateCamera(); return; }
+    let sx = 0, sz = 0;
+    keys.forEach(k => { const [x, y] = k.split(',').map(Number); const wp = RaftCore.gridToWorld(x, y, 0); sx += wp.wx; sz += wp.wz; });
+    this.orbit.tx = sx / keys.length; this.orbit.tz = sz / keys.length; this.orbit.ty = 0.7;
+    this.updateCamera();
+  },
+  updateCamera() {
+    const { yaw, pitch, dist, tx, ty, tz } = this.orbit;
+    const cp = Math.cos(pitch);
+    this.camera.position.set(tx + dist * cp * Math.sin(yaw), ty + dist * Math.sin(pitch), tz + dist * cp * Math.cos(yaw));
+    this.camera.lookAt(tx, ty, tz);
+  },
+  setPreset(p) {
+    if (p === 'iso') { this.orbit.yaw = 0.65; this.orbit.pitch = 0.56; }
+    else if (p === 'front') { this.orbit.yaw = 0; this.orbit.pitch = 0.35; }
+    else if (p === 'side') { this.orbit.yaw = Math.PI / 2; this.orbit.pitch = 0.35; }
+    else if (p === 'top') { this.orbit.yaw = 0; this.orbit.pitch = 1.48; }
+    this.updateCamera();
+  },
+  zoomBy(d) { this.orbit.dist = Math.max(4, Math.min(34, this.orbit.dist + d)); this.updateCamera(); },
+  resetCamera() { this.orbit.yaw = 0.65; this.orbit.pitch = 0.56; this.orbit.dist = 12.5; this.centerOnRaft(); },
+  resize() {
+    if (!this.ready) return;
+    const vp = document.getElementById('viewport');
+    const w = vp.clientWidth || 300, h = vp.clientHeight || 300;
+    this.camera.aspect = w / h; this.camera.updateProjectionMatrix();
+    this.renderer.setSize(w, h, false);
+  },
+  raycastFloor(clientX, clientY) {
+    const rect = this.renderer.domElement.getBoundingClientRect();
+    const nx = ((clientX - rect.left) / rect.width) * 2 - 1;
+    const ny = -((clientY - rect.top) / rect.height) * 2 + 1;
+    this.raycaster.setFromCamera({ x: nx, y: ny }, this.camera);
+    const plane = new THREE.Plane(new THREE.Vector3(0, 1, 0), -state.curFloor * FLOOR_H);
+    const hit = new THREE.Vector3();
+    if (!this.raycaster.ray.intersectPlane(plane, hit)) return null;
+    const g = RaftCore.worldToGrid(hit.x, hit.z);
+    return { gx: g.gx, gz: g.gz, fx: (hit.x + GRID_SIZE / 2) - g.gx, fz: (hit.z + GRID_SIZE / 2) - g.gz };
+  },
+  updateGhost(clientX, clientY) {
+    while (this.ghostGroup.children.length) this.ghostGroup.remove(this.ghostGroup.children[0]);
+    if (state.tool !== 'place' || state.viewMode !== '3d') return;
+    const hit = this.raycastFloor(clientX, clientY);
+    if (!hit) return;
+    const item = ITEM_MAP[state.brushId];
+    const rot = (item.layer === 'edge' || item.layer === 'attach') ? RaftCore.edgeSnapRot(hit.fx, hit.fz) : state.brushRot;
+    const val = RaftCore.validatePlacement(state.floors, state.curFloor, hit.gx, hit.gz, item, rot, state.rulesOn);
+
+    // Per-cell colored pad (Green=foundation ok, Cyan=water ok, Red=blocked)
+    for (const c of val.cellStates) {
+      const mat = !c.ok ? this.mats.ghostBad : (c.req === 'water' ? this.mats.ghostWater : this.mats.ghostOk);
+      const pad = new THREE.Mesh(this.geos.box, mat);
+      pad.scale.set(0.94, 0.08, 0.94);
+      const wp = RaftCore.gridToWorld(c.x, c.y, state.curFloor);
+      pad.position.set(wp.wx, wp.wy + 0.08, wp.wz);
+      this.ghostGroup.add(pad);
+    }
+
+    const mesh = this.createItemMesh3D(item, rot, val.ok ? (item.placeRule === 'water_hole' ? this.mats.ghostWater : this.mats.ghostOk) : this.mats.ghostBad);
+    const { rw, rh } = RaftCore.getDims(item, rot);
+    const wp = RaftCore.gridToWorld(hit.gx, hit.gz, state.curFloor);
+    mesh.position.set(wp.wx + (rw - 1) * 0.5, wp.wy, wp.wz + (rh - 1) * 0.5);
+    this.ghostGroup.add(mesh);
+  },
+  handleTap3D(clientX, clientY, isRightClick) {
+    const rect = this.renderer.domElement.getBoundingClientRect();
+    const nx = ((clientX - rect.left) / rect.width) * 2 - 1;
+    const ny = -((clientY - rect.top) / rect.height) * 2 + 1;
+    this.raycaster.setFromCamera({ x: nx, y: ny }, this.camera);
+
+    if (isRightClick || state.tool === 'select' || state.tool === 'erase') {
+      const hits = this.raycaster.intersectObjects(this.worldGroup.children, true);
+      if (hits.length && hits[0].object.userData.pick) {
+        const meta = hits[0].object.userData.pick;
+        if (state.tool === 'erase' && !isRightClick) deleteItemMeta(meta);
+        else selectCell(meta.f, meta.x, meta.y, meta);
+        return;
+      }
+      if (!isRightClick) clearSelection();
+      return;
+    }
+
+    if (state.tool === 'place') {
+      const hit = this.raycastFloor(clientX, clientY);
+      if (!hit) return;
+      const item = ITEM_MAP[state.brushId];
+      const rot = (item.layer === 'edge' || item.layer === 'attach') ? RaftCore.edgeSnapRot(hit.fx, hit.fz) : state.brushRot;
+      placeAt(state.curFloor, hit.gx, hit.gz, item, rot);
+    }
+  },
+  bind3DEvents(canvas) {
+    canvas.addEventListener('contextmenu', e => e.preventDefault());
+    canvas.addEventListener('pointerdown', e => { this.drag = { down: true, btn: e.button, sx: e.clientX, sy: e.clientY, lx: e.clientX, ly: e.clientY, moved: false }; });
+    window.addEventListener('pointermove', e => {
+      if (state.viewMode !== '3d') return;
+      if (!this.drag.down) { this.updateGhost(e.clientX, e.clientY); return; }
+      const dx = e.clientX - this.drag.lx, dy = e.clientY - this.drag.ly;
+      this.drag.lx = e.clientX; this.drag.ly = e.clientY;
+      if (Math.hypot(e.clientX - this.drag.sx, e.clientY - this.drag.sy) > 6) this.drag.moved = true;
+      if (!this.drag.moved) return;
+      if (this.drag.btn === 2 || e.shiftKey) {
+        const s = this.orbit.dist * 0.0018;
+        this.orbit.tx -= (Math.cos(this.orbit.yaw) * dx - Math.sin(this.orbit.yaw) * dy) * s;
+        this.orbit.tz -= (-Math.sin(this.orbit.yaw) * dx - Math.cos(this.orbit.yaw) * dy) * s;
+      } else {
+        this.orbit.yaw -= dx * 0.007;
+        this.orbit.pitch = Math.max(0.14, Math.min(1.5, this.orbit.pitch + dy * 0.007));
+      }
+      this.updateCamera();
+    });
+    window.addEventListener('pointerup', e => {
+      if (!this.drag.down || state.viewMode !== '3d') return;
+      const moved = this.drag.moved, isR = this.drag.btn === 2;
+      this.drag.down = false;
+      if (!moved) this.handleTap3D(e.clientX, e.clientY, isR);
+    });
+    canvas.addEventListener('wheel', e => { e.preventDefault(); this.zoomBy(e.deltaY > 0 ? 1.15 : -1.15); }, { passive: false });
+  },
+  animate() {
+    requestAnimationFrame(() => this.animate());
+    if (!this.ready || state.viewMode !== '3d') return;
+    const t = performance.now() * 0.001;
+    this.tex.ocean.offset.set(t * 0.04, t * 0.025);
+    for (const a of this.anims) {
+      if (a.type === 'spinX') a.obj.rotation.x = t * 2.2;
+      else if (a.type === 'spinZ') a.obj.rotation.z = -t * 2.4;
+      else if (a.type === 'flicker') a.obj.scale.y = 0.85 + Math.sin(t * 14) * 0.2;
+      else if (a.type === 'sway') a.obj.rotation.x = 0.12 + Math.sin(t * 2.2) * 0.05;
+    }
+    this.renderer.render(this.scene, this.camera);
+  }
+};
+
+/* ============================================================================
+   8. 2D ARCHITECT & BLUEPRINT RENDERERS
+   ============================================================================ */
+function render2D() {
+  const c = document.getElementById('canvas2D'), vp = document.getElementById('viewport');
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  c.width = vp.clientWidth * dpr; c.height = vp.clientHeight * dpr;
+  const ctx = c.getContext('2d');
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const w = vp.clientWidth, h = vp.clientHeight;
+  ctx.fillStyle = '#0b2236'; ctx.fillRect(0, 0, w, h);
+
+  const s = state.cam2d.scale;
+  const ox = w / 2 + state.cam2d.x - (GRID_SIZE * s) / 2;
+  const oy = h / 2 + state.cam2d.y - (GRID_SIZE * s) / 2;
+
+  ctx.strokeStyle = 'rgba(56,189,248,0.14)'; ctx.lineWidth = 1;
+  for (let i = 0; i <= GRID_SIZE; i++) {
+    ctx.beginPath(); ctx.moveTo(ox + i * s, oy); ctx.lineTo(ox + i * s, oy + GRID_SIZE * s); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(ox, oy + i * s); ctx.lineTo(ox + GRID_SIZE * s, oy + i * s); ctx.stroke();
+  }
+
+  if (state.curFloor > 0) {
+    ctx.save(); ctx.globalAlpha = 0.28;
+    drawFloor2D(ctx, state.floors[state.curFloor - 1], ox, oy, s);
+    ctx.restore();
+  }
+  drawFloor2D(ctx, state.floors[state.curFloor], ox, oy, s);
+
+  // Per-cell hover ghost in 2D
+  if (state.tool === 'place' && state.hover2d) {
+    const it = ITEM_MAP[state.brushId];
+    const rot = (it.layer === 'edge' || it.layer === 'attach') ? RaftCore.edgeSnapRot(state.hover2d.fx, state.hover2d.fy) : state.brushRot;
+    const val = RaftCore.validatePlacement(state.floors, state.curFloor, state.hover2d.gx, state.hover2d.gy, it, rot, state.rulesOn);
+    for (const cell of val.cellStates) {
+      ctx.fillStyle = !cell.ok ? 'rgba(239,68,68,0.45)' : (cell.req === 'water' ? 'rgba(6,182,212,0.45)' : 'rgba(34,197,94,0.42)');
+      ctx.fillRect(ox + cell.x * s + 1, oy + cell.y * s + 1, s - 2, s - 2);
+    }
+  }
+
+  if (state.selected && state.selected.f === state.curFloor && state.selected.stack.length) {
+    const cur = state.selected.stack[state.selected.idx];
+    const { rw, rh } = RaftCore.getDims(ITEM_MAP[cur.id], cur.rot);
+    ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 3;
+    ctx.strokeRect(ox + state.selected.x * s + 1, oy + state.selected.y * s + 1, rw * s - 2, rh * s - 2);
+  }
+}
+
+function drawFloor2D(ctx, fl, ox, oy, s) {
+  for (const [k, v] of Object.entries(fl.base)) { const [x, y] = k.split(',').map(Number); drawItem2D(ctx, ITEM_MAP[v.id], ox + x * s, oy + y * s, s, s, v.rot); }
+  for (const [k, v] of Object.entries(fl.edge)) { const [x, y, r] = k.split(',').map(Number); drawItem2D(ctx, ITEM_MAP[v.id], ox + x * s, oy + y * s, s, s, r); }
+  for (const [k, v] of Object.entries(fl.attach)) { const [x, y, r] = k.split(',').map(Number); drawItem2D(ctx, ITEM_MAP[v.id], ox + x * s, oy + y * s, s, s, r); }
+  for (const [k, v] of Object.entries(fl.pillar)) { const [x, y] = k.split(',').map(Number); drawItem2D(ctx, ITEM_MAP[v.id], ox + x * s, oy + y * s, s, s, v.rot); }
+  for (const obj of fl.objects) {
+    const it = ITEM_MAP[obj.id], { rw, rh } = RaftCore.getDims(it, obj.rot);
+    drawItem2D(ctx, it, ox + obj.x * s, oy + obj.y * s, rw * s, rh * s, obj.rot);
+  }
+}
+
+function renderBlueprint() {
+  const c = document.getElementById('canvasBP'), vp = document.getElementById('viewport');
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  c.width = vp.clientWidth * dpr; c.height = vp.clientHeight * dpr;
+  const ctx = c.getContext('2d');
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const w = vp.clientWidth, h = vp.clientHeight;
+  ctx.fillStyle = '#0c2d57'; ctx.fillRect(0, 0, w, h);
+
+  const fl = state.floors[state.curFloor];
+  const keys = [...Object.keys(fl.base), ...Object.keys(fl.occ)];
+  let minX = 8, maxX = 16, minY = 9, maxY = 14;
+  if (keys.length) {
+    minX = 99; maxX = -1; minY = 99; maxY = -1;
+    keys.forEach(k => { const [x, y] = k.split(',').map(Number); minX = Math.min(minX, x); maxX = Math.max(maxX, x); minY = Math.min(minY, y); maxY = Math.max(maxY, y); });
+  }
+  const cols = maxX - minX + 1, rows = maxY - minY + 1;
+  const s = Math.min((w - 100) / (cols + 2), (h - 140) / (rows + 2), 54);
+  const ox = (w - cols * s) / 2 - minX * s, oy = (h - rows * s) / 2 - minY * s + 12;
+
+  ctx.strokeStyle = 'rgba(186,230,253,0.16)'; ctx.lineWidth = 1;
+  for (let x = minX - 1; x <= maxX + 2; x++) { ctx.beginPath(); ctx.moveTo(ox + x*s, oy + (minY-1)*s); ctx.lineTo(ox + x*s, oy + (maxY+2)*s); ctx.stroke(); }
+  for (let y = minY - 1; y <= maxY + 2; y++) { ctx.beginPath(); ctx.moveTo(ox + (minX-1)*s, oy + y*s); ctx.lineTo(ox + (maxX+2)*s, oy + y*s); ctx.stroke(); }
+  drawFloor2D(ctx, fl, ox, oy, s);
+  ctx.fillStyle = '#e0f2fe'; ctx.font = 'bold 13px Inter, sans-serif'; ctx.textAlign = 'center';
+  ctx.fillText(`가로 ${cols}칸 × 세로 ${rows}칸 (${state.curFloor + 1}층 도면)`, w / 2, oy + (minY - 0.35) * s);
+  document.getElementById('bpFloorLabel').textContent = `${state.curFloor + 1}층 평면 도면 (${cols}×${rows})`;
+}
+
+function downloadBlueprintPNG() {
+  renderBlueprint();
+  const a = document.createElement('a');
+  a.download = `raft_blueprint_${state.curFloor + 1}F.png`;
+  a.href = document.getElementById('canvasBP').toDataURL('image/png');
+  a.click();
+  showToast('평면 도면 PNG가 저장되었습니다.');
+}
+
+/* ============================================================================
+   9. CRUD, UI CONTROLS & MODALS
+   ============================================================================ */
+function pushHistory() {
+  state.history.push(JSON.stringify({ floors: state.floors, nextUid: state.nextUid }));
+  if (state.history.length > 30) state.history.shift();
+}
+function undoAction() {
+  if (!state.history.length) return showToast('되돌릴 작업이 없습니다.', true);
+  const prev = JSON.parse(state.history.pop());
+  state.floors = prev.floors; state.nextUid = prev.nextUid;
+  clearSelection(); syncAllViews(); showToast('실행 취소되었습니다.');
+}
+function placeAt(f, x, y, item, rot) {
+  const val = RaftCore.validatePlacement(state.floors, f, x, y, item, rot, state.rulesOn);
+  if (!val.ok) return showToast(val.reason, true);
+  pushHistory();
+  const fl = state.floors[f];
+  if (item.layer === 'base') fl.base[`${x},${y}`] = { id: item.id, rot };
+  else if (item.layer === 'edge') fl.edge[`${x},${y},${rot}`] = { id: item.id, rot };
+  else if (item.layer === 'attach') fl.attach[`${x},${y},${rot}`] = { id: item.id, rot };
+  else if (item.layer === 'pillar') fl.pillar[`${x},${y}`] = { id: item.id, rot };
+  else { fl.objects.push({ uid: state.nextUid++, id: item.id, x, y, rot }); RaftCore.rebuildOcc(fl); }
+  syncAllViews();
+  if (val.note) showToast(val.note);
+}
+function getCellStack(f, x, y) {
+  const fl = state.floors[f], stack = [];
+  if (fl.occ[`${x},${y}`]) {
+    const obj = fl.objects.find(o => o.uid === fl.occ[`${x},${y}`]);
+    if (obj) stack.push({ kind: 'object', uid: obj.uid, id: obj.id, rot: obj.rot, ox: obj.x, oy: obj.y });
+  }
+  if (fl.pillar[`${x},${y}`]) stack.push({ kind: 'pillar', key: `${x},${y}`, ...fl.pillar[`${x},${y}`] });
+  for (let r = 0; r < 4; r++) {
+    const k = `${x},${y},${r}`;
+    if (fl.attach[k]) stack.push({ kind: 'attach', key: k, id: fl.attach[k].id, rot: r });
+    if (fl.edge[k]) stack.push({ kind: 'edge', key: k, id: fl.edge[k].id, rot: r });
+  }
+  if (fl.base[`${x},${y}`]) stack.push({ kind: 'base', key: `${x},${y}`, ...fl.base[`${x},${y}`] });
+  return stack;
+}
+function selectCell(f, x, y, preferMeta) {
+  const stack = getCellStack(f, x, y);
+  if (!stack.length) { clearSelection(); return; }
+  let idx = 0;
+  if (preferMeta) {
+    const found = stack.findIndex(s => (preferMeta.uid && s.uid === preferMeta.uid) || (preferMeta.key && s.key === preferMeta.key));
+    if (found >= 0) idx = found;
+  }
+  const cur = stack[idx];
+  state.selected = { f, x: cur.ox ?? x, y: cur.oy ?? y, stack, idx };
+  renderInspector(); Raft3D.updateSelectionWireframe();
+  if (state.viewMode === '2d') render2D();
+}
+function clearSelection() {
+  state.selected = null;
+  document.getElementById('selPopover').classList.remove('show');
+  renderInspector(); Raft3D.updateSelectionWireframe();
+  if (state.viewMode === '2d') render2D();
+}
+function deleteItemMeta(meta) {
+  pushHistory();
+  const fl = state.floors[meta.f];
+  if (meta.kind === 'base') delete fl.base[meta.key];
+  else if (meta.kind === 'edge') delete fl.edge[meta.key];
+  else if (meta.kind === 'attach') delete fl.attach[meta.key];
+  else if (meta.kind === 'pillar') delete fl.pillar[meta.key];
+  else if (meta.kind === 'object') { fl.objects = fl.objects.filter(o => o.uid !== meta.uid); RaftCore.rebuildOcc(fl); }
+  clearSelection(); syncAllViews(); showToast('삭제되었습니다.');
+}
+function deleteSelected() { if (!state.selected) return; deleteItemMeta({ f: state.selected.f, ...state.selected.stack[state.selected.idx] }); }
+function rotateSelected() {
+  if (!state.selected) return;
+  const cur = state.selected.stack[state.selected.idx], fl = state.floors[state.selected.f], nRot = (cur.rot + 1) % 4;
+  pushHistory();
+  if (cur.kind === 'object') { const o = fl.objects.find(x => x.uid === cur.uid); if (o) { o.rot = nRot; RaftCore.rebuildOcc(fl); } }
+  else if (cur.kind === 'edge') { const v = fl.edge[cur.key]; delete fl.edge[cur.key]; const [x,y] = cur.key.split(',').map(Number); fl.edge[`${x},${y},${nRot}`] = { id: v.id, rot: nRot }; }
+  else if (cur.kind === 'base') fl.base[cur.key].rot = nRot;
+  selectCell(state.selected.f, state.selected.x, state.selected.y); syncAllViews();
+}
+function cloneSelected() {
+  if (!state.selected) return;
+  const cur = state.selected.stack[state.selected.idx];
+  state.brushId = cur.id; state.brushRot = cur.rot; setTool('place'); renderCatalog(); renderMobileSelectedBadge();
+  showToast(`${ITEM_MAP[cur.id].name} 복제 배치 모드`);
+}
+function syncAllViews() {
+  saveToStorage(); renderBOM();
+  if (state.viewMode === '3d') Raft3D.rebuildScene();
+  else if (state.viewMode === '2d') render2D();
+  else renderBlueprint();
+}
+function setViewMode(mode) {
+  state.viewMode = mode;
+  ['3d', '2d', 'bp'].forEach(m => {
+    document.getElementById(`tab-${m}`).classList.toggle('active', m === mode);
+    document.getElementById(`canvas${m === 'bp' ? 'BP' : m.toUpperCase()}`).classList.toggle('hidden', m !== mode);
+  });
+  document.getElementById('bar3D').classList.toggle('hidden', mode !== '3d');
+  document.getElementById('barBP').classList.toggle('hidden', mode !== 'bp');
+  if (mode === '3d') { Raft3D.resize(); Raft3D.rebuildScene(); }
+  else if (mode === '2d') render2D();
+  else renderBlueprint();
+}
+function setTool(t) { state.tool = t; ['pan', 'place', 'select', 'erase'].forEach(k => document.getElementById(`tool-${k}`).classList.toggle('active', k === t)); }
+function rotateBrush() { state.brushRot = (state.brushRot + 1) % 4; document.getElementById('lblRot').textContent = `${state.brushRot * 90}°`; }
+function toggleRules() {
+  state.rulesOn = !state.rulesOn;
+  const b = document.getElementById('btnRule');
+  b.textContent = state.rulesOn ? '규칙 ON' : '규칙 OFF'; b.classList.toggle('active', state.rulesOn);
+  document.getElementById('btnRuleMob').textContent = `래프트 배치 규칙: ${state.rulesOn ? 'ON' : 'OFF'}`;
+  showToast(state.rulesOn ? '래프트 배치 규칙 ON' : '자유 배치 모드');
+}
+function setMaxVisibleFloor(v) { state.maxVisFloor = Number(v); document.getElementById('lblMaxFloor').textContent = `${v}F`; Raft3D.rebuildScene(); }
+function setCurFloor(f) {
+  state.curFloor = f;
+  if (state.maxVisFloor < f + 1) { state.maxVisFloor = f + 1; document.getElementById('maxFloorSlider').value = f + 1; document.getElementById('lblMaxFloor').textContent = `${f + 1}F`; }
+  renderFloors(); renderBOM();
+  if (state.viewMode === '3d') Raft3D.rebuildScene(); else if (state.viewMode === '2d') render2D(); else renderBlueprint();
+}
+function renderCatalog() {
+  const q = (document.getElementById('searchInput').value || '').trim().toLowerCase();
+  document.getElementById('catPills').innerHTML = CATEGORIES.map(c => `<button class="cat-pill ${state.catFilter === c.id ? 'active' : ''}" onclick="state.catFilter='${c.id}';renderCatalog()">${c.name}</button>`).join('');
+  const filtered = ITEMS.filter(it => (state.catFilter === 'all' || it.cat === state.catFilter) && (!q || it.name.toLowerCase().includes(q) || RULE_META[it.placeRule].label.includes(q)));
+  document.getElementById('catCount').textContent = `${filtered.length}종`;
+  document.getElementById('catalogGrid').innerHTML = filtered.map(it => {
+    const rm = RULE_META[it.placeRule];
+    return `<button class="item-card ${state.brushId === it.id ? 'selected' : ''}" onclick="pickBrush('${it.id}')">
+      <span class="item-size">${it.w}×${it.h}</span>
+      <img class="item-thumb" src="${getThumbURL(it.id)}" alt="${it.name}" loading="lazy" onerror="this.onerror=null;this.src=getThumbFallbackURL('${it.id}')" />
+      <span class="item-name">${it.name}</span>
+      <span class="rule-tag ${rm.cls}">${rm.label}</span>
+    </button>`;
+  }).join('');
+}
+function pickBrush(id) { state.brushId = id; setTool('place'); renderCatalog(); renderMobileSelectedBadge(); if (window.innerWidth <= 900) closeSheets(); }
+function renderMobileSelectedBadge() {
+  const it = ITEM_MAP[state.brushId];
+  const img = document.getElementById('mobSelImg');
+  img.onerror = function () { this.onerror = null; this.src = getThumbFallbackURL(it.id); };
+  img.src = getThumbURL(it.id);
+  document.getElementById('mobSelName').textContent = `${it.name} (${it.w}×${it.h})`;
+}
+function renderFloors() {
+  document.getElementById('lblCurFloor').textContent = `${state.curFloor + 1}층 편집 중`;
+  document.getElementById('floorGrid').innerHTML = [0,1,2,3,4,5].map(f => `<button class="floor-btn ${state.curFloor === f ? 'active' : ''}" onclick="setCurFloor(${f})">${f + 1}F</button>`).join('');
+}
+function renderInspector() {
+  const pop = document.getElementById('selPopover'), body = document.getElementById('inspBody'), coord = document.getElementById('inspCoord');
+  if (!state.selected || !state.selected.stack.length) { pop.classList.remove('show'); coord.textContent = '-'; body.innerHTML = '캔버스에서 아이템을 클릭해 선택하세요.'; return; }
+  const { f, x, y, stack, idx } = state.selected, cur = stack[idx], it = ITEM_MAP[cur.id], rm = RULE_META[it.placeRule];
+  coord.textContent = `${f + 1}F (${x}, ${y})`;
+  const costStr = Object.entries(it.cost).map(([m, q]) => `${MATS[m]} ${q}`).join(', ');
+  body.innerHTML = `
+    <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;">
+      <img src="${getThumbURL(it.id)}" onerror="this.onerror=null;this.src=getThumbFallbackURL('${it.id}')" style="width:36px;height:36px;padding:2px;object-fit:contain;border-radius:6px;background:#0c1b29;" />
+      <div><strong style="color:#fff;">${it.name}</strong> <span class="rule-tag ${rm.cls}">${rm.label}</span><div style="font-size:11px;color:var(--muted);">${it.w}×${it.h} · ${cur.rot*90}°</div></div>
+    </div>
+    <div style="font-size:11px;color:var(--cyan);margin-bottom:8px;">재료: ${costStr}</div>
+    <div style="display:flex;gap:5px;">
+      <button class="btn sm" style="flex:1;" onclick="rotateSelected()">회전</button>
+      <button class="btn sm" style="flex:1;" onclick="cloneSelected()">복제</button>
+      <button class="btn sm danger" style="flex:1;" onclick="deleteSelected()">삭제</button>
+    </div>`;
+  pop.classList.add('show');
+  document.getElementById('popTitle').textContent = `${it.name} (${f + 1}F)`;
+  document.getElementById('popMeta').textContent = `${it.w}×${it.h} · ${rm.label} · ${cur.rot*90}°`;
+  document.getElementById('popStack').innerHTML = stack.map((s, i) => `<button class="stack-chip ${i === idx ? 'active' : ''}" onclick="state.selected.idx=${i};renderInspector();Raft3D.updateSelectionWireframe()">${ITEM_MAP[s.id].name}</button>`).join('');
+}
+function setBomScope(s) { state.bomScope = s; document.getElementById('bomAllBtn').classList.toggle('active', s === 'all'); document.getElementById('bomCurBtn').classList.toggle('active', s === 'current'); renderBOM(); }
+function renderBOM() {
+  const { mats, total } = RaftCore.calcBOM(state.floors, state.bomScope, state.curFloor);
+  const rows = Object.entries(mats).sort((a, b) => b[1] - a[1]);
+  const el = document.getElementById('bomList');
+  if (!rows.length) { el.innerHTML = '<div style="color:var(--muted);font-size:12px;">배치된 아이템이 없습니다.</div>'; return; }
+  el.innerHTML = `<div style="font-size:11px;color:var(--cyan);margin-bottom:4px;">총 배치 아이템: <b>${total}개</b></div>` +
+    rows.map(([m, q]) => `<div class="bom-row"><span>${MATS[m] || m}</span><span class="bom-qty">${q}</span></div>`).join('');
+}
+function copyBOM() {
+  const { mats, total } = RaftCore.calcBOM(state.floors, state.bomScope, state.curFloor);
+  copyTextFallback(`[래프트 필요 재료 - ${state.bomScope === 'all' ? '전체' : (state.curFloor+1)+'층'} / ${total}개]\n` + Object.entries(mats).sort((a,b)=>b[1]-a[1]).map(([m,q])=>`- ${MATS[m]}: ${q}`).join('\n'), '재료 목록 복사 완료');
+}
+function openSpecModal() { renderSpecTable(); openModal('specModal'); }
+function renderSpecTable() {
+  const q = (document.getElementById('specSearch').value || '').trim().toLowerCase();
+  document.getElementById('specTbody').innerHTML = ITEMS.filter(it => !q || it.name.toLowerCase().includes(q) || RULE_META[it.placeRule].label.includes(q)).map(it => {
+    const rm = RULE_META[it.placeRule];
+    const cost = Object.entries(it.cost).map(([m, n]) => `${MATS[m]} ${n}`).join(', ');
+    return `<tr><td><b>${it.name}</b> <code style="color:var(--muted);font-size:10px;">${it.id}</code></td><td>${it.w}×${it.h}</td><td><span class="rule-tag ${rm.cls}">${rm.label}</span></td><td style="color:var(--muted);">${cost}</td></tr>`;
+  }).join('');
+}
+function openGlbModal() { GlbManager.renderModal(); openModal('glbModal'); }
+function openMobileSheet(which) {
+  closeSheets();
+  document.getElementById('sheetBackdrop').classList.add('show');
+  if (which === 'catalog') { document.getElementById('panelCatalog').classList.add('open'); document.getElementById('mobTab-catalog').classList.add('active'); }
+  else {
+    document.getElementById('panelRight').classList.add('open');
+    document.getElementById(`mobTab-${which}`).classList.add('active');
+    document.getElementById('secFloors').style.display = which === 'floors' ? 'block' : 'none';
+    document.getElementById('secInspector').style.display = which === 'floors' ? 'block' : 'none';
+    document.getElementById('secBOM').style.display = which === 'bom' ? 'flex' : 'none';
+    document.getElementById('rightSheetTitle').textContent = which === 'floors' ? '층 관리 & 인스펙터' : '필요 재료 (BOM)';
+  }
+}
+function closeSheets() {
+  document.getElementById('sheetBackdrop').classList.remove('show');
+  document.getElementById('panelCatalog').classList.remove('open');
+  document.getElementById('panelRight').classList.remove('open');
+  document.querySelectorAll('.mob-tab').forEach(t => t.classList.remove('active'));
+  if (window.innerWidth > 900) {
+    document.getElementById('secFloors').style.display = 'block';
+    document.getElementById('secInspector').style.display = 'block';
+    document.getElementById('secBOM').style.display = 'flex';
+  }
+}
+function toggleSheetExpand(pid, bid) { const exp = document.getElementById(pid).classList.toggle('expanded'); document.getElementById(bid).textContent = exp ? '기본 크기' : '크게 보기'; }
+function openModal(id) { document.getElementById(id).classList.add('show'); }
+function closeModal(id) { document.getElementById(id).classList.remove('show'); }
+function openSaveModal() { document.getElementById('jsonArea').value = JSON.stringify({ floors: state.floors, nextUid: state.nextUid }); openModal('saveModal'); }
+function importJSON() {
+  try {
+    const d = JSON.parse(document.getElementById('jsonArea').value);
+    if (!d.floors || !d.floors[0]) throw new Error();
+    pushHistory(); state.floors = d.floors; state.nextUid = d.nextUid || 100;
+    for (let f = 0; f < MAX_FLOORS; f++) RaftCore.rebuildOcc(state.floors[f]);
+    clearSelection(); syncAllViews(); Raft3D.centerOnRaft(); closeModal('saveModal'); showToast('설계도를 불러왔습니다.');
+  } catch (e) { showToast('올바른 JSON 형식이 아닙니다.', true); }
+}
+function loadSampleRaft() { pushHistory(); const s = RaftCore.buildSampleFloors(); state.floors = s.floors; state.nextUid = s.nextUid; clearSelection(); syncAllViews(); Raft3D.centerOnRaft(); showToast('규칙 준수 2층 샘플 뗏목을 불러왔습니다.'); }
+function clearAllFloors() { pushHistory(); state.floors = RaftCore.createEmptyFloors(); state.nextUid = 1; clearSelection(); syncAllViews(); showToast('모든 층을 초기화했습니다.'); }
+function saveToStorage() { try { localStorage.setItem('raft_architect_v4', JSON.stringify({ floors: state.floors, nextUid: state.nextUid })); } catch(e){} }
+function loadFromStorage() {
+  try {
+    const raw = localStorage.getItem('raft_architect_v4'); if (!raw) return false;
+    const d = JSON.parse(raw); if (!d.floors || !d.floors[0]) return false;
+    state.floors = d.floors; state.nextUid = d.nextUid || 100;
+    for (let f = 0; f < MAX_FLOORS; f++) RaftCore.rebuildOcc(state.floors[f]);
+    return true;
+  } catch(e) { return false; }
+}
+let toastTimer = null;
+function showToast(msg, isErr = false) {
+  const el = document.getElementById('statusToast'); el.textContent = msg; el.classList.toggle('err', isErr); el.classList.add('show');
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove('show'), 2500);
+}
+function copyTextFallback(text, okMsg) {
+  const ta = document.createElement('textarea'); ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+  document.body.appendChild(ta); ta.select();
+  try { document.execCommand('copy'); showToast(okMsg); } catch(e) { showToast('복사 실패', true); }
+  document.body.removeChild(ta);
+}
+
+function bind2DEvents() {
+  const c = document.getElementById('canvas2D');
+  let down = false, moved = false, sx = 0, sy = 0, lx = 0, ly = 0, btn = 0;
+  c.addEventListener('contextmenu', e => e.preventDefault());
+  c.addEventListener('pointerdown', e => { down = true; moved = false; sx = lx = e.clientX; sy = ly = e.clientY; btn = e.button; });
+  window.addEventListener('pointermove', e => {
+    if (state.viewMode !== '2d') return;
+    const rect = c.getBoundingClientRect(), s = state.cam2d.scale;
+    const ox = rect.width / 2 + state.cam2d.x - (GRID_SIZE * s) / 2, oy = rect.height / 2 + state.cam2d.y - (GRID_SIZE * s) / 2;
+    const gx = Math.floor((e.clientX - rect.left - ox) / s), gy = Math.floor((e.clientY - rect.top - oy) / s);
+    state.hover2d = { gx, gy, fx: (e.clientX - rect.left - ox) / s - gx, fy: (e.clientY - rect.top - oy) / s - gy };
+    if (!down) { render2D(); return; }
+    const dx = e.clientX - lx, dy = e.clientY - ly; lx = e.clientX; ly = e.clientY;
+    if (Math.hypot(e.clientX - sx, e.clientY - sy) > 6) moved = true;
+    if (state.tool === 'pan' || btn === 2 || moved) { state.cam2d.x += dx; state.cam2d.y += dy; render2D(); }
+  });
+  window.addEventListener('pointerup', e => {
+    if (!down || state.viewMode !== '2d') return;
+    down = false; if (moved || !state.hover2d) return;
+    const { gx, gy, fx, fy } = state.hover2d;
+    if (btn === 2 || state.tool === 'select') selectCell(state.curFloor, gx, gy);
+    else if (state.tool === 'erase') { const st = getCellStack(state.curFloor, gx, gy); if (st.length) deleteItemMeta({ f: state.curFloor, ...st[0] }); }
+    else if (state.tool === 'place') {
+      const it = ITEM_MAP[state.brushId];
+      const rot = (it.layer === 'edge' || it.layer === 'attach') ? RaftCore.edgeSnapRot(fx, fy) : state.brushRot;
+      placeAt(state.curFloor, gx, gy, it, rot);
+    }
+  });
+  c.addEventListener('wheel', e => { e.preventDefault(); state.cam2d.scale = Math.max(16, Math.min(72, state.cam2d.scale + (e.deltaY > 0 ? -3 : 3))); render2D(); }, { passive: false });
+  window.addEventListener('keydown', e => {
+    if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+    if (e.key === 'r' || e.key === 'R') { if (state.selected) rotateSelected(); else rotateBrush(); }
+    else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); undoAction(); }
+    else if (e.key === 'Delete' || e.key === 'Backspace') { if (state.selected) deleteSelected(); }
+    else if (e.key === 'Escape') clearSelection();
+  });
+}
+
+/* ============================================================================
+   10. BUILT-IN NON-DESTRUCTIVE REGRESSION TEST SUITE
+   ============================================================================ */
+let lastTestReport = null;
+window.RaftArchitectTests = {
+  runAll() {
+    const suites = [];
+    const run = (name, fn) => {
+      const cases = [];
+      const assert = (label, cond, detail = '') => cases.push({ label, pass: !!cond, detail: cond ? '' : detail });
+      try { fn(assert); } catch (e) { cases.push({ label: 'Exception', pass: false, detail: e.message }); }
+      suites.push({ name, cases });
+    };
+
+    run('1. 카탈로그 & 규격 무결성 (50+ 아이템)', assert => {
+      assert('50종 이상 등록됨', ITEMS.length >= 50, `현재 ${ITEMS.length}종`);
+      assert('고정식 닻 2×2 water_hole', ITEM_MAP.anchor.w === 2 && ITEM_MAP.anchor.h === 2 && ITEM_MAP.anchor.placeRule === 'water_hole');
+      assert('엔진 3×2 hybrid_water & cellMask 일치', ITEM_MAP.engine.w === 3 && ITEM_MAP.engine.h === 2 && ITEM_MAP.engine.cellMask.length === 2);
+      assert('전기 정수기 2×1 hybrid_water', ITEM_MAP.purifier_elec.w === 2 && ITEM_MAP.purifier_elec.h === 1 && ITEM_MAP.purifier_elec.placeRule === 'hybrid_water');
+      assert('나무 계단 1×2 규격 & 회전 스왑', ITEM_MAP.stair.w === 1 && ITEM_MAP.stair.h === 2 && RaftCore.getDims(ITEM_MAP.stair, 1).rw === 2);
+    });
+
+    run('2. 고정식 닻 (water_hole) 규칙 검증', assert => {
+      const sb = RaftCore.createEmptyFloors();
+      sb[0].base['10,10'] = { id: 'foundation', rot: 0 };
+      sb[0].base['11,10'] = { id: 'foundation', rot: 0 };
+      sb[0].base['10,11'] = { id: 'foundation', rot: 0 };
+      sb[0].base['11,11'] = { id: 'foundation', rot: 0 };
+      assert('기초 위 고정식 닻 차단', !RaftCore.validatePlacement(sb, 0, 10, 10, ITEM_MAP.anchor, 0, true).ok);
+      assert('고립된 빈 바다 고정식 닻 차단', !RaftCore.validatePlacement(sb, 0, 18, 18, ITEM_MAP.anchor, 0, true).ok);
+      assert('기초 옆 2×2 빈 바다 구멍 허용', RaftCore.validatePlacement(sb, 0, 10, 12, ITEM_MAP.anchor, 0, true).ok);
+    });
+
+    run('3. 엔진 & 전기 정수기 (hybrid_water) 4회전 검증', assert => {
+      const sb = RaftCore.createEmptyFloors();
+      for (let y = 10; y <= 12; y++) for (let x = 10; x <= 12; x++) sb[0].base[`${x},${y}`] = { id: 'foundation', rot: 0 };
+      assert('엔진 3×2 전체 기초 위 차단', !RaftCore.validatePlacement(sb, 0, 10, 10, ITEM_MAP.engine, 0, true).ok);
+      assert('엔진 3×2 전체 바다 위 차단', !RaftCore.validatePlacement(sb, 0, 2, 2, ITEM_MAP.engine, 0, true).ok);
+      assert('엔진 rot=0 (남쪽 바다) 허용', RaftCore.validatePlacement(sb, 0, 10, 12, ITEM_MAP.engine, 0, true).ok);
+      assert('엔진 rot=1 (서쪽 바다) 허용', RaftCore.validatePlacement(sb, 0, 9, 10, ITEM_MAP.engine, 1, true).ok);
+      assert('엔진 rot=2 (북쪽 바다) 허용', RaftCore.validatePlacement(sb, 0, 10, 9, ITEM_MAP.engine, 2, true).ok);
+      assert('엔진 rot=3 (동쪽 바다) 허용', RaftCore.validatePlacement(sb, 0, 12, 10, ITEM_MAP.engine, 3, true).ok);
+      assert('전기 정수기 2×1 전체 기초 위 차단', !RaftCore.validatePlacement(sb, 0, 10, 10, ITEM_MAP.purifier_elec, 0, true).ok);
+      assert('전기 정수기 1기초+1바다 허용', RaftCore.validatePlacement(sb, 0, 12, 10, ITEM_MAP.purifier_elec, 0, true).ok);
+    });
+
+    run('4. 층/벽부착/수집그물 규칙 검증', assert => {
+      const sb = RaftCore.createEmptyFloors();
+      sb[0].base['10,10'] = { id: 'foundation', rot: 0 };
+      sb[0].base['11,10'] = { id: 'net', rot: 0 };
+      assert('수집 그물 위 가구 배치 차단', !RaftCore.validatePlacement(sb, 0, 11, 10, ITEM_MAP.chest_sm, 0, true).ok);
+      assert('수신기/안테나/풍력터빈 1층 차단', !RaftCore.validatePlacement(sb, 0, 10, 10, ITEM_MAP.receiver, 0, true).ok && !RaftCore.validatePlacement(sb, 0, 10, 10, ITEM_MAP.wind_turbine, 0, true).ok);
+      assert('벽 없이 랜턴 부착 차단', !RaftCore.validatePlacement(sb, 0, 10, 10, ITEM_MAP.lantern, 0, true).ok);
+      sb[0].edge['10,10,0'] = { id: 'wall', rot: 0 };
+      assert('기존 벽 위 랜턴 부착 허용', RaftCore.validatePlacement(sb, 0, 10, 10, ITEM_MAP.lantern, 0, true).ok);
+    });
+
+    run('5. 기본 샘플 뗏목 규칙 무결성 (0 위반)', assert => {
+      const s = RaftCore.buildSampleFloors();
+      const anch = s.floors[0].objects.find(o => o.id === 'anchor');
+      const eng = s.floors[0].objects.find(o => o.id === 'engine');
+      const elec = s.floors[0].objects.find(o => o.id === 'purifier_elec');
+      assert('샘플 고정식 닻이 빈 바다 구멍에 배치됨', anch && RaftCore.isOpenOcean(s.floors[0], anch.x, anch.y));
+      assert('샘플 엔진 외륜이 빈 바다에 배치됨', eng && RaftCore.isOpenOcean(s.floors[0], 8, 10));
+      assert('샘플 전기 정수기 파이프가 빈 바다에 배치됨', elec && RaftCore.isOpenOcean(s.floors[0], 16, 11));
+      assert('BOM 재료 정상 집계', RaftCore.calcBOM(s.floors, 'all', 0).total > 50);
+    });
+
+    let passed = 0, failed = 0;
+    suites.forEach(s => s.cases.forEach(c => c.pass ? passed++ : failed++));
+    return (lastTestReport = { passed, failed, total: passed + failed, suites });
+  }
+};
+
+function openTestModal() { openModal('testModal'); runAndRenderTests(); }
+function runAndRenderTests() {
+  const rep = window.RaftArchitectTests.runAll();
+  document.getElementById('testSummary').innerHTML = `<strong>총 ${rep.total}개 검증</strong><span style="color:${rep.failed ? 'var(--red)' : 'var(--green)'};font-weight:800;">통과 ${rep.passed} / 실패 ${rep.failed}</span>`;
+  document.getElementById('testSuites').innerHTML = rep.suites.map(s => `<div class="test-suite"><div class="test-suite-title">${s.name}</div>${s.cases.map(c => `<div class="test-row ${c.pass ? 'pass' : 'fail'}"><span>${c.pass ? '[PASS]' : '[FAIL]'}</span><span>${c.label}${c.detail ? ' - ' + c.detail : ''}</span></div>`).join('')}</div>`).join('');
+}
+function copyTestResultsJSON() { if (!lastTestReport) runAndRenderTests(); copyTextFallback(JSON.stringify(lastTestReport, null, 2), '테스트 결과 JSON 복사 완료'); }
+
+/* ============================================================================
+   11. INITIALIZATION
+   ============================================================================ */
+window.onload = function () {
+  document.getElementById('brandBadge').innerHTML = UI_SVG.logo;
+  document.querySelectorAll('.ui-ico').forEach(el => { const k = el.getAttribute('data-ico'); if (UI_SVG[k]) el.innerHTML = UI_SVG[k]; });
+
+  if (!loadFromStorage()) {
+    const sample = RaftCore.buildSampleFloors();
+    state.floors = sample.floors; state.nextUid = sample.nextUid;
+  }
+
+  renderCatalog();
+  renderFloors();
+  renderInspector();
+  renderBOM();
+  renderMobileSelectedBadge();
+  bind2DEvents();
+  Raft3D.init();
+  GlbManager.bindGlobalDragDrop();
+  const staticLoadP = GlbManager.loadAllFromDB().then(() => {
+    if (GlbManager.isAutoLoadStaticEnabled()) return GlbManager.loadFromStaticFolder(true);
+  });
+
+  // Headless self-test hook: index.html?selftest → result in <pre id="selftestResult"> & document.title
+  if (/[?&]selftest\b/.test(location.search)) (async () => {
+    const rep = window.RaftArchitectTests.runAll();
+    if (/[?&]models\b/.test(location.search)) {
+      await staticLoadP;
+      await GlbManager.loadFromStaticFolder(true);
+      rep.glbLoaded = Object.keys(GlbManager.loaded);
+    }
+    rep.three = typeof THREE !== 'undefined' && !!THREE.GLTFLoader;
+    rep.webgl = !!Raft3D.renderer;
+    const pre = document.createElement('pre');
+    pre.id = 'selftestResult';
+    pre.textContent = JSON.stringify(rep);
+    document.body.appendChild(pre);
+    document.title = `SELFTEST ${rep.failed ? 'FAIL' : 'PASS'} ${rep.passed}/${rep.total}`;
+  })();
+
+  if (typeof ResizeObserver !== 'undefined') {
+    new ResizeObserver(() => {
+      if (state.viewMode === '3d') Raft3D.resize();
+      else if (state.viewMode === '2d') render2D();
+      else renderBlueprint();
+    }).observe(document.getElementById('viewport'));
+  }
+};
+</script>
+</body>
+</html>
