@@ -3330,6 +3330,10 @@ function bind2DEvents() {
    10. BUILT-IN NON-DESTRUCTIVE REGRESSION TEST SUITE
    ============================================================================ */
 let lastTestReport = null;
+window.__raftRuntimeErrors = [];
+window.addEventListener('error', e => window.__raftRuntimeErrors.push(String(e.message || e.error || 'error')));
+window.addEventListener('unhandledrejection', e => window.__raftRuntimeErrors.push(String(e.reason || 'rejection')));
+
 window.RaftArchitectTests = {
   runAll() {
     const suites = [];
@@ -3340,15 +3344,23 @@ window.RaftArchitectTests = {
       suites.push({ name, cases });
     };
 
-    run('1. 카탈로그 & 규격 무결성 (50+ 아이템)', assert => {
-      assert('50종 이상 등록됨', ITEMS.length >= 50, `현재 ${ITEMS.length}종`);
+    run('1. 카탈로그 & 규격 무결성 (58종 전체 검증)', assert => {
+      assert('58종 아이템 등록됨', ITEMS.length === 58, `현재 ${ITEMS.length}종`);
+      const ids = new Set(ITEMS.map(i => i.id));
+      assert('모든 아이템 ID 중복 없음', ids.size === ITEMS.length);
+      const validCats = new Set(CATEGORIES.map(c => c.id));
+      const allFieldsOk = ITEMS.every(it =>
+        it.id && it.name && validCats.has(it.cat) && RULE_META[it.placeRule] &&
+        it.w >= 1 && it.h >= 1 && it.cost && Object.keys(it.cost).every(m => !!MATS[m])
+      );
+      assert('모든 아이템의 카테고리/규칙/재료 키 유효', allFieldsOk);
       assert('고정식 닻 2×2 water_hole', ITEM_MAP.anchor.w === 2 && ITEM_MAP.anchor.h === 2 && ITEM_MAP.anchor.placeRule === 'water_hole');
       assert('엔진 3×2 hybrid_water & cellMask 일치', ITEM_MAP.engine.w === 3 && ITEM_MAP.engine.h === 2 && ITEM_MAP.engine.cellMask.length === 2);
       assert('전기 정수기 2×1 hybrid_water', ITEM_MAP.purifier_elec.w === 2 && ITEM_MAP.purifier_elec.h === 1 && ITEM_MAP.purifier_elec.placeRule === 'hybrid_water');
-      assert('나무 계단 1×2 규격 & 회전 스왑', ITEM_MAP.stair.w === 1 && ITEM_MAP.stair.h === 2 && RaftCore.getDims(ITEM_MAP.stair, 1).rw === 2);
+      assert('나무 계단 1×2 규격 & 회전 스왑', ITEM_MAP.stair.w === 1 && ITEM_MAP.stair.h === 2 && RaftCore.getDims(ITEM_MAP.stair, 1).rw === 2 && RaftCore.getDims(ITEM_MAP.stair, 1).rh === 1);
     });
 
-    run('2. 고정식 닻 (water_hole) 규칙 검증', assert => {
+    run('2. 고정식 닻 / 고급 닻 (water_hole) 규칙 검증', assert => {
       const sb = RaftCore.createEmptyFloors();
       sb[0].base['10,10'] = { id: 'foundation', rot: 0 };
       sb[0].base['11,10'] = { id: 'foundation', rot: 0 };
@@ -3356,7 +3368,9 @@ window.RaftArchitectTests = {
       sb[0].base['11,11'] = { id: 'foundation', rot: 0 };
       assert('기초 위 고정식 닻 차단', !RaftCore.validatePlacement(sb, 0, 10, 10, ITEM_MAP.anchor, 0, true).ok);
       assert('고립된 빈 바다 고정식 닻 차단', !RaftCore.validatePlacement(sb, 0, 18, 18, ITEM_MAP.anchor, 0, true).ok);
+      assert('2층에 고정식 닻 배치 차단', !RaftCore.validatePlacement(sb, 1, 10, 12, ITEM_MAP.anchor, 0, true).ok);
       assert('기초 옆 2×2 빈 바다 구멍 허용', RaftCore.validatePlacement(sb, 0, 10, 12, ITEM_MAP.anchor, 0, true).ok);
+      assert('고급 고정식 닻 동일 규칙 허용', RaftCore.validatePlacement(sb, 0, 10, 12, ITEM_MAP.adv_anchor, 0, true).ok);
     });
 
     run('3. 엔진 & 전기 정수기 (hybrid_water) 4회전 검증', assert => {
@@ -3372,15 +3386,24 @@ window.RaftArchitectTests = {
       assert('전기 정수기 1기초+1바다 허용', RaftCore.validatePlacement(sb, 0, 12, 10, ITEM_MAP.purifier_elec, 0, true).ok);
     });
 
-    run('4. 층/벽부착/수집그물 규칙 검증', assert => {
+    run('4. 층/벽부착/수집그물/안테나 규칙 검증', assert => {
       const sb = RaftCore.createEmptyFloors();
       sb[0].base['10,10'] = { id: 'foundation', rot: 0 };
       sb[0].base['11,10'] = { id: 'net', rot: 0 };
+      sb[1].base['10,10'] = { id: 'floor', rot: 0 };
+      sb[1].base['11,10'] = { id: 'floor', rot: 0 };
       assert('수집 그물 위 가구 배치 차단', !RaftCore.validatePlacement(sb, 0, 11, 10, ITEM_MAP.chest_sm, 0, true).ok);
       assert('수신기/안테나/풍력터빈 1층 차단', !RaftCore.validatePlacement(sb, 0, 10, 10, ITEM_MAP.receiver, 0, true).ok && !RaftCore.validatePlacement(sb, 0, 10, 10, ITEM_MAP.wind_turbine, 0, true).ok);
+      assert('수신기/풍력터빈 2층 바닥 위 허용', RaftCore.validatePlacement(sb, 1, 10, 10, ITEM_MAP.receiver, 0, true).ok && RaftCore.validatePlacement(sb, 1, 11, 10, ITEM_MAP.wind_turbine, 0, true).ok);
       assert('벽 없이 랜턴 부착 차단', !RaftCore.validatePlacement(sb, 0, 10, 10, ITEM_MAP.lantern, 0, true).ok);
       sb[0].edge['10,10,0'] = { id: 'wall', rot: 0 };
-      assert('기존 벽 위 랜턴 부착 허용', RaftCore.validatePlacement(sb, 0, 10, 10, ITEM_MAP.lantern, 0, true).ok);
+      assert('기존 벽 위 랜턴/표지판 부착 허용', RaftCore.validatePlacement(sb, 0, 10, 10, ITEM_MAP.lantern, 0, true).ok && RaftCore.validatePlacement(sb, 0, 10, 10, ITEM_MAP.sign, 0, true).ok);
+      sb[0].edge['10,10,1'] = { id: 'railing', rot: 1 };
+      assert('난간 위 벽 랜턴 부착 차단', !RaftCore.validatePlacement(sb, 0, 10, 10, ITEM_MAP.lantern, 1, true).ok);
+      sb[1].objects.push({ uid: 1, id: 'receiver', x: 10, y: 10, rot: 0 });
+      RaftCore.rebuildOcc(sb[1]);
+      const antClose = RaftCore.validatePlacement(sb, 1, 11, 10, ITEM_MAP.antenna, 0, true);
+      assert('안테나가 수신기와 3칸 미만일 때 안내 메시지 표시', antClose.ok && !!antClose.note);
     });
 
     run('5. 기본 샘플 뗏목 규칙 무결성 (0 위반)', assert => {
@@ -3391,7 +3414,9 @@ window.RaftArchitectTests = {
       assert('샘플 고정식 닻이 빈 바다 구멍에 배치됨', anch && RaftCore.isOpenOcean(s.floors[0], anch.x, anch.y));
       assert('샘플 엔진 외륜이 빈 바다에 배치됨', eng && RaftCore.isOpenOcean(s.floors[0], 8, 10));
       assert('샘플 전기 정수기 파이프가 빈 바다에 배치됨', elec && RaftCore.isOpenOcean(s.floors[0], 16, 11));
-      assert('BOM 재료 정상 집계', RaftCore.calcBOM(s.floors, 'all', 0).total > 50);
+      const allBom = RaftCore.calcBOM(s.floors, 'all', 0);
+      const f0Bom = RaftCore.calcBOM(s.floors, 'current', 0);
+      assert('BOM 전체/층별 재료 정상 집계', allBom.total > 50 && f0Bom.total > 0 && allBom.total > f0Bom.total);
     });
 
     run('6. 래프트식 자동 적층 (층 선택 없음) 규칙 검증', assert => {
@@ -3399,9 +3424,15 @@ window.RaftArchitectTests = {
       sb[0].base['10,10'] = { id: 'foundation', rot: 0 };
       sb[0].pillar['10,10'] = { id: 'pillar', rot: 0 };
       sb[0].edge['10,10,0'] = { id: 'wall', rot: 0 };
+      sb[0].edge['10,10,1'] = { id: 'railing', rot: 1 };
+      sb[0].edge['10,10,2'] = { id: 'ladder', rot: 2 };
+      assert('동일 좌표 중복 기둥 차단 (상층 스냅 유도)', !RaftCore.validatePlacement(sb, 0, 10, 10, ITEM_MAP.pillar, 0, true).ok);
       assert('1층 기둥 위 2층 기둥 직접 적층 허용', RaftCore.validatePlacement(sb, 1, 10, 10, ITEM_MAP.pillar, 0, true).ok);
+      assert('동일 좌표 중복 벽 차단 (상층 스냅 유도)', !RaftCore.validatePlacement(sb, 0, 10, 10, ITEM_MAP.wall, 0, true).ok);
       assert('1층 벽 위 2층 벽 직접 적층 허용', RaftCore.validatePlacement(sb, 1, 10, 10, ITEM_MAP.wall, 0, true).ok);
-      assert('1층 기둥/벽 위 2층 바닥 허용', RaftCore.validatePlacement(sb, 1, 10, 10, ITEM_MAP.floor, 0, true).ok);
+      assert('1층 사다리 위 2층 사다리 적층 허용', RaftCore.validatePlacement(sb, 1, 10, 10, ITEM_MAP.ladder, 2, true).ok);
+      assert('1층 난간 위 2층 난간 허공 적층 차단', !RaftCore.validatePlacement(sb, 1, 10, 10, ITEM_MAP.railing, 1, true).ok);
+      assert('1층 기둥/벽 주변 3×3 상층 바닥 허용', RaftCore.validatePlacement(sb, 1, 10, 10, ITEM_MAP.floor, 0, true).ok && RaftCore.validatePlacement(sb, 1, 11, 11, ITEM_MAP.floor, 0, true).ok);
       assert('지지 없는 허공 2층 바닥 차단', !RaftCore.validatePlacement(sb, 1, 18, 18, ITEM_MAP.floor, 0, true).ok);
       sb[1].objects.push({ uid: 1, id: 'roof', x: 10, y: 10, rot: 0 });
       RaftCore.rebuildOcc(sb[1]);
@@ -3414,13 +3445,45 @@ window.RaftArchitectTests = {
       assert('방 ID 직접 입력 정규화', RoomManager.normalizeRoomId(' raft_ab12 ') === 'RAFT_AB12');
       assert('랜덤 방 ID 형식(RAFT-XXXX)', /^RAFT-[A-Z0-9]{4}$/.test(RoomManager.generateRoomId()));
       const prevRoom = RoomManager.roomId, prevMeta = RoomManager.meta, prevUnl = RoomManager.unlocked;
+      const prevFloorsSnap = JSON.stringify(state.floors);
       RoomManager.roomId = 'TEST-LOCK'; RoomManager.meta = { passHash: 'abc123' }; RoomManager.unlocked = false;
       assert('비밀번호 잠금 방 미해제 시 구경 전용(편집 차단)', !RoomManager.canEdit());
+      const blockedPlace = placeAt(0, 0, 0, ITEM_MAP.foundation, 0);
+      assert('구경 전용 모드에서 placeAt 상태 변경 차단', blockedPlace === false && JSON.stringify(state.floors) === prevFloorsSnap);
       RoomManager.unlocked = true;
       assert('비밀번호 해제 시 편집 권한 복원', RoomManager.canEdit());
       RoomManager.roomId = prevRoom; RoomManager.meta = prevMeta; RoomManager.unlocked = prevUnl;
       const exported = JSON.parse(exportPlanJSON());
-      assert('JSON 파일 내보내기 포맷 무결성', !!(exported && exported.floors && exported.floors[0] && typeof downloadJSONFile === 'function' && typeof importJSONFile === 'function'));
+      assert('JSON 파일 내보내기 포맷 & 함수 무결성', !!(exported && exported.floors && exported.floors[0] && typeof downloadJSONFile === 'function' && typeof importJSONFile === 'function'));
+    });
+
+    run('8. 3D 엔진, GLB 보정 & 인게임 아이콘 경로 검증', assert => {
+      assert('Three.js 및 GLTFLoader 로드됨', typeof THREE !== 'undefined' && !!THREE.GLTFLoader);
+      assert('Raft 네이티브 층고 비율 (FLOOR_H === 1.6)', FLOOR_H === 1.6);
+      assert('GLB 파일명 별칭 매핑 동작', GlbManager.matchFilenameToItemId('engine.glb') === 'engine' && GlbManager.matchFilenameToItemId('electric_purifier.glb') === 'purifier_elec' && GlbManager.matchFilenameToItemId('stationary_anchor.glb') === 'anchor');
+      assert('아이템 썸네일 인게임 아이콘 경로 반환', getThumbURL('engine') === './icons/engine.png' && getThumbURL('anchor') === './icons/anchor.png');
+      assert('아이콘 폴백 2D 캔버스 URL 생성 가능', getThumbFallbackURL('foundation').startsWith('data:image/png'));
+    });
+
+    run('9. 좌표 변환 & 테두리 스냅 수학 무결성', assert => {
+      const wp = RaftCore.gridToWorld(12, 15, 2);
+      const gp = RaftCore.worldToGrid(wp.wx, wp.wz);
+      assert('gridToWorld ↔ worldToGrid 왕복 일치', gp.gx === 12 && gp.gz === 15 && Math.abs(wp.wy - 2 * FLOOR_H) < 1e-6);
+      assert('edgeSnapRot 4방향(N/E/S/W) 정확도',
+        RaftCore.edgeSnapRot(0.5, 0.05) === 0 &&
+        RaftCore.edgeSnapRot(0.95, 0.5) === 1 &&
+        RaftCore.edgeSnapRot(0.5, 0.95) === 2 &&
+        RaftCore.edgeSnapRot(0.05, 0.5) === 3
+      );
+      assert('그리드 범위 밖 배치 차단', !RaftCore.validatePlacement(RaftCore.createEmptyFloors(), 0, -1, 0, ITEM_MAP.foundation, 0, true).ok && !RaftCore.validatePlacement(RaftCore.createEmptyFloors(), 0, GRID_SIZE, 0, ITEM_MAP.foundation, 0, true).ok);
+    });
+
+    run('10. 핵심 UI DOM & 런타임 무결성', assert => {
+      const reqIds = ['canvas3D', 'canvas2D', 'canvasBP', 'btnRoom', 'btnRoomSave', 'btnGlb', 'snapFloorBadge', 'roomModal', 'saveModal', 'glbModal', 'specModal', 'testModal', 'catalogGrid'];
+      const missing = reqIds.filter(id => !document.getElementById(id));
+      assert('핵심 UI 요소 전체 존재', missing.length === 0, missing.join(', '));
+      assert('카탈로그 DOM 58개 아이템 렌더링', document.querySelectorAll('#catalogGrid .item-card').length === ITEMS.length || document.getElementById('searchInput').value.trim() !== '');
+      assert('페이지 런타임 JS 예외 0건', window.__raftRuntimeErrors.length === 0, window.__raftRuntimeErrors.join(' | '));
     });
 
     let passed = 0, failed = 0;

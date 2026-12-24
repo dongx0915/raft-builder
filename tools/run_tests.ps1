@@ -1,0 +1,82 @@
+# Full local regression test runner for Raft Architect
+# Usage: powershell -ExecutionPolicy Bypass -File tools\run_tests.ps1 [-Port 18080]
+param([int]$Port = 18080)
+$ErrorActionPreference = 'Stop'
+$root = Split-Path $PSScriptRoot -Parent
+$failures = @()
+function Check([string]$label, [bool]$cond, [string]$detail = '') {
+  if ($cond) { Write-Host "[PASS] $label" -ForegroundColor Green }
+  else { Write-Host "[FAIL] $label $detail" -ForegroundColor Red; $script:failures += "$label $detail" }
+}
+
+Write-Host "=== 1. Asset, Manifest, Icon & Config Integrity ===" -ForegroundColor Cyan
+$html = Get-Content (Join-Path $root 'index.html') -Raw -Encoding UTF8
+$itemIds = ([regex]"\{\s*id:\s*'([a-z0-9_]+)',\s*name:\s*'[^']+',\s*cat:").Matches($html) | ForEach-Object { $_.Groups[1].Value }
+Check "Catalog item IDs parsed ($($itemIds.Count) items)" ($itemIds.Count -eq 58) "found $($itemIds.Count)"
+
+$manifest = Get-Content (Join-Path $root 'models\manifest.json') -Raw -Encoding UTF8 | ConvertFrom-Json
+$modelMap = Get-Content (Join-Path $root 'model_map.json') -Raw -Encoding UTF8 | ConvertFrom-Json
+$missingGlb = @(); $badGlb = @(); $missingManifest = @(); $missingIcon = @(); $badIcon = @(); $missingMap = @()
+foreach ($id in $itemIds) {
+  $glb = Join-Path $root "models\$id.glb"
+  if (-not (Test-Path $glb)) { $missingGlb += $id }
+  else {
+    $hdr = [System.IO.File]::ReadAllBytes($glb)
+    if ($hdr.Length -lt 1024 -or [Text.Encoding]::ASCII.GetString($hdr, 0, 4) -ne 'glTF' -or $hdr.Length -gt 5MB) { $badGlb += "$id($($hdr.Length))" }
+  }
+  if (-not $manifest.models.$id) { $missingManifest += $id }
+  if (-not $modelMap.items.$id) { $missingMap += $id }
+  $ico = Join-Path $root "icons\$id.png"
+  if (-not (Test-Path $ico)) { $missingIcon += $id }
+  else {
+    $ph = [System.IO.File]::ReadAllBytes($ico)
+    if ($ph.Length -lt 200 -or $ph[0] -ne 0x89 -or $ph[1] -ne 0x50 -or $ph[2] -ne 0x4E -or $ph[3] -ne 0x47) { $badIcon += $id }
+  }
+}
+Check "All 58 models/*.glb present & valid glTF (<5MB)" ($missingGlb.Count -eq 0 -and $badGlb.Count -eq 0) "missing=[$($missingGlb -join ',')] bad=[$($badGlb -join ',')]"
+Check "All 58 models/manifest.json entries present" ($missingManifest.Count -eq 0) "missing=[$($missingManifest -join ',')]"
+Check "All 58 model_map.json entries present" ($missingMap.Count -eq 0) "missing=[$($missingMap -join ',')]"
+Check "All 58 icons/*.png present & valid PNG" ($missingIcon.Count -eq 0 -and $badIcon.Count -eq 0) "missing=[$($missingIcon -join ',')] bad=[$($badIcon -join ',')]"
+
+$rulesOk = $false
+try { $null = Get-Content (Join-Path $root 'database.rules.json') -Raw -Encoding UTF8 | ConvertFrom-Json; $rulesOk = $true } catch {}
+Check "database.rules.json is valid JSON" $rulesOk
+Check "firebase-config.js exists" (Test-Path (Join-Path $root 'firebase-config.js'))
+Check ".nojekyll exists for GitHub Pages" (Test-Path (Join-Path $root '.nojekyll'))
+
+Write-Host "`n=== 2. Headless Browser Regression Suite (?selftest) ===" -ForegroundColor Cyan
+$chrome = @("C:\Program Files\Google\Chrome\Application\chrome.exe", "C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe") | Where-Object { Test-Path $_ } | Select-Object -First 1
+Check "Headless browser binary available" ([bool]$chrome) "Chrome/Edge not found"
+
+if ($chrome) {
+  $srv = Start-Process powershell -ArgumentList "-ExecutionPolicy Bypass -File `"$root\serve.ps1`" -Port $Port" -PassThru -WindowStyle Hidden
+  try {
+    Start-Sleep -Milliseconds 1200
+    $dom = & $chrome --headless=new --disable-gpu-sandbox --use-angle=swiftshader --enable-unsafe-swiftshader --virtual-time-budget=9000 --dump-dom "http://localhost:$Port/index.html?selftest" 2>$null | Out-String
+    $m = ([regex]'<pre id="selftestResult">(.*?)</pre>').Match($dom)
+    Check "Selftest DOM output rendered" $m.Success
+    if ($m.Success) {
+      $rep = [System.Net.WebUtility]::HtmlDecode($m.Groups[1].Value) | ConvertFrom-Json
+      Check "Three.js & GLTFLoader loaded" ([bool]$rep.three)
+      Check "WebGL 3D context initialized" ([bool]$rep.webgl)
+      Check "All in-app suites passed ($($rep.passed)/$($rep.total))" ($rep.failed -eq 0 -and $rep.total -ge 50)
+      foreach ($s in $rep.suites) {
+        $failedCases = @($s.cases | Where-Object { -not $_.pass })
+        if ($failedCases.Count -gt 0) {
+          foreach ($fc in $failedCases) { Write-Host "  -> FAIL [$($s.name)] $($fc.label) $($fc.detail)" -ForegroundColor Red }
+        }
+      }
+    }
+  } finally {
+    if ($srv -and -not $srv.HasExited) { Stop-Process -Id $srv.Id -Force -ErrorAction SilentlyContinue }
+  }
+}
+
+Write-Host ""
+if ($failures.Count -gt 0) {
+  Write-Host "FAILED ($($failures.Count) error(s))" -ForegroundColor Red
+  exit 1
+} else {
+  Write-Host "ALL REGRESSION CHECKS PASSED!" -ForegroundColor Green
+  exit 0
+}

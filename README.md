@@ -15,6 +15,13 @@ GitHub Pages 정적 호스팅을 지원하는 Raft (Final Chapter 1.0) 2D/3D 건
 2. **규칙(Rules)** 탭에 `database.rules.json` 내용 붙여넣기 후 게시
 3. 프로젝트 설정 → 내 앱(웹)에서 발급받은 `firebaseConfig`를 `firebase-config.js`에 입력 후 푸시
 
+## 자동 회귀 테스트
+- **로컬 원클릭 테스트** (58종 에셋/아이콘/매니페스트 무결성 + 헤드리스 Chrome 10개 스위트):
+  ```powershell
+  powershell -ExecutionPolicy Bypass -File tools\run_tests.ps1
+  ```
+- **GitHub Actions CI**: `main` 브랜치에 푸시/PR할 때마다 `.github/workflows/ci.yml`이 자동 실행되어 에셋 누락 및 회귀 오류를 검증합니다.
+
 ## 로컬 실행
 ```powershell
 powershell -ExecutionPolicy Bypass -File serve.ps1 -Port 8080
