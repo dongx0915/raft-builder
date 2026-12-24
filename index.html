@@ -384,6 +384,8 @@
           <span>표시 <b id="lblMaxFloor">6F</b></span>
           <input type="range" id="maxFloorSlider" min="1" max="6" value="6" oninput="setMaxVisibleFloor(this.value)" />
         </div>
+        <div class="bar-sep"></div>
+        <span id="snapFloorBadge" style="font-size:11px;font-weight:700;color:var(--cyan);padding:0 4px;">자동 적층</span>
       </div>
 
       <div class="top-bar hidden" id="barBP">
@@ -856,7 +858,7 @@ const RaftCore = {
       if (f < 1) { cellStates[0].ok = false; return fail('상층 바닥은 2층 이상에만 배치할 수 있습니다.'); }
       if (fl.base[`${x},${y}`]) { cellStates[0].ok = false; return fail('이미 바닥이 있습니다.'); }
       const below = floors[f - 1];
-      const hasSup = [[0,0],[1,0],[-1,0],[0,1],[0,-1]].some(([dx,dy]) => {
+      const hasSup = [[0,0],[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]].some(([dx,dy]) => {
         const k = `${x+dx},${y+dy}`;
         if (below.pillar[k]) return true;
         if ([0,1,2,3].some(r => below.edge[`${k},${r}`])) return true;
@@ -871,12 +873,27 @@ const RaftCore = {
     }
 
     if (rule === 'pillar') {
-      if (!this.isWalkableBase(fl, x, y)) { cellStates[0].ok = false; return fail('기초 또는 상층 바닥 위에만 설치할 수 있습니다.'); }
+      if (fl.pillar[`${x},${y}`] && fl.pillar[`${x},${y}`].id === item.id) {
+        cellStates[0].ok = false;
+        return fail('이미 기둥이 설치되어 있습니다.');
+      }
+      const onBase = this.isWalkableBase(fl, x, y);
+      const onBelowPillar = f > 0 && floors[f - 1].pillar[`${x},${y}`] && floors[f - 1].pillar[`${x},${y}`].id === 'pillar';
+      if (!onBase && !onBelowPillar) { cellStates[0].ok = false; return fail('기초, 바닥 또는 아래층 기둥 위에만 설치할 수 있습니다.'); }
       return { ok: true, cellStates };
     }
 
     if (rule === 'wall') {
-      if (!this.isWalkableBase(fl, x, y)) { cellStates[0].ok = false; return fail('기초 또는 상층 바닥 테두리에만 설치할 수 있습니다.'); }
+      if (fl.edge[`${x},${y},${rot}`] && fl.edge[`${x},${y},${rot}`].id === item.id) {
+        cellStates[0].ok = false;
+        return fail('이미 같은 구조물이 배치되어 있습니다.');
+      }
+      const onBase = this.isWalkableBase(fl, x, y);
+      const belowEdge = f > 0 ? floors[f - 1].edge[`${x},${y},${rot}`] : null;
+      const canStack = item.id === 'ladder'
+        ? !!(belowEdge && belowEdge.id === 'ladder')
+        : (item.id !== 'railing' && !!(belowEdge && ['wall', 'window', 'door'].includes(belowEdge.id)));
+      if (!onBase && !canStack) { cellStates[0].ok = false; return fail('기초/바닥 테두리 또는 아래층 벽 위에만 설치할 수 있습니다.'); }
       return { ok: true, cellStates };
     }
 
@@ -893,8 +910,18 @@ const RaftCore = {
       if (f < 1) { cellStates[0].ok = false; return fail('지붕은 2층 이상에만 설치할 수 있습니다.'); }
       if (fl.occ[`${x},${y}`]) { cellStates[0].ok = false; return fail('이미 다른 구조물이 있습니다.'); }
       const below = floors[f - 1];
-      const sup = this.isWalkableBase(fl, x, y) || below.pillar[`${x},${y}`] || [0,1,2,3].some(r => below.edge[`${x},${y},${r}`] || fl.edge[`${x},${y},${r}`]);
-      if (!sup) { cellStates[0].ok = false; return fail('벽, 기둥 또는 바닥 지지가 필요합니다.'); }
+      const belowHasWallOrPillar = [[0,0],[1,0],[-1,0],[0,1],[0,-1]].some(([dx,dy]) => {
+        const k = `${x+dx},${y+dy}`;
+        return below.pillar[k] || [0,1,2,3].some(r => below.edge[`${k},${r}`]);
+      });
+      const belowHasRoof = [[0,0],[1,0],[-1,0],[0,1],[0,-1]].some(([dx,dy]) => {
+        const uid = below.occ[`${x+dx},${y+dy}`];
+        if (!uid) return false;
+        const o = below.objects.find(obj => obj.uid === uid);
+        return !!(o && (o.id === 'roof' || o.id === 'roof_corner'));
+      });
+      const sup = this.isWalkableBase(fl, x, y) || belowHasWallOrPillar || belowHasRoof || [0,1,2,3].some(r => fl.edge[`${x},${y},${r}`]);
+      if (!sup) { cellStates[0].ok = false; return fail('벽, 기둥, 바닥 또는 아래 지붕 지지가 필요합니다.'); }
       return { ok: true, cellStates };
     }
 
@@ -1861,7 +1888,7 @@ const Raft3D = {
       for (const [k, v] of Object.entries(fl.pillar)) { const [x, y] = k.split(',').map(Number); placeMesh(ITEM_MAP[v.id], x, y, v.rot, { f, x, y, kind: 'pillar', key: k }); }
       for (const obj of fl.objects) { placeMesh(ITEM_MAP[obj.id], obj.x, obj.y, obj.rot, { f, x: obj.x, y: obj.y, kind: 'object', uid: obj.uid }); }
     }
-    this.gridPlane.position.y = state.curFloor * FLOOR_H + 0.03;
+    this.gridPlane.position.y = 0.02;
     this.updateSelectionWireframe();
   },
 
@@ -1908,39 +1935,254 @@ const Raft3D = {
     this.camera.aspect = w / h; this.camera.updateProjectionMatrix();
     this.renderer.setSize(w, h, false);
   },
-  raycastFloor(clientX, clientY) {
+  lastPointer: null,
+  raycastFloor(clientX, clientY, floorIdx = 0) {
     const rect = this.renderer.domElement.getBoundingClientRect();
     const nx = ((clientX - rect.left) / rect.width) * 2 - 1;
     const ny = -((clientY - rect.top) / rect.height) * 2 + 1;
     this.raycaster.setFromCamera({ x: nx, y: ny }, this.camera);
-    const plane = new THREE.Plane(new THREE.Vector3(0, 1, 0), -state.curFloor * FLOOR_H);
+    const plane = new THREE.Plane(new THREE.Vector3(0, 1, 0), -floorIdx * FLOOR_H);
     const hit = new THREE.Vector3();
     if (!this.raycaster.ray.intersectPlane(plane, hit)) return null;
     const g = RaftCore.worldToGrid(hit.x, hit.z);
-    return { gx: g.gx, gz: g.gz, fx: (hit.x + GRID_SIZE / 2) - g.gx, fz: (hit.z + GRID_SIZE / 2) - g.gz };
+    return { gx: g.gx, gz: g.gz, fx: (hit.x + GRID_SIZE / 2) - g.gx, fz: (hit.z + GRID_SIZE / 2) - g.gz, point: hit };
+  },
+  // Real Raft-style 3D auto-stacking resolver: detects exact floor/edge/pillar/roof from what the cursor aims at
+  resolvePlacement3D(clientX, clientY, item = ITEM_MAP[state.brushId]) {
+    if (!this.ready || !item) return null;
+    const rect = this.renderer.domElement.getBoundingClientRect();
+    const nx = ((clientX - rect.left) / rect.width) * 2 - 1;
+    const ny = -((clientY - rect.top) / rect.height) * 2 + 1;
+    this.raycaster.setFromCamera({ x: nx, y: ny }, this.camera);
+
+    const hits = this.raycaster.intersectObjects(this.worldGroup.children, true).filter(h => h.object && h.object.userData && h.object.userData.pick);
+    const dirOffsets = [[0, -1], [1, 0], [0, 1], [-1, 0]];
+    const clamp01 = v => Math.max(0, Math.min(1, v));
+    const visTop = Math.min(state.maxVisFloor, MAX_FLOORS - 1);
+
+    const planeAt = (f) => {
+      const plane = new THREE.Plane(new THREE.Vector3(0, 1, 0), -f * FLOOR_H);
+      const pt = new THREE.Vector3();
+      if (!this.raycaster.ray.intersectPlane(plane, pt)) return null;
+      const g = RaftCore.worldToGrid(pt.x, pt.z);
+      if (g.gx < -1 || g.gz < -1 || g.gx > GRID_SIZE || g.gz > GRID_SIZE) return null;
+      return { gx: g.gx, gz: g.gz, fx: (pt.x + GRID_SIZE / 2) - g.gx, fz: (pt.z + GRID_SIZE / 2) - g.gz, point: pt };
+    };
+    const isValid = (f, gx, gz, rot) => (
+      f >= 0 && f < MAX_FLOORS &&
+      RaftCore.validatePlacement(state.floors, f, gx, gz, item, rot, state.rulesOn).ok
+    );
+    const scanPlanes = (minF, maxF, rotFn) => {
+      for (let f = Math.min(maxF, MAX_FLOORS - 1); f >= minF; f--) {
+        const ph = planeAt(f);
+        if (!ph) continue;
+        const rot = rotFn(ph);
+        if (isValid(f, ph.gx, ph.gz, rot)) return { f, gx: ph.gx, gz: ph.gz, rot };
+      }
+      return null;
+    };
+    const fracInCell = (pt, gx, gz) => ({
+      fx: clamp01((pt.x + GRID_SIZE / 2) - gx),
+      fz: clamp01((pt.z + GRID_SIZE / 2) - gz)
+    });
+
+    const rule = item.placeRule;
+
+    // 1. Ocean surface items (always Floor 0; water_level extends off aimed foundation edge)
+    if (rule === 'water_level') {
+      const ph = planeAt(0);
+      if (!ph) return null;
+      if (state.floors[0].base[`${ph.gx},${ph.gz}`]) {
+        const [dx, dy] = dirOffsets[RaftCore.edgeSnapRot(ph.fx, ph.fz)];
+        if (isValid(0, ph.gx + dx, ph.gz + dy, state.brushRot)) {
+          return { f: 0, gx: ph.gx + dx, gz: ph.gz + dy, rot: state.brushRot };
+        }
+      }
+      return { f: 0, gx: ph.gx, gz: ph.gz, rot: state.brushRot };
+    }
+    if (rule === 'water_hole' || rule === 'hybrid_water') {
+      const ph = planeAt(0);
+      return ph ? { f: 0, gx: ph.gx, gz: ph.gz, rot: state.brushRot } : null;
+    }
+
+    // 2. Wall attachments: snap directly to aimed wall on any floor
+    if (rule === 'wall_attach') {
+      for (const h of hits) {
+        const p = h.object.userData.pick;
+        if (p.kind !== 'edge') continue;
+        const edgeObj = state.floors[p.f].edge[p.key];
+        if (edgeObj && ['wall', 'half_wall', 'window'].includes(edgeObj.id)) {
+          const r = Number(p.key.split(',')[2]);
+          return { f: p.f, gx: p.x, gz: p.y, rot: r };
+        }
+      }
+      const f0 = hits[0] ? hits[0].object.userData.pick.f : 0;
+      const ph = planeAt(f0) || planeAt(0);
+      return ph ? { f: f0, gx: ph.gx, gz: ph.gz, rot: RaftCore.edgeSnapRot(ph.fx, ph.fz) } : null;
+    }
+
+    // 3. Pillars: click floor to place, click pillar to stack straight up (1F -> 2F -> ... -> 6F)
+    if (rule === 'pillar') {
+      for (const h of hits) {
+        const p = h.object.userData.pick;
+        if (p.kind === 'pillar') {
+          for (let tf = p.f + 1; tf < MAX_FLOORS; tf++) {
+            if (!state.floors[tf].pillar[`${p.x},${p.y}`]) {
+              if (isValid(tf, p.x, p.y, state.brushRot)) return { f: tf, gx: p.x, gz: p.y, rot: state.brushRot };
+              break;
+            }
+          }
+        }
+        if (p.kind === 'base') {
+          if (isValid(p.f, p.x, p.y, state.brushRot)) return { f: p.f, gx: p.x, gz: p.y, rot: state.brushRot };
+          if (isValid(p.f + 1, p.x, p.y, state.brushRot)) return { f: p.f + 1, gx: p.x, gz: p.y, rot: state.brushRot };
+          return { f: p.f, gx: p.x, gz: p.y, rot: state.brushRot };
+        }
+      }
+      const scanned = scanPlanes(0, visTop, () => state.brushRot);
+      if (scanned) return scanned;
+      const ph = planeAt(0);
+      return ph ? { f: 0, gx: ph.gx, gz: ph.gz, rot: state.brushRot } : null;
+    }
+
+    // 4. Walls / Windows / Doors / Railings / Ladders: snap to floor edge OR stack directly atop lower wall
+    if (rule === 'wall') {
+      for (const h of hits) {
+        const p = h.object.userData.pick;
+        if (p.kind === 'edge') {
+          const er = Number(p.key.split(',')[2]);
+          const existing = state.floors[p.f].edge[p.key];
+          const aimHigh = h.point.y >= p.f * FLOOR_H + FLOOR_H * 0.35;
+          if ((aimHigh || (existing && existing.id === item.id)) && isValid(p.f + 1, p.x, p.y, er)) {
+            return { f: p.f + 1, gx: p.x, gz: p.y, rot: er };
+          }
+          if (existing && existing.id !== item.id && isValid(p.f, p.x, p.y, er)) {
+            return { f: p.f, gx: p.x, gz: p.y, rot: er };
+          }
+        }
+        if (p.kind === 'base') {
+          const { fx, fz } = fracInCell(h.point, p.x, p.y);
+          const er = RaftCore.edgeSnapRot(fx, fz);
+          if (isValid(p.f, p.x, p.y, er)) return { f: p.f, gx: p.x, gz: p.y, rot: er };
+          if (isValid(p.f + 1, p.x, p.y, er)) return { f: p.f + 1, gx: p.x, gz: p.y, rot: er };
+          return { f: p.f, gx: p.x, gz: p.y, rot: er };
+        }
+      }
+      const scanned = scanPlanes(0, visTop, ph => RaftCore.edgeSnapRot(ph.fx, ph.fz));
+      if (scanned) return scanned;
+      const ph = planeAt(0);
+      return ph ? { f: 0, gx: ph.gx, gz: ph.gz, rot: RaftCore.edgeSnapRot(ph.fx, ph.fz) } : null;
+    }
+
+    // 5. Upper Floors: aim at wall/pillar/stair -> place on top (f+1); aim at upper floor edge -> extend horizontally
+    if (rule === 'upper_floor') {
+      for (const h of hits) {
+        const p = h.object.userData.pick;
+        const isStair = p.kind === 'object' && (() => {
+          const o = state.floors[p.f].objects.find(obj => obj.uid === p.uid);
+          return o && (o.id === 'stair' || o.id === 'half_stair');
+        })();
+        if (p.kind === 'pillar' || p.kind === 'edge' || isStair) {
+          const tf = Math.min(p.f + 1, MAX_FLOORS - 1);
+          const ph = planeAt(tf);
+          if (ph && isValid(tf, ph.gx, ph.gz, state.brushRot)) return { f: tf, gx: ph.gx, gz: ph.gz, rot: state.brushRot };
+          if (isValid(tf, p.x, p.y, state.brushRot)) return { f: tf, gx: p.x, gz: p.y, rot: state.brushRot };
+        }
+        if (p.kind === 'base' && p.f >= 1) {
+          const { fx, fz } = fracInCell(h.point, p.x, p.y);
+          const [dx, dy] = dirOffsets[RaftCore.edgeSnapRot(fx, fz)];
+          if (isValid(p.f, p.x + dx, p.y + dy, state.brushRot)) {
+            return { f: p.f, gx: p.x + dx, gz: p.y + dy, rot: state.brushRot };
+          }
+          break;
+        }
+      }
+      const scanned = scanPlanes(1, Math.min(visTop + 1, MAX_FLOORS - 1), () => state.brushRot);
+      if (scanned) return scanned;
+      const ph = planeAt(1);
+      return ph ? { f: 1, gx: ph.gx, gz: ph.gz, rot: state.brushRot } : null;
+    }
+
+    // 6. Roofs: aim at wall/pillar -> place atop (f+1); aim at roof -> extend or stack sloped roof upward
+    if (rule === 'roof') {
+      for (const h of hits) {
+        const p = h.object.userData.pick;
+        if (p.kind === 'pillar' || p.kind === 'edge') {
+          const tf = Math.min(p.f + 1, MAX_FLOORS - 1);
+          const ph = planeAt(tf);
+          if (ph && isValid(tf, ph.gx, ph.gz, state.brushRot)) return { f: tf, gx: ph.gx, gz: ph.gz, rot: state.brushRot };
+          if (isValid(tf, p.x, p.y, state.brushRot)) return { f: tf, gx: p.x, gz: p.y, rot: state.brushRot };
+        }
+        if (p.kind === 'object') {
+          const o = state.floors[p.f].objects.find(obj => obj.uid === p.uid);
+          if (o && (o.id === 'roof' || o.id === 'roof_corner')) {
+            const { fx, fz } = fracInCell(h.point, p.x, p.y);
+            const [dx, dy] = dirOffsets[RaftCore.edgeSnapRot(fx, fz)];
+            if (h.point.y >= p.f * FLOOR_H + FLOOR_H * 0.45 && isValid(p.f + 1, p.x + dx, p.y + dy, state.brushRot)) {
+              return { f: p.f + 1, gx: p.x + dx, gz: p.y + dy, rot: state.brushRot };
+            }
+            if (isValid(p.f, p.x + dx, p.y + dy, state.brushRot)) {
+              return { f: p.f, gx: p.x + dx, gz: p.y + dy, rot: state.brushRot };
+            }
+          }
+        }
+        if (p.kind === 'base' && p.f >= 1) {
+          if (isValid(p.f, p.x, p.y, state.brushRot)) return { f: p.f, gx: p.x, gz: p.y, rot: state.brushRot };
+        }
+      }
+      const scanned = scanPlanes(1, Math.min(visTop + 1, MAX_FLOORS - 1), () => state.brushRot);
+      if (scanned) return scanned;
+      const ph = planeAt(1);
+      return ph ? { f: 1, gx: ph.gx, gz: ph.gz, rot: state.brushRot } : null;
+    }
+
+    // 7. Regular floor objects & upper_only objects: snap directly onto whatever floor/foundation cursor points at
+    for (const h of hits) {
+      const p = h.object.userData.pick;
+      if (p.kind === 'base') {
+        return { f: p.f, gx: p.x, gz: p.y, rot: state.brushRot };
+      }
+    }
+    const scanned = scanPlanes(rule === 'upper_only' ? 1 : 0, visTop, () => state.brushRot);
+    if (scanned) return scanned;
+    const fbF = hits[0] ? hits[0].object.userData.pick.f : 0;
+    const ph = planeAt(fbF) || planeAt(0);
+    return ph ? { f: fbF, gx: ph.gx, gz: ph.gz, rot: state.brushRot } : null;
   },
   updateGhost(clientX, clientY) {
+    this.lastPointer = { x: clientX, y: clientY };
     while (this.ghostGroup.children.length) this.ghostGroup.remove(this.ghostGroup.children[0]);
-    if (state.tool !== 'place' || state.viewMode !== '3d') return;
-    const hit = this.raycastFloor(clientX, clientY);
-    if (!hit) return;
+    const badge = document.getElementById('snapFloorBadge');
+    if (state.tool !== 'place' || state.viewMode !== '3d') {
+      if (badge) badge.textContent = '자동 적층';
+      return;
+    }
     const item = ITEM_MAP[state.brushId];
-    const rot = (item.layer === 'edge' || item.layer === 'attach') ? RaftCore.edgeSnapRot(hit.fx, hit.fz) : state.brushRot;
-    const val = RaftCore.validatePlacement(state.floors, state.curFloor, hit.gx, hit.gz, item, rot, state.rulesOn);
+    const target = this.resolvePlacement3D(clientX, clientY, item);
+    if (!target) {
+      if (badge) badge.textContent = '자동 적층';
+      return;
+    }
+    const { f, gx, gz, rot } = target;
+    const val = RaftCore.validatePlacement(state.floors, f, gx, gz, item, rot, state.rulesOn);
+    if (badge) {
+      badge.textContent = `${f + 1}F ${val.ok ? '스냅' : '불가'}`;
+      badge.style.color = val.ok ? 'var(--cyan)' : 'var(--red)';
+    }
 
     // Per-cell colored pad (Green=foundation ok, Cyan=water ok, Red=blocked)
     for (const c of val.cellStates) {
       const mat = !c.ok ? this.mats.ghostBad : (c.req === 'water' ? this.mats.ghostWater : this.mats.ghostOk);
       const pad = new THREE.Mesh(this.geos.box, mat);
       pad.scale.set(0.94, 0.08, 0.94);
-      const wp = RaftCore.gridToWorld(c.x, c.y, state.curFloor);
+      const wp = RaftCore.gridToWorld(c.x, c.y, f);
       pad.position.set(wp.wx, wp.wy + 0.08, wp.wz);
       this.ghostGroup.add(pad);
     }
 
     const mesh = this.createItemMesh3D(item, rot, val.ok ? (item.placeRule === 'water_hole' ? this.mats.ghostWater : this.mats.ghostOk) : this.mats.ghostBad);
     const { rw, rh } = RaftCore.getDims(item, rot);
-    const wp = RaftCore.gridToWorld(hit.gx, hit.gz, state.curFloor);
+    const wp = RaftCore.gridToWorld(gx, gz, f);
     mesh.position.set(wp.wx + (rw - 1) * 0.5, wp.wy, wp.wz + (rh - 1) * 0.5);
     this.ghostGroup.add(mesh);
   },
@@ -1963,11 +2205,12 @@ const Raft3D = {
     }
 
     if (state.tool === 'place') {
-      const hit = this.raycastFloor(clientX, clientY);
-      if (!hit) return;
       const item = ITEM_MAP[state.brushId];
-      const rot = (item.layer === 'edge' || item.layer === 'attach') ? RaftCore.edgeSnapRot(hit.fx, hit.fz) : state.brushRot;
-      placeAt(state.curFloor, hit.gx, hit.gz, item, rot);
+      const target = this.resolvePlacement3D(clientX, clientY, item);
+      if (!target) return;
+      if (placeAt(target.f, target.gx, target.gz, item, target.rot)) {
+        this.updateGhost(clientX, clientY);
+      }
     }
   },
   bind3DEvents(canvas) {
@@ -2125,7 +2368,7 @@ function undoAction() {
 }
 function placeAt(f, x, y, item, rot) {
   const val = RaftCore.validatePlacement(state.floors, f, x, y, item, rot, state.rulesOn);
-  if (!val.ok) return showToast(val.reason, true);
+  if (!val.ok) { showToast(val.reason, true); return false; }
   pushHistory();
   const fl = state.floors[f];
   if (item.layer === 'base') fl.base[`${x},${y}`] = { id: item.id, rot };
@@ -2133,8 +2376,16 @@ function placeAt(f, x, y, item, rot) {
   else if (item.layer === 'attach') fl.attach[`${x},${y},${rot}`] = { id: item.id, rot };
   else if (item.layer === 'pillar') fl.pillar[`${x},${y}`] = { id: item.id, rot };
   else { fl.objects.push({ uid: state.nextUid++, id: item.id, x, y, rot }); RaftCore.rebuildOcc(fl); }
+  state.curFloor = f;
+  if (state.maxVisFloor < f + 1) {
+    state.maxVisFloor = f + 1;
+    document.getElementById('maxFloorSlider').value = f + 1;
+    document.getElementById('lblMaxFloor').textContent = `${f + 1}F`;
+  }
+  renderFloors();
   syncAllViews();
   if (val.note) showToast(val.note);
+  return true;
 }
 function getCellStack(f, x, y) {
   const fl = state.floors[f], stack = [];
@@ -2202,6 +2453,14 @@ function syncAllViews() {
   else if (state.viewMode === '2d') render2D();
   else renderBlueprint();
 }
+function syncFloorPanelVisibility() {
+  const sec = document.getElementById('secFloors');
+  if (!sec) return;
+  // In 3D view, Raft-style auto-stacking removes the need to manually pick a floor!
+  if (window.innerWidth > 900) {
+    sec.style.display = state.viewMode === '3d' ? 'none' : 'block';
+  }
+}
 function setViewMode(mode) {
   state.viewMode = mode;
   ['3d', '2d', 'bp'].forEach(m => {
@@ -2210,12 +2469,17 @@ function setViewMode(mode) {
   });
   document.getElementById('bar3D').classList.toggle('hidden', mode !== '3d');
   document.getElementById('barBP').classList.toggle('hidden', mode !== 'bp');
+  syncFloorPanelVisibility();
   if (mode === '3d') { Raft3D.resize(); Raft3D.rebuildScene(); }
   else if (mode === '2d') render2D();
   else renderBlueprint();
 }
 function setTool(t) { state.tool = t; ['pan', 'place', 'select', 'erase'].forEach(k => document.getElementById(`tool-${k}`).classList.toggle('active', k === t)); }
-function rotateBrush() { state.brushRot = (state.brushRot + 1) % 4; document.getElementById('lblRot').textContent = `${state.brushRot * 90}°`; }
+function rotateBrush() {
+  state.brushRot = (state.brushRot + 1) % 4;
+  document.getElementById('lblRot').textContent = `${state.brushRot * 90}°`;
+  if (state.viewMode === '3d' && Raft3D.lastPointer) Raft3D.updateGhost(Raft3D.lastPointer.x, Raft3D.lastPointer.y);
+}
 function toggleRules() {
   state.rulesOn = !state.rulesOn;
   const b = document.getElementById('btnRule');
@@ -2309,10 +2573,10 @@ function openMobileSheet(which) {
   else {
     document.getElementById('panelRight').classList.add('open');
     document.getElementById(`mobTab-${which}`).classList.add('active');
-    document.getElementById('secFloors').style.display = which === 'floors' ? 'block' : 'none';
+    document.getElementById('secFloors').style.display = (which === 'floors' && state.viewMode !== '3d') ? 'block' : 'none';
     document.getElementById('secInspector').style.display = which === 'floors' ? 'block' : 'none';
     document.getElementById('secBOM').style.display = which === 'bom' ? 'flex' : 'none';
-    document.getElementById('rightSheetTitle').textContent = which === 'floors' ? '층 관리 & 인스펙터' : '필요 재료 (BOM)';
+    document.getElementById('rightSheetTitle').textContent = which === 'floors' ? (state.viewMode === '3d' ? '선택 인스펙터' : '층 관리 & 인스펙터') : '필요 재료 (BOM)';
   }
 }
 function closeSheets() {
@@ -2321,7 +2585,7 @@ function closeSheets() {
   document.getElementById('panelRight').classList.remove('open');
   document.querySelectorAll('.mob-tab').forEach(t => t.classList.remove('active'));
   if (window.innerWidth > 900) {
-    document.getElementById('secFloors').style.display = 'block';
+    syncFloorPanelVisibility();
     document.getElementById('secInspector').style.display = 'block';
     document.getElementById('secBOM').style.display = 'flex';
   }
@@ -2469,6 +2733,21 @@ window.RaftArchitectTests = {
       assert('BOM 재료 정상 집계', RaftCore.calcBOM(s.floors, 'all', 0).total > 50);
     });
 
+    run('6. 래프트식 자동 적층 (층 선택 없음) 규칙 검증', assert => {
+      const sb = RaftCore.createEmptyFloors();
+      sb[0].base['10,10'] = { id: 'foundation', rot: 0 };
+      sb[0].pillar['10,10'] = { id: 'pillar', rot: 0 };
+      sb[0].edge['10,10,0'] = { id: 'wall', rot: 0 };
+      assert('1층 기둥 위 2층 기둥 직접 적층 허용', RaftCore.validatePlacement(sb, 1, 10, 10, ITEM_MAP.pillar, 0, true).ok);
+      assert('1층 벽 위 2층 벽 직접 적층 허용', RaftCore.validatePlacement(sb, 1, 10, 10, ITEM_MAP.wall, 0, true).ok);
+      assert('1층 기둥/벽 위 2층 바닥 허용', RaftCore.validatePlacement(sb, 1, 10, 10, ITEM_MAP.floor, 0, true).ok);
+      assert('지지 없는 허공 2층 바닥 차단', !RaftCore.validatePlacement(sb, 1, 18, 18, ITEM_MAP.floor, 0, true).ok);
+      sb[1].objects.push({ uid: 1, id: 'roof', x: 10, y: 10, rot: 0 });
+      RaftCore.rebuildOcc(sb[1]);
+      assert('2층 지붕 위 3층 경사 지붕 적층 허용', RaftCore.validatePlacement(sb, 2, 10, 10, ITEM_MAP.roof, 0, true).ok);
+      assert('3D 자동 적층 리졸버(resolvePlacement3D) 활성', typeof Raft3D.resolvePlacement3D === 'function');
+    });
+
     let passed = 0, failed = 0;
     suites.forEach(s => s.cases.forEach(c => c.pass ? passed++ : failed++));
     return (lastTestReport = { passed, failed, total: passed + failed, suites });
@@ -2497,6 +2776,7 @@ window.onload = function () {
 
   renderCatalog();
   renderFloors();
+  syncFloorPanelVisibility();
   renderInspector();
   renderBOM();
   renderMobileSelectedBadge();
@@ -2526,6 +2806,7 @@ window.onload = function () {
 
   if (typeof ResizeObserver !== 'undefined') {
     new ResizeObserver(() => {
+      syncFloorPanelVisibility();
       if (state.viewMode === '3d') Raft3D.resize();
       else if (state.viewMode === '2d') render2D();
       else renderBlueprint();
