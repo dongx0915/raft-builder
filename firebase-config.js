@@ -1,12 +1,11 @@
-// Firebase Realtime Database 설정 파일
-// Firebase Console (https://console.firebase.google.com) -> 프로젝트 설정 -> 내 앱(웹)에서
-// 발급받은 firebaseConfig 값을 아래에 채워 넣으세요.
+// Firebase Realtime Database 설정 (jeyug-bunker, asia-southeast1)
 window.RAFT_FIREBASE_CONFIG = {
-  apiKey: "",
-  authDomain: "",
-  databaseURL: "",
-  projectId: "",
-  storageBucket: "",
-  messagingSenderId: "",
-  appId: ""
+  apiKey: "AIzaSyDzxJc_8jvojNfaXu-42SOG5q0LxidA-nU",
+  authDomain: "jeyug-bunker.firebaseapp.com",
+  databaseURL: "https://jeyug-bunker-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "jeyug-bunker",
+  storageBucket: "jeyug-bunker.firebasestorage.app",
+  messagingSenderId: "662011580115",
+  appId: "1:662011580115:web:073342943d90bd1cb18e26",
+  measurementId: "G-MQ5K82JW45"
 };
