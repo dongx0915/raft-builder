@@ -578,6 +578,71 @@
   }
   .fp-mob-btns { display: grid; grid-template-columns: repeat(2, auto); gap: 6px; pointer-events: auto; }
 
+  /* Fullscreen First-Person Shell (hides sidebars & header for true Raft immersion) */
+  body.fp-fullscreen header,
+  body.fp-fullscreen .panel-left,
+  body.fp-fullscreen .panel-right,
+  body.fp-fullscreen .mob-nav { display: none !important; }
+  body.fp-fullscreen .viewport {
+    position: fixed; inset: 0; margin: 0; border-radius: 0; box-shadow: none; z-index: 45;
+  }
+
+  /* First-Person Pause / Inventory / Sensitivity Overlay */
+  .fp-menu-bg {
+    display: none; position: absolute; inset: 0; z-index: 28;
+    background: rgba(10, 10, 12, 0.64); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+    align-items: center; justify-content: center; padding: 20px;
+  }
+  .fp-menu-bg.show { display: flex; }
+  .fp-menu-card {
+    width: 100%; max-width: 720px; max-height: calc(100dvh - 40px);
+    background: var(--site-card); box-shadow: var(--shadow-overlay); border-radius: 24px;
+    display: flex; flex-direction: column; overflow: hidden;
+  }
+  .fp-menu-hdr {
+    padding: 16px 20px; box-shadow: 0 1px 0 var(--hairline);
+    display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+  }
+  .fp-menu-body {
+    padding: 16px 20px 20px; overflow-y: auto; flex: 1 1 auto; display: flex; flex-direction: column; gap: 14px;
+  }
+  .fp-ctrl-bar {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+    background: var(--subtle); box-shadow: var(--shadow-card); border-radius: 16px; padding: 12px 14px;
+  }
+  .fp-sens-wrap { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 210px; font-size: 12px; color: var(--fg-body); }
+  .fp-sens-wrap input[type=range] { flex: 1; accent-color: var(--select); }
+  .fp-sens-val { font-variant-numeric: tabular-nums; font-weight: 600; color: var(--fg-strong); min-width: 40px; text-align: right; }
+  .fp-inv-slots {
+    display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); gap: 6px;
+  }
+  .fp-inv-slot {
+    position: relative; aspect-ratio: 1; border-radius: 14px; background: var(--subtle);
+    box-shadow: var(--shadow-card); display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 4px; gap: 2px; transition: 0.12s;
+  }
+  .fp-inv-slot:hover { background: var(--raised); }
+  .fp-inv-slot.editing { background: var(--select-soft); box-shadow: 0 0 0 2px var(--select); }
+  .fp-inv-slot img { width: 32px; height: 32px; object-fit: contain; pointer-events: none; }
+  .fp-inv-slot-name { font-size: 9px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+  .fp-inv-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 7px;
+    max-height: 36dvh; overflow-y: auto; padding: 2px;
+  }
+  .fp-inv-item {
+    background: var(--subtle); box-shadow: var(--shadow-card); border-radius: 13px;
+    padding: 8px 6px; display: flex; flex-direction: column; align-items: center; gap: 4px;
+    text-align: center; transition: 0.12s;
+  }
+  .fp-inv-item:hover { background: var(--raised); box-shadow: var(--shadow-card-strong); }
+  .fp-inv-item.in-slot { box-shadow: 0 0 0 1.5px var(--select); background: var(--select-soft); }
+  .fp-inv-item img { width: 34px; height: 34px; object-fit: contain; }
+  .fp-inv-item span { font-size: 10.5px; font-weight: 500; color: var(--fg-strong); line-height: 1.2; word-break: keep-all; }
+
+  @media (max-width: 640px) {
+    .fp-inv-slots { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  }
+
   @media (max-width: 1380px) {
     .seg-tabs { position: static; transform: none; }
     .panel-left, .panel-right { width: 280px; flex: 0 0 280px; }
@@ -698,12 +763,64 @@
       </div>
 
       <div class="top-bar hidden" id="barFP">
-        <button class="btn sm active" id="btnFpLock" onclick="Raft3D.requestFpLock()">화면 클릭해 시점 잠금</button>
+        <button class="btn sm active" id="btnFpLock" onclick="Raft3D.requestFpLock()">클릭해 마우스 잠금</button>
         <div class="bar-sep"></div>
-        <button class="btn sm" id="btnFpFly" onclick="Raft3D.toggleFpFly()">걷기 모드 (F)</button>
-        <button class="btn sm" onclick="Raft3D.spawnFpOnRaft()">스폰 복귀</button>
-        <div class="bar-sep desk-only"></div>
-        <span class="desk-only" style="font-size:11px;color:var(--muted);padding:0 6px;white-space:nowrap;">WASD 이동 · Space 점프 · 좌 배치 · 우 삭제 · R 회전 · 1~9 · ESC</span>
+        <button class="btn sm" id="btnFpFly" onclick="Raft3D.toggleFpFly()">걷기 (F)</button>
+        <button class="btn sm" onclick="Raft3D.openFpMenu()">인벤토리 · 감도 (I / ESC)</button>
+        <span id="fpSensHud" style="font-size:11px;color:var(--muted);padding:0 4px;font-variant-numeric:tabular-nums;">1.00x</span>
+        <div class="bar-sep"></div>
+        <button class="btn sm" onclick="setViewMode('3d')">3D 뷰로 나가기</button>
+      </div>
+
+      <div class="fp-menu-bg" id="fpMenu" onclick="if(event.target===this)Raft3D.resumeFpFromMenu()">
+        <div class="fp-menu-card">
+          <div class="fp-menu-hdr">
+            <div style="display:flex;align-items:center;gap:8px;">
+              <strong style="font-size:15px;font-weight:600;color:var(--fg-strong);">1인칭 건축 · 인벤토리 &amp; 설정</strong>
+              <span class="glb-pill" id="fpMenuModeBadge">걷기 모드</span>
+            </div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              <button class="btn sm" onclick="setViewMode('3d')">3D 뷰로 나가기</button>
+              <button class="btn sm active" onclick="Raft3D.resumeFpFromMenu()">계속 건축하기</button>
+            </div>
+          </div>
+          <div class="fp-menu-body">
+            <div class="fp-ctrl-bar">
+              <div class="fp-sens-wrap">
+                <span>마우스 감도</span>
+                <input type="range" id="fpSensSlider" min="0.2" max="3" step="0.05" value="1" oninput="Raft3D.setFpSensitivity(this.value)" />
+                <span class="fp-sens-val" id="fpSensVal">1.00x</span>
+              </div>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                <button class="btn sm" id="btnFpFlyMenu" onclick="Raft3D.toggleFpFly()">걷기 (F)</button>
+                <button class="btn sm" onclick="Raft3D.spawnFpOnRaft();showToast('뗏목 위로 복귀했습니다.')">스폰 복귀</button>
+                <button class="btn sm" onclick="Raft3D.toggleBrowserFullscreen()">모니터 전체화면</button>
+                <button class="btn sm" id="btnFpRoomSave" style="display:none;" onclick="RoomManager.saveRoomNow()">방 저장</button>
+              </div>
+            </div>
+
+            <div class="room-card">
+              <div class="room-card-title">
+                <span>단축 슬롯 (1~9번) — <span id="fpEditSlotLabel" style="color:var(--cyan);">1번 칸</span> 편집 중</span>
+                <button class="btn sm" onclick="resetFpHotbar()">기본값 복원</button>
+              </div>
+              <div class="fp-inv-slots" id="fpInvSlots"></div>
+              <div style="font-size:11px;color:var(--muted);">위 1~9번 칸을 선택한 뒤, 아래 자재를 클릭하면 해당 번호 칸에 저장됩니다. (게임 중 숫자키 1~9 / 마우스 휠로 즉시 교체)</div>
+            </div>
+
+            <div class="room-card">
+              <div class="room-row" style="justify-content:space-between;">
+                <input type="text" id="fpInvSearch" class="room-input" placeholder="건축 자재 검색 (예: 엔진, 고정식 닻, 전기 정수기, 침대...)" oninput="renderFpInventory()" />
+                <div class="cat-pills" id="fpInvCats" style="padding:0;"></div>
+              </div>
+              <div class="fp-inv-grid" id="fpInvGrid"></div>
+            </div>
+
+            <div style="font-size:11px;color:var(--fg-subtle);text-align:center;">
+              조작: 마우스 이동(시점) · WASD(이동) · Shift(달리기) · Space(점프/상승) · C(하강) · 좌클릭(배치) · 우클릭/X(삭제) · R(회전) · F(비행) · I/Tab(인벤토리) · ESC(메뉴/나가기)
+            </div>
+          </div>
+        </div>
       </div>
 
       <div class="top-bar hidden" id="barBP">
@@ -1876,7 +1993,77 @@ function getThumbURL(id) {
 /* ============================================================================
    7. THREE.JS WEBGL 3D ENGINE
    ============================================================================ */
-const FP_HOTBAR = ['foundation', 'pillar', 'wall', 'floor', 'stair', 'railing', 'roof', 'net', 'anchor'];
+const DEFAULT_FP_HOTBAR = ['foundation', 'pillar', 'wall', 'floor', 'stair', 'railing', 'roof', 'net', 'anchor'];
+let FP_HOTBAR = [...DEFAULT_FP_HOTBAR];
+let fpEditSlot = 0;
+let fpInvCat = 'all';
+
+function loadFpHotbar() {
+  try {
+    const raw = localStorage.getItem('raft_fp_hotbar');
+    if (!raw) return;
+    const arr = JSON.parse(raw);
+    if (Array.isArray(arr) && arr.length === 9) {
+      FP_HOTBAR = arr.map((id, i) => (ITEM_MAP[id] ? id : DEFAULT_FP_HOTBAR[i]));
+    }
+  } catch (_) {}
+}
+function saveFpHotbar() {
+  try { localStorage.setItem('raft_fp_hotbar', JSON.stringify(FP_HOTBAR)); } catch (_) {}
+}
+function setFpHotbarSlot(slotIdx, itemId) {
+  if (slotIdx < 0 || slotIdx >= 9 || !ITEM_MAP[itemId]) return;
+  FP_HOTBAR[slotIdx] = itemId;
+  saveFpHotbar();
+  pickBrush(itemId);
+  renderFpHotbar();
+  renderFpInventory();
+  showToast(`${slotIdx + 1}번 칸 → ${ITEM_MAP[itemId].name}`);
+}
+function resetFpHotbar() {
+  FP_HOTBAR = [...DEFAULT_FP_HOTBAR];
+  saveFpHotbar();
+  renderFpHotbar();
+  renderFpInventory();
+  showToast('단축 슬롯 1~9번을 기본값으로 복원했습니다.');
+}
+function renderFpInventory() {
+  const slotsEl = document.getElementById('fpInvSlots');
+  const gridEl = document.getElementById('fpInvGrid');
+  const catsEl = document.getElementById('fpInvCats');
+  const lblEl = document.getElementById('fpEditSlotLabel');
+  if (!slotsEl || !gridEl) return;
+  if (lblEl) lblEl.textContent = `${fpEditSlot + 1}번 칸`;
+
+  slotsEl.innerHTML = FP_HOTBAR.map((id, i) => {
+    const it = ITEM_MAP[id] || ITEM_MAP[DEFAULT_FP_HOTBAR[i]];
+    return `<button class="fp-inv-slot ${i === fpEditSlot ? 'editing' : ''}" title="${i + 1}번 칸: ${it.name}" onclick="fpEditSlot=${i};renderFpInventory()">
+      <span class="fp-slot-num">${i + 1}</span>
+      <img src="${getThumbURL(it.id)}" onerror="this.onerror=null;this.src=getThumbFallbackURL('${it.id}')" alt="${it.name}" />
+      <span class="fp-inv-slot-name">${it.name}</span>
+    </button>`;
+  }).join('');
+
+  if (catsEl) {
+    catsEl.innerHTML = CATEGORIES.map(c =>
+      `<button class="cat-pill ${fpInvCat === c.id ? 'active' : ''}" onclick="fpInvCat='${c.id}';renderFpInventory()">${c.name}</button>`
+    ).join('');
+  }
+
+  const q = (document.getElementById('fpInvSearch')?.value || '').trim().toLowerCase();
+  const filtered = ITEMS.filter(it =>
+    (fpInvCat === 'all' || it.cat === fpInvCat) &&
+    (!q || it.name.toLowerCase().includes(q) || it.id.toLowerCase().includes(q) || RULE_META[it.placeRule].label.includes(q))
+  );
+  const curSlotItem = FP_HOTBAR[fpEditSlot];
+  gridEl.innerHTML = filtered.map(it => {
+    const isCur = it.id === curSlotItem;
+    return `<button class="fp-inv-item ${isCur ? 'in-slot' : ''}" onclick="setFpHotbarSlot(fpEditSlot,'${it.id}')">
+      <img src="${getThumbURL(it.id)}" onerror="this.onerror=null;this.src=getThumbFallbackURL('${it.id}')" alt="${it.name}" loading="lazy" />
+      <span>${it.name}</span>
+    </button>`;
+  }).join('');
+}
 
 const Raft3D = {
   ready: false,
@@ -1886,7 +2073,8 @@ const Raft3D = {
   orbit: { yaw: 0.65, pitch: 0.56, dist: 12.5, tx: 0, ty: 0.8, tz: 0 },
   fp: {
     x: 0, y: 0, z: 2.5, vy: 0, yaw: 0, pitch: -0.06, eyeH: 1.08,
-    fly: false, locked: false, keys: {}, joyX: 0, joyY: 0,
+    fly: false, locked: false, menuOpen: false, _skipAutoMenu: false,
+    sensitivity: 1.0, keys: {}, joyX: 0, joyY: 0,
     lastTime: 0, lastTargetKey: '', target: null, ghostDirty: true
   },
   tex: {}, mats: {}, geos: {},
@@ -2351,8 +2539,73 @@ const Raft3D = {
     this.fp.ghostDirty = true;
     this.updateCamera();
   },
-  enterFirstPerson() {
+  loadFpPrefs() {
+    try {
+      const s = parseFloat(localStorage.getItem('raft_fp_sens'));
+      if (Number.isFinite(s)) this.fp.sensitivity = Math.max(0.2, Math.min(3.0, Math.round(s * 100) / 100));
+    } catch (_) {}
+    this.syncSensitivityUI();
+  },
+  setFpSensitivity(val) {
+    const num = Number(val);
+    if (!Number.isFinite(num)) return;
+    this.fp.sensitivity = Math.max(0.2, Math.min(3.0, Math.round(num * 100) / 100));
+    try { localStorage.setItem('raft_fp_sens', String(this.fp.sensitivity)); } catch (_) {}
+    this.syncSensitivityUI();
+  },
+  syncSensitivityUI() {
+    const s = this.fp.sensitivity || 1.0;
+    const sl = document.getElementById('fpSensSlider');
+    const vl = document.getElementById('fpSensVal');
+    const hd = document.getElementById('fpSensHud');
+    if (sl) sl.value = String(s);
+    if (vl) vl.textContent = `${s.toFixed(2)}x`;
+    if (hd) hd.textContent = `${s.toFixed(2)}x`;
+  },
+  toggleBrowserFullscreen() {
+    try {
+      if (!document.fullscreenElement) {
+        const p = document.documentElement.requestFullscreen?.();
+        if (p && p.catch) p.catch(() => {});
+      } else {
+        const p = document.exitFullscreen?.();
+        if (p && p.catch) p.catch(() => {});
+      }
+    } catch (_) {}
+  },
+  openFpMenu(unlockPointer = true) {
+    this.fp.menuOpen = true;
+    this.fp.keys = {}; this.fp.joyX = 0; this.fp.joyY = 0;
+    if (unlockPointer && document.pointerLockElement === this.renderer?.domElement) {
+      this.fp._skipAutoMenu = true;
+      try { document.exitPointerLock(); } catch (_) {}
+    }
+    const idx = FP_HOTBAR.indexOf(state.brushId);
+    if (idx >= 0) fpEditSlot = idx;
+    document.getElementById('fpMenu')?.classList.add('show');
+    this.updateFpBarUI();
+    renderFpInventory();
+  },
+  closeFpMenu() {
+    this.fp.menuOpen = false;
+    const menu = document.getElementById('fpMenu');
+    if (menu) {
+      menu.classList.remove('show');
+      if (document.activeElement && menu.contains(document.activeElement)) {
+        try { document.activeElement.blur(); } catch (_) {}
+      }
+    }
+  },
+  resumeFpFromMenu() {
+    this.closeFpMenu();
+    if (window.innerWidth > 900 && !/[?&]selftest\b/.test(location.search)) {
+      this.requestFpLock();
+    }
+  },
+  enterFirstPerson(autoLock = true) {
     if (!this.ready) return;
+    this.loadFpPrefs();
+    this.closeFpMenu();
     this.camera.fov = 68;
     this.camera.updateProjectionMatrix();
     this.fp.keys = {}; this.fp.joyX = 0; this.fp.joyY = 0;
@@ -2361,10 +2614,18 @@ const Raft3D = {
     this.updateFpBarUI();
     renderFpHotbar();
     this.updateFpCrosshair(true);
+    if (autoLock && !/[?&]selftest\b/.test(location.search) && window.innerWidth > 900) {
+      this.requestFpLock();
+    }
   },
   exitFirstPerson() {
+    this.closeFpMenu();
     if (document.pointerLockElement === this.renderer?.domElement) {
+      this.fp._skipAutoMenu = true;
       try { document.exitPointerLock(); } catch (_) {}
+    }
+    if (document.fullscreenElement) {
+      try { const p = document.exitFullscreen?.(); if (p && p.catch) p.catch(() => {}); } catch (_) {}
     }
     this.fp.locked = false; this.fp.keys = {}; this.fp.joyX = 0; this.fp.joyY = 0;
     if (this.camera) {
@@ -2377,7 +2638,10 @@ const Raft3D = {
   requestFpLock() {
     const canvas = this.renderer?.domElement;
     if (!canvas || !canvas.requestPointerLock) return;
-    try { canvas.requestPointerLock(); } catch (_) {}
+    try {
+      const p = canvas.requestPointerLock();
+      if (p && p.catch) p.catch(() => {});
+    } catch (_) {}
   },
   toggleFpFly() {
     this.fp.fly = !this.fp.fly;
@@ -2393,14 +2657,19 @@ const Raft3D = {
   updateFpBarUI() {
     const lockBtn = document.getElementById('btnFpLock');
     if (lockBtn) {
-      lockBtn.textContent = this.fp.locked ? '시점 잠금 중 (ESC 해제)' : '화면 클릭해 시점 잠금';
+      lockBtn.textContent = this.fp.locked ? '마우스 시점 활성 (ESC 메뉴)' : '클릭해 마우스 잠금';
       lockBtn.classList.toggle('active', !this.fp.locked);
     }
+    const flyText = this.fp.fly ? '비행 ON (F)' : '걷기 (F)';
     const flyBtn = document.getElementById('btnFpFly');
-    if (flyBtn) {
-      flyBtn.textContent = this.fp.fly ? '비행 모드 ON (F)' : '걷기 모드 (F)';
-      flyBtn.classList.toggle('active', this.fp.fly);
-    }
+    if (flyBtn) { flyBtn.textContent = flyText; flyBtn.classList.toggle('active', this.fp.fly); }
+    const flyMenuBtn = document.getElementById('btnFpFlyMenu');
+    if (flyMenuBtn) { flyMenuBtn.textContent = flyText; flyMenuBtn.classList.toggle('active', this.fp.fly); }
+    const modeBadge = document.getElementById('fpMenuModeBadge');
+    if (modeBadge) modeBadge.textContent = this.fp.fly ? '비행 모드' : '걷기 모드';
+    const saveBtn = document.getElementById('btnFpRoomSave');
+    if (saveBtn) saveBtn.style.display = (typeof RoomManager !== 'undefined' && RoomManager.roomId && RoomManager.canEdit()) ? '' : 'none';
+    this.syncSensitivityUI();
   },
   fpStep(dt) {
     const fp = this.fp, k = fp.keys;
@@ -2835,6 +3104,7 @@ const Raft3D = {
 
     canvas.addEventListener('pointerdown', e => {
       if (state.viewMode === 'fp') {
+        if (this.fp.menuOpen) return;
         if (this.fp.locked) {
           if (e.button === 0) this.fpPlaceAtCrosshair();
           else if (e.button === 2) this.fpDeleteAtCrosshair();
@@ -2867,9 +3137,11 @@ const Raft3D = {
 
     window.addEventListener('pointermove', e => {
       if (state.viewMode === 'fp') {
+        if (this.fp.menuOpen) return;
+        const sens = this.fp.sensitivity || 1.0;
         if (this.fp.locked) {
-          this.fp.yaw -= (e.movementX || 0) * 0.0024;
-          this.fp.pitch = Math.max(-1.42, Math.min(1.42, this.fp.pitch - (e.movementY || 0) * 0.0024));
+          this.fp.yaw -= (e.movementX || 0) * 0.0022 * sens;
+          this.fp.pitch = Math.max(-1.42, Math.min(1.42, this.fp.pitch - (e.movementY || 0) * 0.0022 * sens));
           this.fp.ghostDirty = true;
           return;
         }
@@ -2878,8 +3150,8 @@ const Raft3D = {
         lx = e.clientX; ly = e.clientY;
         if (Math.hypot(e.clientX - sx, e.clientY - sy) > 6) moved = true;
         if (!moved) return;
-        this.fp.yaw -= dx * 0.0042;
-        this.fp.pitch = Math.max(-1.42, Math.min(1.42, this.fp.pitch - dy * 0.0042));
+        this.fp.yaw -= dx * 0.004 * sens;
+        this.fp.pitch = Math.max(-1.42, Math.min(1.42, this.fp.pitch - dy * 0.004 * sens));
         this.fp.ghostDirty = true;
         return;
       }
@@ -2942,12 +3214,23 @@ const Raft3D = {
     window.addEventListener('pointerup', endPointer);
     window.addEventListener('pointercancel', endPointer);
     document.addEventListener('pointerlockchange', () => {
+      const wasLocked = this.fp.locked;
       this.fp.locked = (document.pointerLockElement === canvas);
       this.updateFpBarUI();
+      if (wasLocked && !this.fp.locked && state.viewMode === 'fp') {
+        if (this.fp._skipAutoMenu) {
+          this.fp._skipAutoMenu = false;
+        } else if (!this.fp.menuOpen) {
+          this.openFpMenu(false);
+        }
+      } else if (this.fp.locked && this.fp.menuOpen) {
+        this.closeFpMenu();
+      }
     });
     canvas.addEventListener('wheel', e => {
       e.preventDefault();
       if (state.viewMode === 'fp') {
+        if (this.fp.menuOpen) return;
         const idx = FP_HOTBAR.indexOf(state.brushId);
         const next = ((idx < 0 ? 0 : idx) + (e.deltaY > 0 ? 1 : -1) + FP_HOTBAR.length) % FP_HOTBAR.length;
         pickBrush(FP_HOTBAR[next]);
@@ -2978,7 +3261,20 @@ const Raft3D = {
 
     window.addEventListener('keydown', e => {
       if (state.viewMode !== 'fp') return;
+      if (e.code === 'Escape') {
+        e.preventDefault();
+        if (this.fp.menuOpen) setViewMode('3d');
+        else if (!this.fp.locked) this.openFpMenu(false);
+        return;
+      }
       if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+      if ((e.code === 'KeyI' || e.code === 'Tab') && !e.repeat) {
+        e.preventDefault();
+        if (this.fp.menuOpen) this.resumeFpFromMenu();
+        else this.openFpMenu(true);
+        return;
+      }
+      if (this.fp.menuOpen) return;
       this.fp.keys[e.code] = true;
       if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) e.preventDefault();
       if (e.code === 'KeyF' && !e.repeat) this.toggleFpFly();
@@ -2998,7 +3294,7 @@ const Raft3D = {
     if (state.viewMode === 'fp') {
       const dt = Math.min(0.05, Math.max(0.001, (now - (this.fp.lastTime || now)) * 0.001));
       this.fp.lastTime = now;
-      this.fpStep(dt);
+      if (!this.fp.menuOpen) this.fpStep(dt);
     }
     this.tex.ocean.offset.set(t * 0.04, t * 0.025);
     for (const a of this.anims) {
@@ -3227,18 +3523,19 @@ function renderFpHotbar() {
   const curIt = ITEM_MAP[state.brushId];
   const inHotbar = FP_HOTBAR.includes(state.brushId);
   const slots = FP_HOTBAR.map((id, i) => {
-    const it = ITEM_MAP[id];
-    const act = state.brushId === id ? 'active' : '';
-    return `<button class="fp-slot ${act}" title="${i + 1}. ${it.name}" onclick="pickBrush('${id}')"><span class="fp-slot-num">${i + 1}</span><img src="${getThumbURL(id)}" onerror="this.onerror=null;this.src=getThumbFallbackURL('${id}')" alt="${it.name}" /></button>`;
+    const it = ITEM_MAP[id] || ITEM_MAP[DEFAULT_FP_HOTBAR[i]];
+    const act = state.brushId === it.id ? 'active' : '';
+    return `<button class="fp-slot ${act}" title="${i + 1}. ${it.name} (I 키로 슬롯 교체)" onclick="pickBrush('${it.id}')"><span class="fp-slot-num">${i + 1}</span><img src="${getThumbURL(it.id)}" onerror="this.onerror=null;this.src=getThumbFallbackURL('${it.id}')" alt="${it.name}" /></button>`;
   }).join('');
   const extra = (!inHotbar && curIt)
     ? `<div class="bar-sep"></div><button class="fp-slot active" title="${curIt.name}"><span class="fp-slot-num">★</span><img src="${getThumbURL(curIt.id)}" onerror="this.onerror=null;this.src=getThumbFallbackURL('${curIt.id}')" alt="${curIt.name}" /></button>`
     : '';
-  el.innerHTML = slots + extra + `<div class="bar-sep"></div><button class="btn sm" onclick="rotateBrush()" title="회전 (R)" style="height:32px;padding:0 10px;">R ${state.brushRot * 90}°</button>`;
+  el.innerHTML = slots + extra + `<div class="bar-sep"></div><button class="btn sm" onclick="rotateBrush()" title="회전 (R)" style="height:32px;padding:0 10px;">R ${state.brushRot * 90}°</button><button class="btn sm" onclick="Raft3D.openFpMenu()" title="단축 슬롯 1~9 편집 및 마우스 감도 (I)" style="height:32px;padding:0 10px;">I 슬롯</button>`;
 }
-function setViewMode(mode) {
+function setViewMode(mode, opts = {}) {
   const prev = state.viewMode;
   state.viewMode = mode;
+  document.body.classList.toggle('fp-fullscreen', mode === 'fp');
   const is3DCanvas = (mode === '3d' || mode === 'fp');
   ['3d', 'fp', '2d', 'bp'].forEach(m => {
     document.getElementById(`tab-${m}`)?.classList.toggle('active', m === mode);
@@ -3262,7 +3559,7 @@ function setViewMode(mode) {
   if (prev === 'fp' && mode !== 'fp') Raft3D.exitFirstPerson();
 
   if (mode === '3d') { Raft3D.resize(); Raft3D.rebuildScene(); Raft3D.updateCamera(); }
-  else if (mode === 'fp') { clearSelection(); Raft3D.resize(); Raft3D.rebuildScene(); Raft3D.enterFirstPerson(); }
+  else if (mode === 'fp') { closeSheets(); clearSelection(); Raft3D.resize(); Raft3D.rebuildScene(); Raft3D.enterFirstPerson(opts.autoLock !== false); }
   else if (mode === '2d') render2D();
   else renderBlueprint();
 }
@@ -4132,10 +4429,11 @@ function bind2DEvents() {
   c.addEventListener('wheel', e => { e.preventDefault(); state.cam2d.scale = Math.max(16, Math.min(72, state.cam2d.scale + (e.deltaY > 0 ? -3 : 3))); render2D(); }, { passive: false });
   window.addEventListener('keydown', e => {
     if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+    if (state.viewMode === 'fp' && Raft3D.fp.menuOpen) return;
     if (e.key === 'r' || e.key === 'R') { if (state.selected) rotateSelected(); else rotateBrush(); }
     else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); undoAction(); }
     else if (e.key === 'Delete' || e.key === 'Backspace') { if (state.selected) deleteSelected(); }
-    else if (e.key === 'Escape') clearSelection();
+    else if (e.key === 'Escape' && state.viewMode !== 'fp') clearSelection();
   });
 }
 
@@ -4309,12 +4607,29 @@ window.RaftArchitectTests = {
       assert('페이지 런타임 JS 예외 0건', window.__raftRuntimeErrors.length === 0, window.__raftRuntimeErrors.join(' | '));
     });
 
-    run('11. 1인칭 건축 모드 (First-Person) 물리 & 전환 검증', assert => {
-      assert('1인칭 탭/HUD/핫바 DOM 존재', !!(document.getElementById('tab-fp') && document.getElementById('barFP') && document.getElementById('fpCrosshair') && document.getElementById('fpHotbar')));
+    run('11. 1인칭 건축 모드 (First-Person) 물리 · 전체화면 · 인벤토리 · 감도 검증', assert => {
+      assert('1인칭 탭/HUD/핫바/설정메뉴 DOM 존재', !!(document.getElementById('tab-fp') && document.getElementById('barFP') && document.getElementById('fpCrosshair') && document.getElementById('fpHotbar') && document.getElementById('fpMenu') && document.getElementById('fpSensSlider')));
       const prevMode = state.viewMode;
-      setViewMode('fp');
-      assert('1인칭 모드 진입 및 FOV(68°) 전환', state.viewMode === 'fp' && (!Raft3D.camera || Raft3D.camera.fov === 68));
+      const prevSens = Raft3D.fp.sensitivity;
+      const prevHotbar = [...FP_HOTBAR];
+      const prevBrush = state.brushId;
+      setViewMode('fp', { autoLock: false });
+      assert('1인칭 진입 시 전체화면 클래스(fp-fullscreen) 및 FOV(68°) 전환', state.viewMode === 'fp' && document.body.classList.contains('fp-fullscreen') && (!Raft3D.camera || Raft3D.camera.fov === 68));
       assert('1인칭 핫바 9개 기본 슬롯 렌더링', document.querySelectorAll('#fpHotbar .fp-slot').length >= 9);
+      Raft3D.setFpSensitivity(2.25);
+      const sMid = Raft3D.fp.sensitivity;
+      Raft3D.setFpSensitivity(99);
+      const sMax = Raft3D.fp.sensitivity;
+      Raft3D.setFpSensitivity(0.01);
+      const sMin = Raft3D.fp.sensitivity;
+      Raft3D.setFpSensitivity(prevSens);
+      assert('마우스 감도 조절 및 [0.2, 3.0] 범위 클램핑', sMid === 2.25 && sMax === 3.0 && sMin === 0.2);
+      setFpHotbarSlot(4, 'engine');
+      assert('1~9번 단축 슬롯 커스텀 자재 교체 반영', FP_HOTBAR[4] === 'engine' && state.brushId === 'engine');
+      Raft3D.openFpMenu(false);
+      assert('인벤토리/설정 메뉴 오픈 및 58종 자재 + 9슬롯 렌더링', Raft3D.fp.menuOpen && document.getElementById('fpMenu').classList.contains('show') && document.querySelectorAll('#fpInvSlots .fp-inv-slot').length === 9 && document.querySelectorAll('#fpInvGrid .fp-inv-item').length === ITEMS.length);
+      Raft3D.closeFpMenu();
+      FP_HOTBAR = prevHotbar; saveFpHotbar(); state.brushId = prevBrush; renderFpHotbar();
       const wpF0 = RaftCore.gridToWorld(10, 10, 0);
       const gF0 = Raft3D.getGroundHeightAt(wpF0.wx, wpF0.wz, 0.2);
       const gF1 = Raft3D.getGroundHeightAt(wpF0.wx, wpF0.wz, FLOOR_H + 0.1);
@@ -4329,7 +4644,7 @@ window.RaftArchitectTests = {
       Raft3D.fp.keys = {};
       assert('WASD 이동 스텝 정상 반영', Math.hypot(Raft3D.fp.x - prevX, Raft3D.fp.z - prevZ) > 0.05);
       setViewMode(prevMode);
-      assert('3D 뷰 복귀 시 카메라 FOV(44°) 복원', state.viewMode === prevMode && (!Raft3D.camera || Raft3D.camera.fov === 44));
+      assert('3D 뷰 복귀 시 전체화면 해제 및 카메라 FOV(44°) 복원', state.viewMode === prevMode && !document.body.classList.contains('fp-fullscreen') && (!Raft3D.camera || Raft3D.camera.fov === 44));
     });
 
     let passed = 0, failed = 0;
@@ -4358,6 +4673,8 @@ window.onload = function () {
     state.floors = sample.floors; state.nextUid = sample.nextUid;
   }
 
+  loadFpHotbar();
+  Raft3D.loadFpPrefs();
   RoomManager.initIdentity();
   RoomManager.updateHeaderUI();
   renderCatalog();
@@ -4431,6 +4748,10 @@ function toggleStudioTheme() {
 window.addEventListener('keydown', e => {
   if (e.key === '/' && document.activeElement.tagName !== 'INPUT' && document.activeElement.tagName !== 'TEXTAREA') {
     e.preventDefault();
+    if (state.viewMode === 'fp') {
+      if (Raft3D.fp.menuOpen) document.getElementById('fpInvSearch')?.focus();
+      return;
+    }
     document.getElementById('searchInput')?.focus();
   }
 });
