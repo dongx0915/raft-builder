@@ -159,7 +159,7 @@
   .btn:active { transform: scale(0.97); }
   .btn.sm { padding: 0 11px; font-size: 12px; height: 30px; }
   header .hdr-actions .btn.desk-only:not(.primary):not(.cyan):not(#btnRoom) {
-    background: transparent; box-shadow: none; color: var(--muted); padding: 0 9px;
+    background: transparent; box-shadow: none; color: var(--muted); padding: 0 7px;
   }
   header .hdr-actions .btn.desk-only:not(.primary):not(.cyan):not(#btnRoom):hover {
     background: var(--subtle); color: var(--fg-strong);
@@ -317,6 +317,7 @@
     background: var(--glass-bar); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
     box-shadow: var(--shadow-overlay); max-width: calc(100% - 20px); overflow-x: auto;
   }
+  .tool-bar.hidden { display: none; }
   .tool-btn {
     display: inline-flex; align-items: center; justify-content: center; gap: 6px;
     height: 32px; padding: 0 12px; border-radius: 9999px;
@@ -518,6 +519,65 @@
   .recent-room-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 7px 10px; border-radius: 12px; background: var(--surface); box-shadow: var(--shadow-card); font-size: 11.5px; }
   .file-action-bar { display: flex; gap: 8px; flex-wrap: wrap; padding: 10px 12px; background: var(--subtle); box-shadow: var(--shadow-card); border-radius: 14px; align-items: center; justify-content: space-between; }
 
+  /* First-Person Building Mode HUD */
+  .fp-crosshair {
+    position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+    pointer-events: none; z-index: 17; display: none; flex-direction: column; align-items: center; gap: 8px;
+  }
+  .fp-crosshair.show { display: flex; }
+  .fp-reticle {
+    position: relative; width: 22px; height: 22px;
+    filter: drop-shadow(0 1px 2px rgba(0,0,0,0.85));
+  }
+  .fp-reticle::before, .fp-reticle::after {
+    content: ''; position: absolute; background: #ffffff; border-radius: 99px; transition: background 0.12s;
+  }
+  .fp-reticle::before { left: 10px; top: 3px; width: 2px; height: 16px; }
+  .fp-reticle::after { top: 10px; left: 3px; height: 2px; width: 16px; }
+  .fp-crosshair.ok .fp-reticle::before, .fp-crosshair.ok .fp-reticle::after { background: #86efac; }
+  .fp-crosshair.water .fp-reticle::before, .fp-crosshair.water .fp-reticle::after { background: #67e8f9; }
+  .fp-crosshair.bad .fp-reticle::before, .fp-crosshair.bad .fp-reticle::after { background: #fca5a5; }
+  .fp-aim-pill {
+    font-size: 11px; font-weight: 500; padding: 3px 10px; border-radius: 9999px;
+    background: var(--glass-bar); backdrop-filter: blur(10px); color: var(--fg-strong);
+    box-shadow: var(--shadow-overlay); white-space: nowrap;
+  }
+  .fp-hotbar {
+    position: absolute; bottom: 14px; left: 50%; transform: translateX(-50%); z-index: 16;
+    display: none; align-items: center; gap: 5px; padding: 6px; border-radius: 20px;
+    background: var(--glass-bar); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+    box-shadow: var(--shadow-overlay); max-width: calc(100% - 24px); overflow-x: auto; scrollbar-width: none;
+  }
+  .fp-hotbar::-webkit-scrollbar { display: none; }
+  .fp-hotbar.show { display: flex; }
+  .fp-slot {
+    position: relative; width: 44px; height: 44px; border-radius: 13px; flex: 0 0 44px;
+    background: var(--subtle); box-shadow: var(--shadow-card);
+    display: flex; align-items: center; justify-content: center; transition: 0.12s;
+  }
+  .fp-slot:hover { background: var(--raised); }
+  .fp-slot.active { background: var(--select-soft); box-shadow: 0 0 0 1.5px var(--select); }
+  .fp-slot img { width: 32px; height: 32px; object-fit: contain; pointer-events: none; }
+  .fp-slot-num {
+    position: absolute; top: 3px; left: 5px; font-size: 9px; font-weight: 600;
+    color: var(--fg-subtle); line-height: 1; font-variant-numeric: tabular-nums;
+  }
+  .fp-slot.active .fp-slot-num { color: var(--cyan); }
+  .fp-mob-controls {
+    display: none; position: absolute; left: 14px; right: 14px; bottom: 72px; z-index: 17;
+    justify-content: space-between; align-items: flex-end; pointer-events: none;
+  }
+  .fp-mob-controls.show { display: flex; }
+  .fp-joy {
+    width: 96px; height: 96px; border-radius: 50%; position: relative; pointer-events: auto; touch-action: none;
+    background: var(--glass-bar); backdrop-filter: blur(10px); box-shadow: var(--shadow-overlay);
+  }
+  .fp-joy-knob {
+    width: 38px; height: 38px; border-radius: 50%; position: absolute; left: 29px; top: 29px;
+    background: var(--grad-primary); box-shadow: var(--shadow-btn-primary); pointer-events: none;
+  }
+  .fp-mob-btns { display: grid; grid-template-columns: repeat(2, auto); gap: 6px; pointer-events: auto; }
+
   @media (max-width: 1380px) {
     .seg-tabs { position: static; transform: none; }
     .panel-left, .panel-right { width: 280px; flex: 0 0 280px; }
@@ -548,7 +608,8 @@
     .mob-nav { display: flex; }
     .mob-sel-pill { display: flex; }
     .tool-bar { bottom: 10px; padding: 4px 5px; gap: 2px; }
-    .tool-btn { padding: 0 9px; font-size: 11px; }
+    .tool-bar.hidden { display: none; }
+  .tool-btn { padding: 0 9px; font-size: 11px; }
     .tool-btn span.lbl { display: none; }
     .sel-popover { width: 220px; top: 54px; left: 8px; }
   }
@@ -564,6 +625,7 @@
 
     <div class="seg-tabs">
       <button class="seg-btn active" id="tab-3d" data-testid="view-3d" onclick="setViewMode('3d')"><span class="ui-ico" data-ico="cube"></span>3D 뷰</button>
+      <button class="seg-btn" id="tab-fp" data-testid="view-fp" onclick="setViewMode('fp')"><span class="ui-ico" data-ico="eye"></span>1인칭</button>
       <button class="seg-btn" id="tab-2d" data-testid="view-2d" onclick="setViewMode('2d')"><span class="ui-ico" data-ico="grid"></span>2D 건축</button>
       <button class="seg-btn" id="tab-bp" data-testid="view-blueprint" onclick="setViewMode('bp')"><span class="ui-ico" data-ico="map"></span>평면 도면</button>
     </div>
@@ -635,10 +697,36 @@
         <span id="snapFloorBadge" style="font-size:11px;font-weight:700;color:var(--cyan);padding:0 6px;white-space:nowrap;">자동 적층</span>
       </div>
 
+      <div class="top-bar hidden" id="barFP">
+        <button class="btn sm active" id="btnFpLock" onclick="Raft3D.requestFpLock()">화면 클릭해 시점 잠금</button>
+        <div class="bar-sep"></div>
+        <button class="btn sm" id="btnFpFly" onclick="Raft3D.toggleFpFly()">걷기 모드 (F)</button>
+        <button class="btn sm" onclick="Raft3D.spawnFpOnRaft()">스폰 복귀</button>
+        <div class="bar-sep desk-only"></div>
+        <span class="desk-only" style="font-size:11px;color:var(--muted);padding:0 6px;white-space:nowrap;">WASD 이동 · Space 점프 · 좌 배치 · 우 삭제 · R 회전 · 1~9 · ESC</span>
+      </div>
+
       <div class="top-bar hidden" id="barBP">
         <span style="font-size:12px;font-weight:700;color:var(--cyan);padding:0 6px;" id="bpFloorLabel">1층 평면 도면</span>
         <button class="btn sm cyan" onclick="downloadBlueprintPNG()">PNG 저장</button>
       </div>
+
+      <div class="fp-crosshair" id="fpCrosshair">
+        <div class="fp-reticle"></div>
+        <div class="fp-aim-pill" id="fpAimPill">조준 중</div>
+      </div>
+
+      <div class="fp-mob-controls" id="fpMobControls">
+        <div class="fp-joy" id="fpJoy"><div class="fp-joy-knob" id="fpJoyKnob"></div></div>
+        <div class="fp-mob-btns">
+          <button class="btn sm" onclick="Raft3D.fpJumpOrUp()">점프</button>
+          <button class="btn sm" onclick="rotateBrush()">회전</button>
+          <button class="btn sm danger" onclick="Raft3D.fpDeleteAtCrosshair()">삭제</button>
+          <button class="btn sm active" onclick="Raft3D.fpPlaceAtCrosshair()">배치</button>
+        </div>
+      </div>
+
+      <div class="fp-hotbar" id="fpHotbar"></div>
 
       <div class="status-toast" id="statusToast"></div>
 
@@ -661,7 +749,7 @@
         <span id="mobSelName" style="font-size:11px;font-weight:700;color:#fff;">나무 기초</span>
       </button>
 
-      <div class="tool-bar">
+      <div class="tool-bar" id="toolBar">
         <button class="tool-btn" id="tool-pan" onclick="setTool('pan')"><span class="ui-ico" data-ico="move"></span><span class="lbl">회전/이동</span></button>
         <button class="tool-btn active" id="tool-place" onclick="setTool('place')"><span class="ui-ico" data-ico="plus"></span><span class="lbl">배치</span></button>
         <button class="tool-btn" id="tool-select" onclick="setTool('select')"><span class="ui-ico" data-ico="cursor"></span><span class="lbl">선택</span></button>
@@ -858,7 +946,8 @@ const UI_SVG = {
   layers: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 3 8l9 5 9-5-9-5z"/><path d="M3 12.5 12 17.5l9-5"/><path d="M3 17 12 22l9-5"/></svg>`,
   list: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6.5h11M9 12h11M9 17.5h11"/><circle cx="4.5" cy="6.5" r="1" fill="currentColor"/><circle cx="4.5" cy="12" r="1" fill="currentColor"/><circle cx="4.5" cy="17.5" r="1" fill="currentColor"/></svg>`,
   sun: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M2.5 12h2M19.5 12h2M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></svg>`,
-  moon: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 14.5A8.5 8.5 0 1 1 9.5 3.5a6.5 6.5 0 0 0 11 11z"/></svg>`
+  moon: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 14.5A8.5 8.5 0 1 1 9.5 3.5a6.5 6.5 0 0 0 11 11z"/></svg>`,
+  eye: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 12s3.5-6.5 9.5-6.5S21.5 12 21.5 12s-3.5 6.5-9.5 6.5S2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/></svg>`
 };
 
 /* ============================================================================
@@ -1787,12 +1876,19 @@ function getThumbURL(id) {
 /* ============================================================================
    7. THREE.JS WEBGL 3D ENGINE
    ============================================================================ */
+const FP_HOTBAR = ['foundation', 'pillar', 'wall', 'floor', 'stair', 'railing', 'roof', 'net', 'anchor'];
+
 const Raft3D = {
   ready: false,
   scene: null, camera: null, renderer: null,
   worldGroup: null, ghostGroup: null, selectBox: null, gridPlane: null, oceanMesh: null,
   raycaster: null, anims: [],
   orbit: { yaw: 0.65, pitch: 0.56, dist: 12.5, tx: 0, ty: 0.8, tz: 0 },
+  fp: {
+    x: 0, y: 0, z: 2.5, vy: 0, yaw: 0, pitch: -0.06, eyeH: 1.08,
+    fly: false, locked: false, keys: {}, joyX: 0, joyY: 0,
+    lastTime: 0, lastTargetKey: '', target: null, ghostDirty: true
+  },
   tex: {}, mats: {}, geos: {},
   drag: { down: false, btn: 0, sx: 0, sy: 0, lx: 0, ly: 0, moved: false },
 
@@ -2160,6 +2256,7 @@ const Raft3D = {
     }
     this.gridPlane.position.y = 0.02;
     this.updateSelectionWireframe();
+    if (this.fp) this.fp.ghostDirty = true;
   },
 
   updateSelectionWireframe() {
@@ -2184,10 +2281,238 @@ const Raft3D = {
     this.updateCamera();
   },
   updateCamera() {
+    if (state.viewMode === 'fp') {
+      this.camera.position.set(this.fp.x, this.fp.y + this.fp.eyeH, this.fp.z);
+      this.camera.rotation.set(this.fp.pitch, this.fp.yaw, 0, 'YXZ');
+      return;
+    }
+    this.camera.rotation.order = 'XYZ';
     const { yaw, pitch, dist, tx, ty, tz } = this.orbit;
     const cp = Math.cos(pitch);
     this.camera.position.set(tx + dist * cp * Math.sin(yaw), ty + dist * Math.sin(pitch), tz + dist * cp * Math.cos(yaw));
     this.camera.lookAt(tx, ty, tz);
+  },
+  getGroundHeightAt(wx, wz, feetY = 0) {
+    const { gx, gz } = RaftCore.worldToGrid(wx, wz);
+    const surfaces = [-0.58]; // Ocean swimming buoyancy
+    if (gx >= 0 && gz >= 0 && gx < GRID_SIZE && gz < GRID_SIZE) {
+      const k = `${gx},${gz}`;
+      for (let f = 0; f < MAX_FLOORS; f++) {
+        const fl = state.floors[f];
+        if (!fl) continue;
+        if (fl.base[k]) surfaces.push(f * FLOOR_H);
+        const uid = fl.occ[k];
+        if (uid) {
+          const o = fl.objects.find(obj => obj.uid === uid);
+          if (o && (o.id === 'stair' || o.id === 'half_stair')) {
+            const len = o.id === 'stair' ? 2 : 1;
+            const hSpan = o.id === 'stair' ? FLOOR_H : FLOOR_H * 0.5;
+            const x0 = o.x - GRID_SIZE / 2, z0 = o.y - GRID_SIZE / 2;
+            let t = 0;
+            if (o.rot === 0) t = (z0 + len - wz) / len;
+            else if (o.rot === 1) t = (wx - x0) / len;
+            else if (o.rot === 2) t = (wz - z0) / len;
+            else t = (x0 + len - wx) / len;
+            t = Math.max(0, Math.min(1, t));
+            surfaces.push(f * FLOOR_H + t * hSpan);
+          }
+        }
+      }
+    }
+    let best = -0.58;
+    for (const s of surfaces) {
+      if (s <= feetY + 0.62 && s > best) best = s;
+    }
+    return best;
+  },
+  spawnFpOnRaft() {
+    const fl0 = state.floors[0];
+    const walkable = Object.entries(fl0.base).filter(([k, v]) => ITEM_MAP[v.id]?.walkable && !fl0.occ[k]);
+    let sx = 0, sz = 0, cx = 0, cz = 0;
+    const allBase = Object.keys(fl0.base);
+    if (allBase.length) {
+      allBase.forEach(k => { const [x, y] = k.split(',').map(Number); const wp = RaftCore.gridToWorld(x, y, 0); cx += wp.wx; cz += wp.wz; });
+      cx /= allBase.length; cz /= allBase.length;
+    }
+    if (walkable.length) {
+      // Spawn near the front-right open deck looking inward across the raft
+      walkable.sort(([ka], [kb]) => {
+        const [ax, ay] = ka.split(',').map(Number), [bx, by] = kb.split(',').map(Number);
+        const wa = RaftCore.gridToWorld(ax, ay, 0), wb = RaftCore.gridToWorld(bx, by, 0);
+        return Math.hypot(wb.wx - cx, wb.wz - (cz + 3.5)) - Math.hypot(wa.wx - cx, wa.wz - (cz + 3.5));
+      });
+      const [px, py] = walkable[walkable.length - 1][0].split(',').map(Number);
+      const wp = RaftCore.gridToWorld(px, py, 0);
+      sx = wp.wx; sz = wp.wz;
+    }
+    this.fp.x = sx; this.fp.y = 0; this.fp.z = sz; this.fp.vy = 0;
+    this.fp.yaw = Math.atan2(-(cx - sx), -(cz - sz));
+    this.fp.pitch = -0.06;
+    this.fp.ghostDirty = true;
+    this.updateCamera();
+  },
+  enterFirstPerson() {
+    if (!this.ready) return;
+    this.camera.fov = 68;
+    this.camera.updateProjectionMatrix();
+    this.fp.keys = {}; this.fp.joyX = 0; this.fp.joyY = 0;
+    this.fp.lastTime = performance.now();
+    this.spawnFpOnRaft();
+    this.updateFpBarUI();
+    renderFpHotbar();
+    this.updateFpCrosshair(true);
+  },
+  exitFirstPerson() {
+    if (document.pointerLockElement === this.renderer?.domElement) {
+      try { document.exitPointerLock(); } catch (_) {}
+    }
+    this.fp.locked = false; this.fp.keys = {}; this.fp.joyX = 0; this.fp.joyY = 0;
+    if (this.camera) {
+      this.camera.fov = 44;
+      this.camera.updateProjectionMatrix();
+    }
+    while (this.ghostGroup && this.ghostGroup.children.length) this.ghostGroup.remove(this.ghostGroup.children[0]);
+    this.updateCamera();
+  },
+  requestFpLock() {
+    const canvas = this.renderer?.domElement;
+    if (!canvas || !canvas.requestPointerLock) return;
+    try { canvas.requestPointerLock(); } catch (_) {}
+  },
+  toggleFpFly() {
+    this.fp.fly = !this.fp.fly;
+    this.fp.vy = 0;
+    this.updateFpBarUI();
+    showToast(this.fp.fly ? '비행 모드 (Space 상승 · C 하강)' : '걷기 모드 (Space 점프 · 계단 이동)');
+  },
+  fpJumpOrUp() {
+    if (this.fp.fly) { this.fp.y = Math.min(MAX_FLOORS * FLOOR_H + 3, this.fp.y + 1.2); this.fp.ghostDirty = true; return; }
+    const g = this.getGroundHeightAt(this.fp.x, this.fp.z, this.fp.y);
+    if (this.fp.y <= g + 0.08) this.fp.vy = 5.6;
+  },
+  updateFpBarUI() {
+    const lockBtn = document.getElementById('btnFpLock');
+    if (lockBtn) {
+      lockBtn.textContent = this.fp.locked ? '시점 잠금 중 (ESC 해제)' : '화면 클릭해 시점 잠금';
+      lockBtn.classList.toggle('active', !this.fp.locked);
+    }
+    const flyBtn = document.getElementById('btnFpFly');
+    if (flyBtn) {
+      flyBtn.textContent = this.fp.fly ? '비행 모드 ON (F)' : '걷기 모드 (F)';
+      flyBtn.classList.toggle('active', this.fp.fly);
+    }
+  },
+  fpStep(dt) {
+    const fp = this.fp, k = fp.keys;
+    let fwd = (k.KeyW || k.ArrowUp ? 1 : 0) - (k.KeyS || k.ArrowDown ? 1 : 0) - fp.joyY;
+    let strafe = (k.KeyD || k.ArrowRight ? 1 : 0) - (k.KeyA || k.ArrowLeft ? 1 : 0) + fp.joyX;
+    const mag = Math.hypot(fwd, strafe);
+    if (mag > 1) { fwd /= mag; strafe /= mag; }
+
+    const speed = (k.ShiftLeft || k.ShiftRight ? 6.2 : 3.9);
+    const sinY = Math.sin(fp.yaw), cosY = Math.cos(fp.yaw);
+    const vx = (-sinY * fwd + cosY * strafe) * speed;
+    const vz = (-cosY * fwd - sinY * strafe) * speed;
+
+    const bound = GRID_SIZE / 2 + 1.5;
+    fp.x = Math.max(-bound, Math.min(bound, fp.x + vx * dt));
+    fp.z = Math.max(-bound, Math.min(bound, fp.z + vz * dt));
+
+    if (fp.fly) {
+      const up = (k.Space ? 1 : 0) - (k.KeyC || k.ControlLeft ? 1 : 0);
+      fp.y = Math.max(-0.5, Math.min(MAX_FLOORS * FLOOR_H + 4, fp.y + up * 4.4 * dt));
+      fp.vy = 0;
+    } else {
+      const ground = this.getGroundHeightAt(fp.x, fp.z, fp.y);
+      if (k.Space && fp.y <= ground + 0.08) fp.vy = 5.6;
+      fp.vy -= 15.5 * dt;
+      fp.y += fp.vy * dt;
+      const gAfter = this.getGroundHeightAt(fp.x, fp.z, fp.y);
+      if (fp.y <= gAfter) { fp.y = gAfter; fp.vy = 0; }
+    }
+
+    this.updateCamera();
+    if (mag > 0.01 || Math.abs(fp.vy) > 0.01 || fp.ghostDirty) {
+      this.updateFpCrosshair();
+    }
+  },
+  updateFpCrosshair(force = false) {
+    if (!this.ready || state.viewMode !== 'fp') return;
+    this.fp.ghostDirty = false;
+    const rect = this.renderer.domElement.getBoundingClientRect();
+    const cx = rect.left + rect.width * 0.5, cy = rect.top + rect.height * 0.5;
+    const item = ITEM_MAP[state.brushId];
+    const chEl = document.getElementById('fpCrosshair');
+    const pill = document.getElementById('fpAimPill');
+
+    if (typeof RoomManager !== 'undefined' && !RoomManager.canEdit()) {
+      while (this.ghostGroup.children.length) this.ghostGroup.remove(this.ghostGroup.children[0]);
+      this.fp.target = null;
+      if (chEl) { chEl.className = 'fp-crosshair show bad'; }
+      if (pill) pill.textContent = '구경 전용 (잠금)';
+      return;
+    }
+
+    const target = this.resolvePlacement3D(cx, cy, item);
+    if (!target) {
+      while (this.ghostGroup.children.length) this.ghostGroup.remove(this.ghostGroup.children[0]);
+      this.fp.target = null;
+      if (chEl) chEl.className = 'fp-crosshair show';
+      if (pill) pill.textContent = `${item.name} · 조준하세요`;
+      return;
+    }
+
+    const wpCheck = RaftCore.gridToWorld(target.gx, target.gz, target.f);
+    const dist = Math.hypot(wpCheck.wx - this.fp.x, wpCheck.wy - this.fp.y, wpCheck.wz - this.fp.z);
+    if (dist > 11.5) {
+      while (this.ghostGroup.children.length) this.ghostGroup.remove(this.ghostGroup.children[0]);
+      this.fp.target = null;
+      if (chEl) chEl.className = 'fp-crosshair show';
+      if (pill) pill.textContent = `${item.name} · 더 가까이 이동`;
+      return;
+    }
+
+    const val = RaftCore.validatePlacement(state.floors, target.f, target.gx, target.gz, item, target.rot, state.rulesOn);
+    this.fp.target = target;
+
+    const key = `${target.f},${target.gx},${target.gz},${target.rot},${item.id},${val.ok}`;
+    if (chEl) chEl.className = 'fp-crosshair show ' + (val.ok ? (item.placeRule === 'water_hole' ? 'water' : 'ok') : 'bad');
+    if (pill) pill.textContent = `${target.f + 1}F · ${item.name} (${val.ok ? '배치 가능' : '배치 불가'})`;
+    if (!force && key === this.fp.lastTargetKey && this.ghostGroup.children.length) return;
+    this.fp.lastTargetKey = key;
+
+    while (this.ghostGroup.children.length) this.ghostGroup.remove(this.ghostGroup.children[0]);
+    for (const c of val.cellStates) {
+      const mat = !c.ok ? this.mats.ghostBad : (c.req === 'water' ? this.mats.ghostWater : this.mats.ghostOk);
+      const pad = new THREE.Mesh(this.geos.box, mat);
+      pad.scale.set(0.94, 0.08, 0.94);
+      const wp = RaftCore.gridToWorld(c.x, c.y, target.f);
+      pad.position.set(wp.wx, wp.wy + 0.08, wp.wz);
+      this.ghostGroup.add(pad);
+    }
+    const mesh = this.createItemMesh3D(item, target.rot, val.ok ? (item.placeRule === 'water_hole' ? this.mats.ghostWater : this.mats.ghostOk) : this.mats.ghostBad);
+    const { rw, rh } = RaftCore.getDims(item, target.rot);
+    const wp = RaftCore.gridToWorld(target.gx, target.gz, target.f);
+    mesh.position.set(wp.wx + (rw - 1) * 0.5, wp.wy, wp.wz + (rh - 1) * 0.5);
+    this.ghostGroup.add(mesh);
+  },
+  fpPlaceAtCrosshair() {
+    this.updateFpCrosshair(true);
+    const t = this.fp.target;
+    if (!t) return showToast('조준 대상이 없거나 너무 멉니다.', true);
+    if (placeAt(t.f, t.gx, t.gz, ITEM_MAP[state.brushId], t.rot)) {
+      this.fp.lastTargetKey = '';
+      this.updateFpCrosshair(true);
+    }
+  },
+  fpDeleteAtCrosshair() {
+    if (!this.ready) return;
+    this.raycaster.setFromCamera({ x: 0, y: 0 }, this.camera);
+    const hits = this.raycaster.intersectObjects(this.worldGroup.children, true).filter(h => h.object?.userData?.pick);
+    if (!hits.length || hits[0].distance > 11.5) return showToast('삭제할 구조물을 가까이 조준하세요.', true);
+    deleteItemMeta(hits[0].object.userData.pick);
+    this.fp.lastTargetKey = '';
+    this.updateFpCrosshair(true);
   },
   setPreset(p) {
     if (p === 'iso') { this.orbit.yaw = 0.65; this.orbit.pitch = 0.56; }
@@ -2509,6 +2834,20 @@ const Raft3D = {
     canvas.addEventListener('gesturechange', e => e.preventDefault(), { passive: false });
 
     canvas.addEventListener('pointerdown', e => {
+      if (state.viewMode === 'fp') {
+        if (this.fp.locked) {
+          if (e.button === 0) this.fpPlaceAtCrosshair();
+          else if (e.button === 2) this.fpDeleteAtCrosshair();
+          return;
+        }
+        try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
+        pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        if (pointers.size === 1) {
+          primaryId = e.pointerId; btn = e.button;
+          sx = lx = e.clientX; sy = ly = e.clientY; moved = false; wasPinch = false;
+        }
+        return;
+      }
       if (state.viewMode !== '3d') return;
       try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
       pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
@@ -2527,6 +2866,23 @@ const Raft3D = {
     });
 
     window.addEventListener('pointermove', e => {
+      if (state.viewMode === 'fp') {
+        if (this.fp.locked) {
+          this.fp.yaw -= (e.movementX || 0) * 0.0024;
+          this.fp.pitch = Math.max(-1.42, Math.min(1.42, this.fp.pitch - (e.movementY || 0) * 0.0024));
+          this.fp.ghostDirty = true;
+          return;
+        }
+        if (!pointers.has(e.pointerId) || e.pointerId !== primaryId) return;
+        const dx = e.clientX - lx, dy = e.clientY - ly;
+        lx = e.clientX; ly = e.clientY;
+        if (Math.hypot(e.clientX - sx, e.clientY - sy) > 6) moved = true;
+        if (!moved) return;
+        this.fp.yaw -= dx * 0.0042;
+        this.fp.pitch = Math.max(-1.42, Math.min(1.42, this.fp.pitch - dy * 0.0042));
+        this.fp.ghostDirty = true;
+        return;
+      }
       if (state.viewMode !== '3d') return;
       if (pointers.size === 0) {
         if (e.pointerType !== 'touch') this.updateGhost(e.clientX, e.clientY);
@@ -2565,10 +2921,19 @@ const Raft3D = {
       pointers.delete(e.pointerId);
       try { if (canvas.hasPointerCapture && canvas.hasPointerCapture(e.pointerId)) canvas.releasePointerCapture(e.pointerId); } catch (_) {}
       if (pointers.size === 0) {
-        const shouldTap = !moved && !wasPinch && e.type === 'pointerup' && state.viewMode === '3d';
+        const wasFp = state.viewMode === 'fp';
+        const shouldTap = !moved && !wasPinch && e.type === 'pointerup' && (state.viewMode === '3d' || wasFp);
         const isR = btn === 2;
         primaryId = null; moved = false; wasPinch = false; pinchDist = 0;
-        if (shouldTap) this.handleTap3D(e.clientX, e.clientY, isR);
+        if (shouldTap) {
+          if (wasFp) {
+            if (e.pointerType !== 'touch' && !this.fp.locked && !isR) this.requestFpLock();
+            else if (isR) this.fpDeleteAtCrosshair();
+            else this.fpPlaceAtCrosshair();
+          } else {
+            this.handleTap3D(e.clientX, e.clientY, isR);
+          }
+        }
       } else if (pointers.size === 1) {
         const [remId, remPos] = pointers.entries().next().value;
         primaryId = remId; lx = remPos.x; ly = remPos.y; pinchDist = 0;
@@ -2576,12 +2941,65 @@ const Raft3D = {
     };
     window.addEventListener('pointerup', endPointer);
     window.addEventListener('pointercancel', endPointer);
-    canvas.addEventListener('wheel', e => { e.preventDefault(); this.zoomBy(e.deltaY > 0 ? 1.15 : -1.15); }, { passive: false });
+    document.addEventListener('pointerlockchange', () => {
+      this.fp.locked = (document.pointerLockElement === canvas);
+      this.updateFpBarUI();
+    });
+    canvas.addEventListener('wheel', e => {
+      e.preventDefault();
+      if (state.viewMode === 'fp') {
+        const idx = FP_HOTBAR.indexOf(state.brushId);
+        const next = ((idx < 0 ? 0 : idx) + (e.deltaY > 0 ? 1 : -1) + FP_HOTBAR.length) % FP_HOTBAR.length;
+        pickBrush(FP_HOTBAR[next]);
+        return;
+      }
+      this.zoomBy(e.deltaY > 0 ? 1.15 : -1.15);
+    }, { passive: false });
+
+    // Mobile FP virtual joystick
+    const joy = document.getElementById('fpJoy'), knob = document.getElementById('fpJoyKnob');
+    if (joy && knob) {
+      let jId = null;
+      const updateJoy = (cx, cy) => {
+        const r = joy.getBoundingClientRect();
+        const dx = cx - (r.left + r.width / 2), dy = cy - (r.top + r.height / 2);
+        const maxR = r.width * 0.34, d = Math.hypot(dx, dy);
+        const cl = d > maxR ? maxR / d : 1;
+        const ox = dx * cl, oy = dy * cl;
+        knob.style.transform = `translate(${ox}px, ${oy}px)`;
+        this.fp.joyX = ox / maxR; this.fp.joyY = oy / maxR;
+      };
+      joy.addEventListener('pointerdown', e => { e.stopPropagation(); jId = e.pointerId; try { joy.setPointerCapture(jId); } catch (_) {} updateJoy(e.clientX, e.clientY); });
+      joy.addEventListener('pointermove', e => { if (e.pointerId !== jId) return; e.stopPropagation(); updateJoy(e.clientX, e.clientY); });
+      const endJoy = e => { if (e.pointerId !== jId) return; jId = null; knob.style.transform = ''; this.fp.joyX = 0; this.fp.joyY = 0; };
+      joy.addEventListener('pointerup', endJoy);
+      joy.addEventListener('pointercancel', endJoy);
+    }
+
+    window.addEventListener('keydown', e => {
+      if (state.viewMode !== 'fp') return;
+      if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+      this.fp.keys[e.code] = true;
+      if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) e.preventDefault();
+      if (e.code === 'KeyF' && !e.repeat) this.toggleFpFly();
+      else if (e.code === 'KeyX' && !e.repeat) this.fpDeleteAtCrosshair();
+      else if (e.key >= '1' && e.key <= '9') {
+        const id = FP_HOTBAR[Number(e.key) - 1];
+        if (id && ITEM_MAP[id]) pickBrush(id);
+      }
+    });
+    window.addEventListener('keyup', e => { if (this.fp.keys[e.code]) delete this.fp.keys[e.code]; });
   },
   animate() {
     requestAnimationFrame(() => this.animate());
-    if (!this.ready || state.viewMode !== '3d') return;
-    const t = performance.now() * 0.001;
+    if (!this.ready || (state.viewMode !== '3d' && state.viewMode !== 'fp')) return;
+    const now = performance.now();
+    const t = now * 0.001;
+    if (state.viewMode === 'fp') {
+      const dt = Math.min(0.05, Math.max(0.001, (now - (this.fp.lastTime || now)) * 0.001));
+      this.fp.lastTime = now;
+      this.fpStep(dt);
+    }
     this.tex.ocean.offset.set(t * 0.04, t * 0.025);
     for (const a of this.anims) {
       if (a.type === 'spinX') a.obj.rotation.x = t * 2.2;
@@ -2790,7 +3208,7 @@ function cloneSelected() {
 }
 function syncAllViews() {
   saveToStorage(); renderBOM();
-  if (state.viewMode === '3d') Raft3D.rebuildScene();
+  if (state.viewMode === '3d' || state.viewMode === 'fp') Raft3D.rebuildScene();
   else if (state.viewMode === '2d') render2D();
   else renderBlueprint();
   if (typeof RoomManager !== 'undefined') RoomManager.onLocalChange();
@@ -2798,21 +3216,53 @@ function syncAllViews() {
 function syncFloorPanelVisibility() {
   const sec = document.getElementById('secFloors');
   if (!sec) return;
-  // In 3D view, Raft-style auto-stacking removes the need to manually pick a floor!
+  // In 3D & First-Person view, Raft-style auto-stacking removes the need to manually pick a floor!
   if (window.innerWidth > 900) {
-    sec.style.display = state.viewMode === '3d' ? 'none' : 'block';
+    sec.style.display = (state.viewMode === '3d' || state.viewMode === 'fp') ? 'none' : 'block';
   }
 }
+function renderFpHotbar() {
+  const el = document.getElementById('fpHotbar');
+  if (!el) return;
+  const curIt = ITEM_MAP[state.brushId];
+  const inHotbar = FP_HOTBAR.includes(state.brushId);
+  const slots = FP_HOTBAR.map((id, i) => {
+    const it = ITEM_MAP[id];
+    const act = state.brushId === id ? 'active' : '';
+    return `<button class="fp-slot ${act}" title="${i + 1}. ${it.name}" onclick="pickBrush('${id}')"><span class="fp-slot-num">${i + 1}</span><img src="${getThumbURL(id)}" onerror="this.onerror=null;this.src=getThumbFallbackURL('${id}')" alt="${it.name}" /></button>`;
+  }).join('');
+  const extra = (!inHotbar && curIt)
+    ? `<div class="bar-sep"></div><button class="fp-slot active" title="${curIt.name}"><span class="fp-slot-num">★</span><img src="${getThumbURL(curIt.id)}" onerror="this.onerror=null;this.src=getThumbFallbackURL('${curIt.id}')" alt="${curIt.name}" /></button>`
+    : '';
+  el.innerHTML = slots + extra + `<div class="bar-sep"></div><button class="btn sm" onclick="rotateBrush()" title="회전 (R)" style="height:32px;padding:0 10px;">R ${state.brushRot * 90}°</button>`;
+}
 function setViewMode(mode) {
+  const prev = state.viewMode;
   state.viewMode = mode;
-  ['3d', '2d', 'bp'].forEach(m => {
-    document.getElementById(`tab-${m}`).classList.toggle('active', m === mode);
-    document.getElementById(`canvas${m === 'bp' ? 'BP' : m.toUpperCase()}`).classList.toggle('hidden', m !== mode);
+  const is3DCanvas = (mode === '3d' || mode === 'fp');
+  ['3d', 'fp', '2d', 'bp'].forEach(m => {
+    document.getElementById(`tab-${m}`)?.classList.toggle('active', m === mode);
   });
+  document.getElementById('canvas3D').classList.toggle('hidden', !is3DCanvas);
+  document.getElementById('canvas2D').classList.toggle('hidden', mode !== '2d');
+  document.getElementById('canvasBP').classList.toggle('hidden', mode !== 'bp');
+
   document.getElementById('bar3D').classList.toggle('hidden', mode !== '3d');
+  document.getElementById('barFP').classList.toggle('hidden', mode !== 'fp');
   document.getElementById('barBP').classList.toggle('hidden', mode !== 'bp');
+
+  document.getElementById('fpCrosshair')?.classList.toggle('show', mode === 'fp');
+  document.getElementById('fpHotbar')?.classList.toggle('show', mode === 'fp');
+  document.getElementById('fpMobControls')?.classList.toggle('show', mode === 'fp' && (window.innerWidth <= 900 || 'ontouchstart' in window));
+  document.getElementById('toolBar')?.classList.toggle('hidden', mode === 'fp');
+  const mobPill = document.getElementById('mobSelPill');
+  if (mobPill) mobPill.style.display = mode === 'fp' ? 'none' : '';
+
   syncFloorPanelVisibility();
-  if (mode === '3d') { Raft3D.resize(); Raft3D.rebuildScene(); }
+  if (prev === 'fp' && mode !== 'fp') Raft3D.exitFirstPerson();
+
+  if (mode === '3d') { Raft3D.resize(); Raft3D.rebuildScene(); Raft3D.updateCamera(); }
+  else if (mode === 'fp') { clearSelection(); Raft3D.resize(); Raft3D.rebuildScene(); Raft3D.enterFirstPerson(); }
   else if (mode === '2d') render2D();
   else renderBlueprint();
 }
@@ -2821,6 +3271,7 @@ function rotateBrush() {
   state.brushRot = (state.brushRot + 1) % 4;
   document.getElementById('lblRot').textContent = `${state.brushRot * 90}°`;
   if (state.viewMode === '3d' && Raft3D.lastPointer) Raft3D.updateGhost(Raft3D.lastPointer.x, Raft3D.lastPointer.y);
+  else if (state.viewMode === 'fp') { renderFpHotbar(); Raft3D.updateFpCrosshair(true); }
 }
 function toggleRules() {
   state.rulesOn = !state.rulesOn;
@@ -2851,7 +3302,11 @@ function renderCatalog() {
     </button>`;
   }).join('');
 }
-function pickBrush(id) { state.brushId = id; setTool('place'); renderCatalog(); renderMobileSelectedBadge(); if (window.innerWidth <= 900) closeSheets(); }
+function pickBrush(id) {
+  state.brushId = id; setTool('place'); renderCatalog(); renderMobileSelectedBadge();
+  if (state.viewMode === 'fp') { renderFpHotbar(); Raft3D.updateFpCrosshair(true); }
+  if (window.innerWidth <= 900) closeSheets();
+}
 function renderMobileSelectedBadge() {
   const it = ITEM_MAP[state.brushId];
   const img = document.getElementById('mobSelImg');
@@ -2915,7 +3370,7 @@ function openMobileSheet(which) {
   else {
     document.getElementById('panelRight').classList.add('open');
     document.getElementById(`mobTab-${which}`).classList.add('active');
-    document.getElementById('secFloors').style.display = (which === 'floors' && state.viewMode !== '3d') ? 'block' : 'none';
+    document.getElementById('secFloors').style.display = (which === 'floors' && state.viewMode !== '3d' && state.viewMode !== 'fp') ? 'block' : 'none';
     document.getElementById('secInspector').style.display = which === 'floors' ? 'block' : 'none';
     document.getElementById('secBOM').style.display = which === 'bom' ? 'flex' : 'none';
     document.getElementById('rightSheetTitle').textContent = which === 'floors' ? (state.viewMode === '3d' ? '선택 인스펙터' : '층 관리 & 인스펙터') : '필요 재료 (BOM)';
@@ -3854,6 +4309,29 @@ window.RaftArchitectTests = {
       assert('페이지 런타임 JS 예외 0건', window.__raftRuntimeErrors.length === 0, window.__raftRuntimeErrors.join(' | '));
     });
 
+    run('11. 1인칭 건축 모드 (First-Person) 물리 & 전환 검증', assert => {
+      assert('1인칭 탭/HUD/핫바 DOM 존재', !!(document.getElementById('tab-fp') && document.getElementById('barFP') && document.getElementById('fpCrosshair') && document.getElementById('fpHotbar')));
+      const prevMode = state.viewMode;
+      setViewMode('fp');
+      assert('1인칭 모드 진입 및 FOV(68°) 전환', state.viewMode === 'fp' && (!Raft3D.camera || Raft3D.camera.fov === 68));
+      assert('1인칭 핫바 9개 기본 슬롯 렌더링', document.querySelectorAll('#fpHotbar .fp-slot').length >= 9);
+      const wpF0 = RaftCore.gridToWorld(10, 10, 0);
+      const gF0 = Raft3D.getGroundHeightAt(wpF0.wx, wpF0.wz, 0.2);
+      const gF1 = Raft3D.getGroundHeightAt(wpF0.wx, wpF0.wz, FLOOR_H + 0.1);
+      const gOcean = Raft3D.getGroundHeightAt(RaftCore.gridToWorld(1, 1, 0).wx, RaftCore.gridToWorld(1, 1, 0).wz, 0.2);
+      assert('1층 기초/2층 바닥/바다 부력 지면 높이 정확', Math.abs(gF0) < 0.05 && Math.abs(gF1 - FLOOR_H) < 0.05 && gOcean < -0.4);
+      const wpStair = RaftCore.gridToWorld(14, 12.5, 0);
+      const gStair = Raft3D.getGroundHeightAt(wpStair.wx, wpStair.wz, 0.8);
+      assert('나무 계단 경사 높이 보간(1F→2F 걷기 지원)', gStair > 0.2 && gStair < FLOOR_H);
+      const prevX = Raft3D.fp.x, prevZ = Raft3D.fp.z;
+      Raft3D.fp.keys = { KeyW: true };
+      Raft3D.fpStep(0.05);
+      Raft3D.fp.keys = {};
+      assert('WASD 이동 스텝 정상 반영', Math.hypot(Raft3D.fp.x - prevX, Raft3D.fp.z - prevZ) > 0.05);
+      setViewMode(prevMode);
+      assert('3D 뷰 복귀 시 카메라 FOV(44°) 복원', state.viewMode === prevMode && (!Raft3D.camera || Raft3D.camera.fov === 44));
+    });
+
     let passed = 0, failed = 0;
     suites.forEach(s => s.cases.forEach(c => c.pass ? passed++ : failed++));
     return (lastTestReport = { passed, failed, total: passed + failed, suites });
@@ -3922,7 +4400,7 @@ window.onload = function () {
   if (typeof ResizeObserver !== 'undefined') {
     new ResizeObserver(() => {
       syncFloorPanelVisibility();
-      if (state.viewMode === '3d') Raft3D.resize();
+      if (state.viewMode === '3d' || state.viewMode === 'fp') Raft3D.resize();
       else if (state.viewMode === '2d') render2D();
       else renderBlueprint();
     }).observe(document.getElementById('viewport'));
