@@ -763,7 +763,7 @@
       </div>
 
       <div class="top-bar hidden" id="barFP">
-        <button class="btn sm active" id="btnFpLock" onclick="Raft3D.requestFpLock()">클릭해 마우스 잠금</button>
+        <button class="btn sm active" id="btnFpLock" onclick="Raft3D.enterFpFullscreenAndLock()">클릭해 전체화면 · 마우스 잠금</button>
         <div class="bar-sep"></div>
         <button class="btn sm" id="btnFpFly" onclick="Raft3D.toggleFpFly()">걷기 (F)</button>
         <button class="btn sm" onclick="Raft3D.openFpMenu()">인벤토리 · 감도 (I / ESC)</button>
@@ -817,7 +817,7 @@
             </div>
 
             <div style="font-size:11px;color:var(--fg-subtle);text-align:center;">
-              조작: 마우스 이동(시점) · WASD(이동) · Shift(달리기) · Space(점프/상승) · C(하강) · 좌클릭(배치) · 우클릭/X(삭제) · R(회전) · F(비행) · I/Tab(인벤토리) · ESC(메뉴/나가기)
+              조작: 마우스 이동(시점) · WASD(이동) · Shift(달리기) · Space(점프/상승) · C(하강) · 좌클릭(배치) · 우클릭/X(삭제) · R(회전) · F(비행) · I/Tab(인벤토리) · ESC(닫기/메뉴)
             </div>
           </div>
         </div>
@@ -2764,16 +2764,38 @@ const Raft3D = {
     if (vl) vl.textContent = `${s.toFixed(2)}x`;
     if (hd) hd.textContent = `${s.toFixed(2)}x`;
   },
+  requestBrowserFullscreen() {
+    if (document.fullscreenElement || document.webkitFullscreenElement) return Promise.resolve();
+    const el = document.documentElement;
+    const fn = el.requestFullscreen || el.webkitRequestFullscreen;
+    if (!fn) return Promise.resolve();
+    try {
+      const p = fn.call(el);
+      return (p && typeof p.then === 'function') ? p.catch(() => {}) : Promise.resolve();
+    } catch (_) { return Promise.resolve(); }
+  },
   toggleBrowserFullscreen() {
     try {
-      if (!document.fullscreenElement) {
-        const p = document.documentElement.requestFullscreen?.();
-        if (p && p.catch) p.catch(() => {});
+      if (!document.fullscreenElement && !document.webkitFullscreenElement) {
+        this.requestBrowserFullscreen();
       } else {
-        const p = document.exitFullscreen?.();
+        const fn = document.exitFullscreen || document.webkitExitFullscreen;
+        const p = fn?.call(document);
         if (p && p.catch) p.catch(() => {});
       }
     } catch (_) {}
+  },
+  enterFpFullscreenAndLock() {
+    if (/[?&]selftest\b/.test(location.search)) return;
+    const fsP = this.requestBrowserFullscreen();
+    if (window.innerWidth > 900) {
+      this.requestFpLock();
+      fsP.then(() => {
+        if (state.viewMode === 'fp' && !this.fp.menuOpen && !this.fp.locked) {
+          this.requestFpLock();
+        }
+      });
+    }
   },
   openFpMenu(unlockPointer = true) {
     this.fp.menuOpen = true;
@@ -2800,9 +2822,7 @@ const Raft3D = {
   },
   resumeFpFromMenu() {
     this.closeFpMenu();
-    if (window.innerWidth > 900 && !/[?&]selftest\b/.test(location.search)) {
-      this.requestFpLock();
-    }
+    this.enterFpFullscreenAndLock();
   },
   enterFirstPerson(autoLock = true) {
     if (!this.ready) return;
@@ -2816,9 +2836,7 @@ const Raft3D = {
     this.updateFpBarUI();
     renderFpHotbar();
     this.updateFpCrosshair(true);
-    if (autoLock && !/[?&]selftest\b/.test(location.search) && window.innerWidth > 900) {
-      this.requestFpLock();
-    }
+    if (autoLock) this.enterFpFullscreenAndLock();
   },
   exitFirstPerson() {
     this.closeFpMenu();
@@ -2826,8 +2844,12 @@ const Raft3D = {
       this.fp._skipAutoMenu = true;
       try { document.exitPointerLock(); } catch (_) {}
     }
-    if (document.fullscreenElement) {
-      try { const p = document.exitFullscreen?.(); if (p && p.catch) p.catch(() => {}); } catch (_) {}
+    if (document.fullscreenElement || document.webkitFullscreenElement) {
+      try {
+        const fn = document.exitFullscreen || document.webkitExitFullscreen;
+        const p = fn?.call(document);
+        if (p && p.catch) p.catch(() => {});
+      } catch (_) {}
     }
     this.fp.locked = false; this.fp.keys = {}; this.fp.joyX = 0; this.fp.joyY = 0;
     if (this.camera) {
@@ -2859,7 +2881,7 @@ const Raft3D = {
   updateFpBarUI() {
     const lockBtn = document.getElementById('btnFpLock');
     if (lockBtn) {
-      lockBtn.textContent = this.fp.locked ? '마우스 시점 활성 (ESC 메뉴)' : '클릭해 마우스 잠금';
+      lockBtn.textContent = this.fp.locked ? '마우스 시점 활성 (ESC 메뉴)' : '클릭해 전체화면 · 마우스 잠금';
       lockBtn.classList.toggle('active', !this.fp.locked);
     }
     const flyText = this.fp.fly ? '비행 ON (F)' : '걷기 (F)';
@@ -3445,7 +3467,7 @@ const Raft3D = {
         primaryId = null; moved = false; wasPinch = false; pinchDist = 0;
         if (shouldTap) {
           if (wasFp) {
-            if (e.pointerType !== 'touch' && !this.fp.locked && !isR) this.requestFpLock();
+            if (e.pointerType !== 'touch' && !this.fp.locked && !isR) this.enterFpFullscreenAndLock();
             else if (isR) this.fpDeleteAtCrosshair();
             else this.fpPlaceAtCrosshair();
           } else {
@@ -3473,6 +3495,18 @@ const Raft3D = {
         this.closeFpMenu();
       }
     });
+    const onFsChange = () => {
+      const inFs = !!(document.fullscreenElement || document.webkitFullscreenElement);
+      this.updateFpBarUI();
+      if (state.viewMode !== 'fp') return;
+      this.resize();
+      if (!inFs && this.fp.menuOpen) {
+        this.closeFpMenu();
+        showToast('인벤토리를 닫았습니다. 화면을 클릭하면 전체화면·시점 잠금이 복구됩니다.');
+      }
+    };
+    document.addEventListener('fullscreenchange', onFsChange);
+    document.addEventListener('webkitfullscreenchange', onFsChange);
     canvas.addEventListener('wheel', e => {
       e.preventDefault();
       if (state.viewMode === 'fp') {
@@ -3509,7 +3543,7 @@ const Raft3D = {
       if (state.viewMode !== 'fp') return;
       if (e.code === 'Escape') {
         e.preventDefault();
-        if (this.fp.menuOpen) setViewMode('3d');
+        if (this.fp.menuOpen) this.resumeFpFromMenu();
         else if (!this.fp.locked) this.openFpMenu(false);
         return;
       }
@@ -4874,7 +4908,9 @@ window.RaftArchitectTests = {
       assert('1~9번 단축 슬롯 커스텀 자재 교체 반영', FP_HOTBAR[4] === 'engine' && state.brushId === 'engine');
       Raft3D.openFpMenu(false);
       assert('인벤토리/설정 메뉴 오픈 및 58종 자재 + 9슬롯 렌더링', Raft3D.fp.menuOpen && document.getElementById('fpMenu').classList.contains('show') && document.querySelectorAll('#fpInvSlots .fp-inv-slot').length === 9 && document.querySelectorAll('#fpInvGrid .fp-inv-item').length === ITEMS.length);
-      Raft3D.closeFpMenu();
+      window.dispatchEvent(new KeyboardEvent('keydown', { code: 'Escape', key: 'Escape', bubbles: true }));
+      assert('인벤토리에서 ESC 누를 시 1인칭 유지하며 인벤토리만 닫힘', !Raft3D.fp.menuOpen && state.viewMode === 'fp' && !document.getElementById('fpMenu').classList.contains('show'));
+      assert('모니터 전체화면 자동 전환 API(enterFpFullscreenAndLock) 활성', typeof Raft3D.requestBrowserFullscreen === 'function' && typeof Raft3D.enterFpFullscreenAndLock === 'function');
       FP_HOTBAR = prevHotbar; saveFpHotbar(); state.brushId = prevBrush; renderFpHotbar();
       const wpF0 = RaftCore.gridToWorld(10, 10, 0);
       const gF0 = Raft3D.getGroundHeightAt(wpF0.wx, wpF0.wz, 0.2);
