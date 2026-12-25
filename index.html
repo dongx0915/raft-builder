@@ -2787,15 +2787,20 @@ const Raft3D = {
   },
   enterFpFullscreenAndLock() {
     if (/[?&]selftest\b/.test(location.search)) return;
-    const fsP = this.requestBrowserFullscreen();
-    if (window.innerWidth > 900) {
+    // Chromium rule: requestFullscreen() consumes transient user activation,
+    // whereas requestPointerLock() does not. Call requestPointerLock FIRST, then requestFullscreen.
+    const wantLock = window.innerWidth > 900;
+    if (wantLock) {
+      this.fp._enteringFs = true;
       this.requestFpLock();
-      fsP.then(() => {
-        if (state.viewMode === 'fp' && !this.fp.menuOpen && !this.fp.locked) {
-          this.requestFpLock();
-        }
-      });
     }
+    const fsP = this.requestBrowserFullscreen();
+    fsP.then(() => {
+      setTimeout(() => { this.fp._enteringFs = false; }, 120);
+      if (wantLock && state.viewMode === 'fp' && !this.fp.menuOpen && !this.fp.locked) {
+        this.requestFpLock();
+      }
+    });
   },
   openFpMenu(unlockPointer = true) {
     this.fp.menuOpen = true;
@@ -2826,6 +2831,7 @@ const Raft3D = {
   },
   enterFirstPerson(autoLock = true) {
     if (!this.ready) return;
+    if (autoLock) this.enterFpFullscreenAndLock();
     this.loadFpPrefs();
     this.closeFpMenu();
     this.camera.fov = 68;
@@ -2836,7 +2842,6 @@ const Raft3D = {
     this.updateFpBarUI();
     renderFpHotbar();
     this.updateFpCrosshair(true);
-    if (autoLock) this.enterFpFullscreenAndLock();
   },
   exitFirstPerson() {
     this.closeFpMenu();
@@ -3378,6 +3383,10 @@ const Raft3D = {
           else if (e.button === 2) this.fpDeleteAtCrosshair();
           return;
         }
+        if (e.pointerType !== 'touch' && e.button === 0) {
+          this.enterFpFullscreenAndLock();
+          return;
+        }
         try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
         pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
         if (pointers.size === 1) {
@@ -3486,7 +3495,7 @@ const Raft3D = {
       this.fp.locked = (document.pointerLockElement === canvas);
       this.updateFpBarUI();
       if (wasLocked && !this.fp.locked && state.viewMode === 'fp') {
-        if (this.fp._skipAutoMenu) {
+        if (this.fp._skipAutoMenu || this.fp._enteringFs) {
           this.fp._skipAutoMenu = false;
         } else if (!this.fp.menuOpen) {
           this.openFpMenu(false);
@@ -3500,7 +3509,9 @@ const Raft3D = {
       this.updateFpBarUI();
       if (state.viewMode !== 'fp') return;
       this.resize();
-      if (!inFs && this.fp.menuOpen) {
+      if (inFs && !this.fp.menuOpen && !this.fp.locked && window.innerWidth > 900) {
+        this.requestFpLock();
+      } else if (!inFs && this.fp.menuOpen) {
         this.closeFpMenu();
         showToast('인벤토리를 닫았습니다. 화면을 클릭하면 전체화면·시점 잠금이 복구됩니다.');
       }
