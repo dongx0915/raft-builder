@@ -2073,6 +2073,7 @@ const Raft3D = {
   orbit: { yaw: 0.65, pitch: 0.56, dist: 12.5, tx: 0, ty: 0.8, tz: 0 },
   fp: {
     x: 0, y: 0, z: 2.5, vy: 0, yaw: 0, pitch: -0.06, eyeH: 1.08,
+    radius: 0.26, height: 1.38, stepH: 0.56,
     fly: false, locked: false, menuOpen: false, _skipAutoMenu: false,
     sensitivity: 1.0, keys: {}, joyX: 0, joyY: 0,
     lastTime: 0, lastTargetKey: '', target: null, ghostDirty: true
@@ -2480,42 +2481,242 @@ const Raft3D = {
     this.camera.position.set(tx + dist * cp * Math.sin(yaw), ty + dist * Math.sin(pitch), tz + dist * cp * Math.cos(yaw));
     this.camera.lookAt(tx, ty, tz);
   },
-  getGroundHeightAt(wx, wz, feetY = 0) {
+  getFpSlopeHeight(o, f, wx, wz) {
+    const len = o.id === 'stair' ? 2 : 1;
+    const hSpan = o.id === 'stair' ? FLOOR_H : FLOOR_H * 0.5;
+    const x0 = o.x - GRID_SIZE / 2, z0 = o.y - GRID_SIZE / 2;
+    let t = 0;
+    if (o.rot === 0) t = (z0 + len - wz) / len;
+    else if (o.rot === 1) t = (wx - x0) / len;
+    else if (o.rot === 2) t = (wz - z0) / len;
+    else t = (x0 + len - wx) / len;
+    t = Math.max(0, Math.min(1, t));
+    return f * FLOOR_H + t * hSpan;
+  },
+  getFpObjectHeight(id) {
+    if (id === 'anchor' || id === 'adv_anchor' || id === 'grass_plot' || id === 'sprinkler' || id === 'throw_anchor') return 0;
+    if (id === 'roof_corner') return FLOOR_H * 0.5;
+    if (id === 'plot_sm' || id === 'plot_md' || id === 'plot_lg' || id === 'bed' || id === 'hammock') return 0.42;
+    if (id === 'engine' || id === 'smelter' || id === 'smelter_elec' || id === 'water_tank' || id === 'recycler' || id === 'biofuel' || id === 'fuel_tank' || id === 'sail' || id === 'antenna' || id === 'wind_turbine') return 1.45;
+    return 0.85;
+  },
+  getSurfaceHeightAtPoint(wx, wz, feetY = 0) {
+    const stepH = this.fp.stepH || 0.56;
     const { gx, gz } = RaftCore.worldToGrid(wx, wz);
-    const surfaces = [-0.58]; // Ocean swimming buoyancy
+    let best = -0.52; // Ocean swimming buoyancy
     if (gx >= 0 && gz >= 0 && gx < GRID_SIZE && gz < GRID_SIZE) {
       const k = `${gx},${gz}`;
       for (let f = 0; f < MAX_FLOORS; f++) {
         const fl = state.floors[f];
         if (!fl) continue;
-        if (fl.base[k]) surfaces.push(f * FLOOR_H);
+        const y0 = f * FLOOR_H;
+        if (fl.base[k] && y0 <= feetY + stepH && y0 > best) best = y0;
         const uid = fl.occ[k];
         if (uid) {
           const o = fl.objects.find(obj => obj.uid === uid);
-          if (o && (o.id === 'stair' || o.id === 'half_stair')) {
-            const len = o.id === 'stair' ? 2 : 1;
-            const hSpan = o.id === 'stair' ? FLOOR_H : FLOOR_H * 0.5;
-            const x0 = o.x - GRID_SIZE / 2, z0 = o.y - GRID_SIZE / 2;
-            let t = 0;
-            if (o.rot === 0) t = (z0 + len - wz) / len;
-            else if (o.rot === 1) t = (wx - x0) / len;
-            else if (o.rot === 2) t = (wz - z0) / len;
-            else t = (x0 + len - wx) / len;
-            t = Math.max(0, Math.min(1, t));
-            surfaces.push(f * FLOOR_H + t * hSpan);
+          if (o) {
+            if (o.id === 'stair' || o.id === 'half_stair' || o.id === 'roof') {
+              const s = this.getFpSlopeHeight(o, f, wx, wz);
+              if (s <= feetY + stepH && s > best) best = s;
+            } else {
+              const oh = this.getFpObjectHeight(o.id);
+              if (oh > 0 && y0 + oh <= feetY + stepH && y0 + oh > best) best = y0 + oh;
+            }
           }
         }
       }
     }
-    let best = -0.58;
-    for (const s of surfaces) {
-      if (s <= feetY + 0.62 && s > best) best = s;
+    return best;
+  },
+  getGroundHeightAt(wx, wz, feetY = 0) {
+    let best = this.getSurfaceHeightAtPoint(wx, wz, feetY);
+    const r = 0.14;
+    const probes = [[r, 0], [-r, 0], [0, r], [0, -r]];
+    for (const [dx, dz] of probes) {
+      const h = this.getSurfaceHeightAtPoint(wx + dx, wz + dz, feetY);
+      if (h > best) best = h;
     }
     return best;
   },
+  getCeilingHeightAt(wx, wz, feetY = 0) {
+    const stepH = this.fp.stepH || 0.56;
+    const { gx, gz } = RaftCore.worldToGrid(wx, wz);
+    let ceil = Infinity;
+    if (gx >= 0 && gz >= 0 && gx < GRID_SIZE && gz < GRID_SIZE) {
+      const k = `${gx},${gz}`;
+      for (let f = 1; f < MAX_FLOORS; f++) {
+        const fl = state.floors[f];
+        if (!fl || !fl.base[k]) continue;
+        const yCeil = f * FLOOR_H;
+        if (yCeil > feetY + stepH + 0.15 && yCeil < ceil) ceil = yCeil;
+      }
+    }
+    return ceil;
+  },
+  isNearFpLadder(wx, wz, feetY = 0) {
+    const { gx, gz } = RaftCore.worldToGrid(wx, wz);
+    const playerTop = feetY + (this.fp.height || 1.38);
+    for (let f = 0; f < MAX_FLOORS; f++) {
+      const fl = state.floors[f];
+      if (!fl) continue;
+      const y0 = f * FLOOR_H, y1 = y0 + FLOOR_H;
+      if (y1 < feetY - 0.1 || y0 > playerTop + 0.15) continue;
+      for (let dz = -1; dz <= 1; dz++) {
+        for (let dx = -1; dx <= 1; dx++) {
+          const cx = gx + dx, cz = gz + dz;
+          if (cx < 0 || cz < 0 || cx >= GRID_SIZE || cz >= GRID_SIZE) continue;
+          const x0 = cx - GRID_SIZE / 2, z0 = cz - GRID_SIZE / 2;
+          for (let r = 0; r < 4; r++) {
+            const e = fl.edge[`${cx},${cz},${r}`];
+            if (!e || e.id !== 'ladder') continue;
+            let minX, maxX, minZ, maxZ;
+            if (r === 0) { minX = x0 + 0.1; maxX = x0 + 0.9; minZ = z0 - 0.34; maxZ = z0 + 0.38; }
+            else if (r === 1) { minX = x0 + 0.62; maxX = x0 + 1.34; minZ = z0 + 0.1; maxZ = z0 + 0.9; }
+            else if (r === 2) { minX = x0 + 0.1; maxX = x0 + 0.9; minZ = z0 + 0.62; maxZ = z0 + 1.34; }
+            else { minX = x0 - 0.34; maxX = x0 + 0.38; minZ = z0 + 0.1; maxZ = z0 + 0.9; }
+            if (wx >= minX && wx <= maxX && wz >= minZ && wz <= maxZ) return true;
+          }
+        }
+      }
+    }
+    return false;
+  },
+  resolveFpHorizontal(px, pz, feetY) {
+    const R = this.fp.radius || 0.26;
+    const H = this.fp.height || 1.38;
+    const stepH = this.fp.stepH || 0.56;
+    const playerTop = feetY + H;
+    const { gx, gz } = RaftCore.worldToGrid(px, pz);
+
+    const structBoxes = [];
+    const propBoxes = [];
+    const seenObj = new Set();
+
+    for (let f = 0; f < MAX_FLOORS; f++) {
+      const fl = state.floors[f];
+      if (!fl) continue;
+      const y0 = f * FLOOR_H;
+      if (y0 >= playerTop - 0.04 || y0 + FLOOR_H + 0.3 <= feetY + stepH) continue;
+
+      for (let dz = -2; dz <= 2; dz++) {
+        for (let dx = -2; dx <= 2; dx++) {
+          const cx = gx + dx, cz = gz + dz;
+          if (cx < 0 || cz < 0 || cx >= GRID_SIZE || cz >= GRID_SIZE) continue;
+          const x0 = cx - GRID_SIZE / 2, z0 = cz - GRID_SIZE / 2;
+
+          // 1. Edge walls, windows, half-walls, railings & door jambs (structural priority)
+          for (let r = 0; r < 4; r++) {
+            const e = fl.edge[`${cx},${cz},${r}`];
+            if (!e || e.id === 'ladder') continue;
+            if (e.id === 'door') {
+              const yMax = y0 + FLOOR_H;
+              if (yMax <= feetY + stepH || y0 >= playerTop - 0.04) continue;
+              const jw = 0.15;
+              if (r === 0) {
+                structBoxes.push({ minX: x0, maxX: x0 + jw, minZ: z0 - 0.05, maxZ: z0 + 0.09 });
+                structBoxes.push({ minX: x0 + 1 - jw, maxX: x0 + 1, minZ: z0 - 0.05, maxZ: z0 + 0.09 });
+              } else if (r === 2) {
+                structBoxes.push({ minX: x0, maxX: x0 + jw, minZ: z0 + 0.91, maxZ: z0 + 1.05 });
+                structBoxes.push({ minX: x0 + 1 - jw, maxX: x0 + 1, minZ: z0 + 0.91, maxZ: z0 + 1.05 });
+              } else if (r === 1) {
+                structBoxes.push({ minX: x0 + 0.91, maxX: x0 + 1.05, minZ: z0, maxZ: z0 + jw });
+                structBoxes.push({ minX: x0 + 0.91, maxX: x0 + 1.05, minZ: z0 + 1 - jw, maxZ: z0 + 1 });
+              } else {
+                structBoxes.push({ minX: x0 - 0.05, maxX: x0 + 0.09, minZ: z0, maxZ: z0 + jw });
+                structBoxes.push({ minX: x0 - 0.05, maxX: x0 + 0.09, minZ: z0 + 1 - jw, maxZ: z0 + 1 });
+              }
+              continue;
+            }
+            const eh = e.id === 'railing' ? 0.72 : (e.id === 'half_wall' ? FLOOR_H * 0.52 : FLOOR_H);
+            if (y0 + eh <= feetY + stepH || y0 >= playerTop - 0.04) continue;
+            if (r === 0) structBoxes.push({ minX: x0, maxX: x0 + 1, minZ: z0 - 0.05, maxZ: z0 + 0.09 });
+            else if (r === 1) structBoxes.push({ minX: x0 + 0.91, maxX: x0 + 1.05, minZ: z0, maxZ: z0 + 1 });
+            else if (r === 2) structBoxes.push({ minX: x0, maxX: x0 + 1, minZ: z0 + 0.91, maxZ: z0 + 1.05 });
+            else structBoxes.push({ minX: x0 - 0.05, maxX: x0 + 0.09, minZ: z0, maxZ: z0 + 1 });
+          }
+
+          // 2. Pillars
+          const p = fl.pillar[`${cx},${cz}`];
+          if (p) {
+            const ph = p.id === 'half_pillar' ? FLOOR_H * 0.5 : FLOOR_H;
+            if (y0 + ph > feetY + stepH && y0 < playerTop - 0.04) {
+              propBoxes.push({ minX: x0 + 0.4, maxX: x0 + 0.6, minZ: z0 + 0.4, maxZ: z0 + 0.6 });
+            }
+          }
+
+          // 3. Objects (stairs/roof wedges & solid furniture/machinery)
+          const uid = fl.occ[`${cx},${cz}`];
+          if (uid && !seenObj.has(`${f}:${uid}`)) {
+            seenObj.add(`${f}:${uid}`);
+            const o = fl.objects.find(obj => obj.uid === uid);
+            if (!o) continue;
+            const it = ITEM_MAP[o.id];
+            if (!it) continue;
+            const { rw, rh } = RaftCore.getDims(it, o.rot);
+            const ox0 = o.x - GRID_SIZE / 2, oz0 = o.y - GRID_SIZE / 2;
+
+            if (o.id === 'stair' || o.id === 'half_stair' || o.id === 'roof') {
+              if (y0 < playerTop - 0.04) {
+                structBoxes.push({
+                  minX: ox0 + 0.04, maxX: ox0 + rw - 0.04,
+                  minZ: oz0 + 0.04, maxZ: oz0 + rh - 0.04,
+                  slopeObj: o, slopeFloor: f
+                });
+              }
+            } else {
+              const oh = this.getFpObjectHeight(o.id);
+              if (oh > 0 && y0 + oh > feetY + stepH && y0 < playerTop - 0.04) {
+                const pad = 0.15;
+                propBoxes.push({
+                  minX: ox0 + pad, maxX: ox0 + rw - pad,
+                  minZ: oz0 + pad, maxZ: oz0 + rh - pad
+                });
+              }
+            }
+          }
+        }
+      }
+    }
+
+    // Resolve props first, then structural walls/stairs so furniture never pushes player through a wall
+    const boxes = [...propBoxes, ...structBoxes];
+
+    let x = px, z = pz;
+    for (let iter = 0; iter < 3; iter++) {
+      for (const b of boxes) {
+        const clX = Math.max(b.minX, Math.min(x, b.maxX));
+        const clZ = Math.max(b.minZ, Math.min(z, b.maxZ));
+        const ddx = x - clX, ddz = z - clZ;
+        const distSq = ddx * ddx + ddz * ddz;
+        if (distSq >= R * R) continue;
+
+        if (b.slopeObj) {
+          const sTop = this.getFpSlopeHeight(b.slopeObj, b.slopeFloor, clX, clZ);
+          if (sTop <= feetY + stepH) continue;
+        }
+
+        if (distSq > 1e-8) {
+          const d = Math.sqrt(distSq);
+          const push = R - d;
+          x += (ddx / d) * push;
+          z += (ddz / d) * push;
+        } else {
+          // Inside AABB: push out along shallowest axis
+          const dl = x - b.minX, dr = b.maxX - x;
+          const dt = z - b.minZ, db = b.maxZ - z;
+          const m = Math.min(dl, dr, dt, db);
+          if (m === dl) x = b.minX - R;
+          else if (m === dr) x = b.maxX + R;
+          else if (m === dt) z = b.minZ - R;
+          else z = b.maxZ + R;
+        }
+      }
+    }
+    return { x, z };
+  },
   spawnFpOnRaft() {
     const fl0 = state.floors[0];
-    const walkable = Object.entries(fl0.base).filter(([k, v]) => ITEM_MAP[v.id]?.walkable && !fl0.occ[k]);
+    const walkable = Object.entries(fl0.base).filter(([k, v]) => ITEM_MAP[v.id]?.walkable && !fl0.occ[k] && !fl0.pillar[k]);
     let sx = 0, sz = 0, cx = 0, cz = 0;
     const allBase = Object.keys(fl0.base);
     if (allBase.length) {
@@ -2533,7 +2734,8 @@ const Raft3D = {
       const wp = RaftCore.gridToWorld(px, py, 0);
       sx = wp.wx; sz = wp.wz;
     }
-    this.fp.x = sx; this.fp.y = 0; this.fp.z = sz; this.fp.vy = 0;
+    const safe = this.resolveFpHorizontal(sx, sz, 0);
+    this.fp.x = safe.x; this.fp.y = 0; this.fp.z = safe.z; this.fp.vy = 0;
     this.fp.yaw = Math.atan2(-(cx - sx), -(cz - sz));
     this.fp.pitch = -0.06;
     this.fp.ghostDirty = true;
@@ -2680,24 +2882,68 @@ const Raft3D = {
 
     const speed = (k.ShiftLeft || k.ShiftRight ? 6.2 : 3.9);
     const sinY = Math.sin(fp.yaw), cosY = Math.cos(fp.yaw);
-    const vx = (-sinY * fwd + cosY * strafe) * speed;
-    const vz = (-cosY * fwd - sinY * strafe) * speed;
+    const dxTotal = (-sinY * fwd + cosY * strafe) * speed * dt;
+    const dzTotal = (-cosY * fwd - sinY * strafe) * speed * dt;
 
     const bound = GRID_SIZE / 2 + 1.5;
-    fp.x = Math.max(-bound, Math.min(bound, fp.x + vx * dt));
-    fp.z = Math.max(-bound, Math.min(bound, fp.z + vz * dt));
 
     if (fp.fly) {
+      fp.x = Math.max(-bound, Math.min(bound, fp.x + dxTotal));
+      fp.z = Math.max(-bound, Math.min(bound, fp.z + dzTotal));
       const up = (k.Space ? 1 : 0) - (k.KeyC || k.ControlLeft ? 1 : 0);
       fp.y = Math.max(-0.5, Math.min(MAX_FLOORS * FLOOR_H + 4, fp.y + up * 4.4 * dt));
       fp.vy = 0;
     } else {
-      const ground = this.getGroundHeightAt(fp.x, fp.z, fp.y);
-      if (k.Space && fp.y <= ground + 0.08) fp.vy = 5.6;
-      fp.vy -= 15.5 * dt;
+      const groundBefore = this.getGroundHeightAt(fp.x, fp.z, fp.y);
+      const wasGrounded = (fp.y <= groundBefore + 0.08);
+      const dist = Math.hypot(dxTotal, dzTotal);
+      const substeps = Math.max(1, Math.ceil(dist / 0.14));
+      for (let i = 0; i < substeps; i++) {
+        const nx = Math.max(-bound, Math.min(bound, fp.x + dxTotal / substeps));
+        const nz = Math.max(-bound, Math.min(bound, fp.z + dzTotal / substeps));
+        const res = this.resolveFpHorizontal(nx, nz, fp.y);
+        fp.x = Math.max(-bound, Math.min(bound, res.x));
+        fp.z = Math.max(-bound, Math.min(bound, res.z));
+        // Smooth stair ascent during horizontal substeps
+        const gStep = this.getGroundHeightAt(fp.x, fp.z, fp.y);
+        if (gStep > fp.y && gStep <= fp.y + (fp.stepH || 0.56)) {
+          fp.y = gStep;
+          if (fp.vy < 0) fp.vy = 0;
+        }
+      }
+
+      const onLadder = this.isNearFpLadder(fp.x, fp.z, fp.y);
+      if (onLadder && (k.KeyW || k.ArrowUp || k.Space || fp.joyY < -0.25)) {
+        fp.vy = 3.2;
+      } else if (onLadder && (k.KeyS || k.ArrowDown || k.KeyC || fp.joyY > 0.25)) {
+        fp.vy = -2.6;
+      } else if (onLadder) {
+        fp.vy = 0;
+      } else {
+        const ground = this.getGroundHeightAt(fp.x, fp.z, fp.y);
+        if (k.Space && fp.y <= ground + 0.08) fp.vy = 5.6;
+        fp.vy -= 15.5 * dt;
+      }
+
       fp.y += fp.vy * dt;
+
+      // Ceiling collision (prevent jumping through 2F floor overhead)
+      const ceil = this.getCeilingHeightAt(fp.x, fp.z, fp.y);
+      const maxFeetY = ceil - (fp.height || 1.38) - 0.04;
+      if (fp.vy > 0 && fp.y > maxFeetY) {
+        fp.y = maxFeetY;
+        fp.vy = 0;
+      }
+
       const gAfter = this.getGroundHeightAt(fp.x, fp.z, fp.y);
-      if (fp.y <= gAfter) { fp.y = gAfter; fp.vy = 0; }
+      if (fp.y <= gAfter) {
+        fp.y = gAfter;
+        fp.vy = 0;
+      } else if (wasGrounded && !k.Space && !onLadder && fp.vy <= 0 && fp.y - gAfter <= 0.28) {
+        // Gentle downhill stair stick so walking down stairs doesn't hop
+        fp.y = gAfter;
+        fp.vy = 0;
+      }
     }
 
     this.updateCamera();
@@ -4643,6 +4889,53 @@ window.RaftArchitectTests = {
       Raft3D.fpStep(0.05);
       Raft3D.fp.keys = {};
       assert('WASD 이동 스텝 정상 반영', Math.hypot(Raft3D.fp.x - prevX, Raft3D.fp.z - prevZ) > 0.05);
+
+      // Collision physics verification against walls, windows, doors, stairs, railings & ceilings
+      const wpWallCell = RaftCore.gridToWorld(10, 10, 0);
+      const wallEdgeZ = 10 - GRID_SIZE / 2;
+      const resWallOut = Raft3D.resolveFpHorizontal(wpWallCell.wx, wallEdgeZ - 0.15, 0);
+      assert('1층 벽(wall) 통과 차단', resWallOut.z <= wallEdgeZ - 0.28);
+
+      const wpWinCell = RaftCore.gridToWorld(11, 10, 0);
+      const resWinOut = Raft3D.resolveFpHorizontal(wpWinCell.wx, wallEdgeZ - 0.15, 0);
+      assert('1층 창문(window) 통과 차단', resWinOut.z <= wallEdgeZ - 0.28);
+
+      // Clean open doorway check (using temporary edge on unobstructed cell 14,10)
+      const prevDoorEdge = state.floors[0].edge['14,10,0'];
+      state.floors[0].edge['14,10,0'] = { id: 'door', rot: 0 };
+      const wpOpenDoor = RaftCore.gridToWorld(14, 10, 0);
+      const resDoor = Raft3D.resolveFpHorizontal(wpOpenDoor.wx, wallEdgeZ + 0.02, 0);
+      if (prevDoorEdge) state.floors[0].edge['14,10,0'] = prevDoorEdge; else delete state.floors[0].edge['14,10,0'];
+      assert('1층 문(door) 중앙 개구부 자유 통과', Math.abs(resDoor.z - (wallEdgeZ + 0.02)) < 0.01);
+
+      const stairBackZ = 12 - GRID_SIZE / 2;
+      const wpStairHigh = RaftCore.gridToWorld(14, 12, 0);
+      const resStairBack = Raft3D.resolveFpHorizontal(wpStairHigh.wx, stairBackZ - 0.05, 0);
+      assert('계단 뒷면(높은 쪽) 1층 지상 통과 차단', resStairBack.z <= stairBackZ - 0.18);
+
+      const stairLeftX = 14 - GRID_SIZE / 2;
+      const resStairSide = Raft3D.resolveFpHorizontal(stairLeftX - 0.05, wpStairHigh.wz, 0);
+      assert('계단 옆면(높은 구간) 1층 지상 통과 차단', resStairSide.x <= stairLeftX - 0.18);
+
+      // 2F railing on unobstructed cell (14,10,0) approaching North edge from inside 2F
+      const wpRail2F = RaftCore.gridToWorld(14, 10, 1);
+      const resRail = Raft3D.resolveFpHorizontal(wpRail2F.wx, wallEdgeZ + 0.2, FLOOR_H);
+      assert('2층 난간(railing) 추락/통과 차단', resRail.z >= wallEdgeZ + 0.30);
+
+      // Walk smoothly up stairs from front (14,14 -> 14,12)
+      const wpStairFront = RaftCore.gridToWorld(14, 14, 0);
+      Raft3D.fp.x = wpStairFront.wx; Raft3D.fp.y = 0; Raft3D.fp.z = wpStairFront.wz; Raft3D.fp.vy = 0;
+      Raft3D.fp.yaw = 0; Raft3D.fp.fly = false;
+      Raft3D.fp.keys = { KeyW: true };
+      for (let i = 0; i < 22; i++) Raft3D.fpStep(0.03);
+      Raft3D.fp.keys = {};
+      assert('계단 정면 진입 시 1층→2층 자연스러운 등반', Raft3D.fp.y >= FLOOR_H * 0.85);
+
+      // Ceiling collision under 2F floor
+      const wpUnder2F = RaftCore.gridToWorld(11, 11, 0);
+      const ceilY = Raft3D.getCeilingHeightAt(wpUnder2F.wx, wpUnder2F.wz, 0);
+      assert('1층 실내 천장(2층 바닥) 충돌 높이 감지', Math.abs(ceilY - FLOOR_H) < 0.05);
+
       setViewMode(prevMode);
       assert('3D 뷰 복귀 시 전체화면 해제 및 카메라 FOV(44°) 복원', state.viewMode === prevMode && !document.body.classList.contains('fp-fullscreen') && (!Raft3D.camera || Raft3D.camera.fov === 44));
     });
