@@ -564,19 +564,97 @@
   }
   .fp-slot.active .fp-slot-num { color: var(--cyan); }
   .fp-mob-controls {
-    display: none; position: absolute; left: 14px; right: 14px; bottom: 72px; z-index: 17;
-    justify-content: space-between; align-items: flex-end; pointer-events: none;
+    display: none; position: absolute; inset: 0; z-index: 17; pointer-events: none;
+    user-select: none; -webkit-user-select: none;
   }
-  .fp-mob-controls.show { display: flex; }
+  .fp-mob-controls.show { display: block; }
+  .fp-joy-zone {
+    position: absolute; left: 0; top: 56px; bottom: calc(76px + var(--safe-bot)); width: 46%;
+    pointer-events: auto; touch-action: none; -webkit-tap-highlight-color: transparent;
+  }
   .fp-joy {
-    width: 96px; height: 96px; border-radius: 50%; position: relative; pointer-events: auto; touch-action: none;
-    background: var(--glass-bar); backdrop-filter: blur(10px); box-shadow: var(--shadow-overlay);
+    width: 116px; height: 116px; border-radius: 50%; position: absolute; left: 24px; bottom: 22px;
+    pointer-events: none; opacity: 0.38; transition: opacity 0.14s ease, box-shadow 0.14s ease;
+    background: rgba(16, 16, 18, 0.42); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+    box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.22), 0 8px 24px rgba(0, 0, 0, 0.35);
+    display: flex; align-items: center; justify-content: center;
   }
+  .fp-joy::before {
+    content: ''; position: absolute; inset: 14px; border-radius: 50%;
+    border: 1px dashed rgba(255, 255, 255, 0.16); pointer-events: none;
+  }
+  .fp-joy.active {
+    opacity: 1;
+    background: rgba(16, 16, 18, 0.56);
+    box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.38), 0 12px 30px rgba(0, 0, 0, 0.45);
+  }
+  .fp-joy.sprint {
+    box-shadow: inset 0 0 0 2px var(--select), 0 0 20px rgba(33, 110, 244, 0.42);
+  }
+  .fp-joy-hint {
+    position: absolute; bottom: -20px; left: 50%; transform: translateX(-50%);
+    font-size: 10px; font-weight: 500; color: rgba(255, 255, 255, 0.72);
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.8); white-space: nowrap; pointer-events: none;
+    transition: opacity 0.14s ease;
+  }
+  .fp-joy.active .fp-joy-hint { opacity: 0; }
   .fp-joy-knob {
-    width: 38px; height: 38px; border-radius: 50%; position: absolute; left: 29px; top: 29px;
-    background: var(--grad-primary); box-shadow: var(--shadow-btn-primary); pointer-events: none;
+    width: 48px; height: 48px; border-radius: 50%; position: absolute; left: 34px; top: 34px;
+    background: var(--grad-primary); box-shadow: var(--shadow-btn-primary), 0 4px 12px rgba(0, 0, 0, 0.4);
+    pointer-events: none; will-change: transform;
   }
-  .fp-mob-btns { display: grid; grid-template-columns: repeat(2, auto); gap: 6px; pointer-events: auto; }
+  .fp-mob-pad {
+    position: absolute; right: 16px; bottom: calc(82px + var(--safe-bot));
+    width: 176px; height: 196px; pointer-events: none;
+  }
+  .fp-pad-btn {
+    position: absolute; border-radius: 50%; pointer-events: auto; touch-action: none;
+    -webkit-tap-highlight-color: transparent;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+    background: rgba(18, 18, 22, 0.62); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+    color: #f4f4f5; font-size: 11px; font-weight: 600; letter-spacing: -0.01em;
+    box-shadow: inset 0 0 0 1.2px rgba(255, 255, 255, 0.22), 0 8px 20px rgba(0, 0, 0, 0.42);
+    transition: transform 0.08s ease, background 0.12s ease, box-shadow 0.12s ease;
+  }
+  .fp-pad-btn svg { width: 20px; height: 20px; stroke-width: 2; pointer-events: none; }
+  .fp-pad-btn span { line-height: 1; pointer-events: none; }
+  .fp-pad-btn:active, .fp-pad-btn.pressed { transform: scale(0.91); }
+  .fp-pad-place {
+    width: 72px; height: 72px; right: 2px; bottom: 2px; font-size: 12px;
+    background: var(--grad-primary); color: #111113;
+    box-shadow: var(--shadow-btn-primary), 0 10px 26px rgba(0, 0, 0, 0.48);
+  }
+  .fp-pad-place svg { width: 24px; height: 24px; stroke-width: 2.3; }
+  .fp-pad-jump {
+    width: 60px; height: 60px; right: 6px; bottom: 88px;
+    background: rgba(24, 24, 28, 0.72);
+    box-shadow: inset 0 0 0 1.4px rgba(125, 211, 252, 0.45), 0 8px 22px rgba(0, 0, 0, 0.42);
+  }
+  .fp-pad-rotate {
+    width: 54px; height: 54px; right: 88px; bottom: 10px; font-size: 10.5px;
+  }
+  .fp-pad-delete {
+    width: 54px; height: 54px; right: 82px; bottom: 76px; font-size: 10.5px;
+    background: rgba(127, 29, 29, 0.62); color: #fecaca;
+    box-shadow: inset 0 0 0 1.2px rgba(248, 113, 113, 0.45), 0 8px 20px rgba(0, 0, 0, 0.42);
+  }
+  .fp-pad-down {
+    width: 50px; height: 50px; right: 76px; bottom: 142px; font-size: 10px; display: none;
+    background: rgba(24, 24, 28, 0.72);
+    box-shadow: inset 0 0 0 1.2px rgba(255, 255, 255, 0.25), 0 8px 20px rgba(0, 0, 0, 0.42);
+  }
+  .fp-pad-down.show { display: flex; }
+  @media (max-width: 900px) {
+    .fp-hotbar { bottom: calc(10px + var(--safe-bot)); padding: 5px; gap: 4px; }
+    .fp-slot { width: 42px; height: 42px; flex: 0 0 42px; border-radius: 12px; }
+    .fp-slot img { width: 30px; height: 30px; }
+  }
+  @media (max-height: 520px) and (max-width: 960px) {
+    .fp-hotbar { bottom: 8px; padding: 4px; }
+    .fp-slot { width: 38px; height: 38px; flex: 0 0 38px; }
+    .fp-joy-zone { top: 48px; bottom: 60px; }
+    .fp-mob-pad { bottom: 64px; right: 12px; transform: scale(0.9); transform-origin: bottom right; }
+  }
 
   /* Fullscreen First-Person Shell (hides sidebars & header for true Raft immersion) */
   body.fp-fullscreen header,
@@ -763,11 +841,11 @@
       </div>
 
       <div class="top-bar hidden" id="barFP">
-        <button class="btn sm active" id="btnFpLock" onclick="Raft3D.enterFpFullscreenAndLock()">클릭해 전체화면 · 마우스 잠금</button>
-        <div class="bar-sep"></div>
+        <button class="btn sm active desk-only" id="btnFpLock" onclick="Raft3D.enterFpFullscreenAndLock()">클릭해 전체화면 · 마우스 잠금</button>
+        <div class="bar-sep desk-only"></div>
         <button class="btn sm" id="btnFpFly" onclick="Raft3D.toggleFpFly()">걷기 (F)</button>
-        <button class="btn sm" onclick="Raft3D.openFpMenu()">인벤토리 · 감도 (I / ESC)</button>
-        <span id="fpSensHud" style="font-size:11px;color:var(--muted);padding:0 4px;font-variant-numeric:tabular-nums;">1.00x</span>
+        <button class="btn sm" onclick="Raft3D.openFpMenu()">인벤토리 · 감도</button>
+        <span id="fpSensHud" class="desk-only" style="font-size:11px;color:var(--muted);padding:0 4px;font-variant-numeric:tabular-nums;">1.00x</span>
         <div class="bar-sep"></div>
         <button class="btn sm" onclick="setViewMode('3d')">3D 뷰로 나가기</button>
       </div>
@@ -833,12 +911,33 @@
       </div>
 
       <div class="fp-mob-controls" id="fpMobControls">
-        <div class="fp-joy" id="fpJoy"><div class="fp-joy-knob" id="fpJoyKnob"></div></div>
-        <div class="fp-mob-btns">
-          <button class="btn sm" onclick="Raft3D.fpJumpOrUp()">점프</button>
-          <button class="btn sm" onclick="rotateBrush()">회전</button>
-          <button class="btn sm danger" onclick="Raft3D.fpDeleteAtCrosshair()">삭제</button>
-          <button class="btn sm active" onclick="Raft3D.fpPlaceAtCrosshair()">배치</button>
+        <div class="fp-joy-zone" id="fpJoyZone">
+          <div class="fp-joy" id="fpJoy">
+            <div class="fp-joy-knob" id="fpJoyKnob"></div>
+            <span class="fp-joy-hint">왼쪽 화면 터치 이동</span>
+          </div>
+        </div>
+        <div class="fp-mob-pad">
+          <button class="fp-pad-btn fp-pad-down" id="fpMobDown" aria-label="하강">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12l7 7 7-7"/></svg>
+            <span>하강</span>
+          </button>
+          <button class="fp-pad-btn fp-pad-jump" id="fpMobJump" aria-label="점프 또는 상승">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+            <span id="fpMobJumpLbl">점프</span>
+          </button>
+          <button class="fp-pad-btn fp-pad-delete" id="fpMobDelete" aria-label="삭제">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></svg>
+            <span>삭제</span>
+          </button>
+          <button class="fp-pad-btn fp-pad-rotate" id="fpMobRotate" aria-label="회전">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.6-6.4L21 8"/><path d="M21 3v5h-5"/></svg>
+            <span id="fpMobRotLbl">0°</span>
+          </button>
+          <button class="fp-pad-btn fp-pad-place" id="fpMobPlace" aria-label="배치">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
+            <span>배치</span>
+          </button>
         </div>
       </div>
 
@@ -2074,7 +2173,7 @@ const Raft3D = {
     x: 0, y: 0, z: 2.5, vy: 0, yaw: 0, pitch: -0.06, eyeH: 1.08,
     radius: 0.26, height: 1.38, stepH: 0.56,
     fly: false, locked: false, menuOpen: false, _skipAutoMenu: false,
-    sensitivity: 1.0, keys: {}, joyX: 0, joyY: 0,
+    sensitivity: 1.0, keys: {}, joyX: 0, joyY: 0, joySprint: false, mobUp: false, mobDown: false,
     lastTime: 0, lastTargetKey: '', target: null, ghostDirty: true
   },
   tex: {}, mats: {}, geos: {},
@@ -3140,7 +3239,7 @@ const Raft3D = {
   },
   openFpMenu(unlockPointer = true) {
     this.fp.menuOpen = true;
-    this.fp.keys = {}; this.fp.joyX = 0; this.fp.joyY = 0;
+    this.fp.keys = {}; this.fp.joyX = 0; this.fp.joyY = 0; this.fp.joySprint = false; this.fp.mobUp = false; this.fp.mobDown = false;
     if (unlockPointer && document.pointerLockElement === this.renderer?.domElement) {
       this.fp._skipAutoMenu = true;
       try { document.exitPointerLock(); } catch (_) {}
@@ -3172,7 +3271,7 @@ const Raft3D = {
     this.closeFpMenu();
     this.camera.fov = 68;
     this.camera.updateProjectionMatrix();
-    this.fp.keys = {}; this.fp.joyX = 0; this.fp.joyY = 0;
+    this.fp.keys = {}; this.fp.joyX = 0; this.fp.joyY = 0; this.fp.joySprint = false; this.fp.mobUp = false; this.fp.mobDown = false;
     this.fp.lastTime = performance.now();
     this.spawnFpOnRaft();
     this.updateFpBarUI();
@@ -3193,7 +3292,7 @@ const Raft3D = {
         if (p && p.catch) p.catch(() => {});
       } catch (_) {}
     }
-    this.fp.locked = false; this.fp.keys = {}; this.fp.joyX = 0; this.fp.joyY = 0;
+    this.fp.locked = false; this.fp.keys = {}; this.fp.joyX = 0; this.fp.joyY = 0; this.fp.joySprint = false; this.fp.mobUp = false; this.fp.mobDown = false;
     if (this.camera) {
       this.camera.fov = 44;
       this.camera.updateProjectionMatrix();
@@ -3226,7 +3325,8 @@ const Raft3D = {
       lockBtn.textContent = this.fp.locked ? '마우스 시점 활성 (ESC 메뉴)' : '클릭해 전체화면 · 마우스 잠금';
       lockBtn.classList.toggle('active', !this.fp.locked);
     }
-    const flyText = this.fp.fly ? '비행 ON (F)' : '걷기 (F)';
+    const isMob = window.innerWidth <= 900;
+    const flyText = this.fp.fly ? (isMob ? '비행 ON' : '비행 ON (F)') : (isMob ? '걷기' : '걷기 (F)');
     const flyBtn = document.getElementById('btnFpFly');
     if (flyBtn) { flyBtn.textContent = flyText; flyBtn.classList.toggle('active', this.fp.fly); }
     const flyMenuBtn = document.getElementById('btnFpFlyMenu');
@@ -3235,6 +3335,12 @@ const Raft3D = {
     if (modeBadge) modeBadge.textContent = this.fp.fly ? '비행 모드' : '걷기 모드';
     const saveBtn = document.getElementById('btnFpRoomSave');
     if (saveBtn) saveBtn.style.display = (typeof RoomManager !== 'undefined' && RoomManager.roomId && RoomManager.canEdit()) ? '' : 'none';
+    const mobJumpLbl = document.getElementById('fpMobJumpLbl');
+    if (mobJumpLbl) mobJumpLbl.textContent = this.fp.fly ? '상승' : '점프';
+    const mobDownBtn = document.getElementById('fpMobDown');
+    if (mobDownBtn) mobDownBtn.classList.toggle('show', this.fp.fly);
+    const mobRotLbl = document.getElementById('fpMobRotLbl');
+    if (mobRotLbl) mobRotLbl.textContent = `${state.brushRot * 90}°`;
     this.syncSensitivityUI();
   },
   fpStep(dt) {
@@ -3244,7 +3350,7 @@ const Raft3D = {
     const mag = Math.hypot(fwd, strafe);
     if (mag > 1) { fwd /= mag; strafe /= mag; }
 
-    const speed = (k.ShiftLeft || k.ShiftRight ? 6.2 : 3.9);
+    const speed = (k.ShiftLeft || k.ShiftRight || fp.joySprint ? 6.2 : 3.9);
     const sinY = Math.sin(fp.yaw), cosY = Math.cos(fp.yaw);
     const dxTotal = (-sinY * fwd + cosY * strafe) * speed * dt;
     const dzTotal = (-cosY * fwd - sinY * strafe) * speed * dt;
@@ -3254,7 +3360,7 @@ const Raft3D = {
     if (fp.fly) {
       fp.x = Math.max(-bound, Math.min(bound, fp.x + dxTotal));
       fp.z = Math.max(-bound, Math.min(bound, fp.z + dzTotal));
-      const up = (k.Space ? 1 : 0) - (k.KeyC || k.ControlLeft ? 1 : 0);
+      const up = (k.Space || fp.mobUp ? 1 : 0) - (k.KeyC || k.ControlLeft || fp.mobDown ? 1 : 0);
       fp.y = Math.max(-0.5, Math.min(MAX_FLOORS * FLOOR_H + 4, fp.y + up * 4.4 * dt));
       fp.vy = 0;
     } else {
@@ -3276,16 +3382,18 @@ const Raft3D = {
         }
       }
 
+      const wantUp = !!(k.Space || fp.mobUp);
+      const wantDown = !!(k.KeyS || k.ArrowDown || k.KeyC || fp.mobDown || fp.joyY > 0.25);
       const onLadder = this.isNearFpLadder(fp.x, fp.z, fp.y);
-      if (onLadder && (k.KeyW || k.ArrowUp || k.Space || fp.joyY < -0.25)) {
+      if (onLadder && (k.KeyW || k.ArrowUp || wantUp || fp.joyY < -0.25)) {
         fp.vy = 3.2;
-      } else if (onLadder && (k.KeyS || k.ArrowDown || k.KeyC || fp.joyY > 0.25)) {
+      } else if (onLadder && wantDown) {
         fp.vy = -2.6;
       } else if (onLadder) {
         fp.vy = 0;
       } else {
         const ground = this.getGroundHeightAt(fp.x, fp.z, fp.y);
-        if (k.Space && fp.y <= ground + 0.08) fp.vy = 5.6;
+        if (wantUp && fp.y <= ground + 0.08) fp.vy = 5.6;
         fp.vy -= 15.5 * dt;
       }
 
@@ -3303,7 +3411,7 @@ const Raft3D = {
       if (fp.y <= gAfter) {
         fp.y = gAfter;
         fp.vy = 0;
-      } else if (wasGrounded && !k.Space && !onLadder && fp.vy <= 0 && fp.y - gAfter <= 0.28) {
+      } else if (wasGrounded && !wantUp && !onLadder && fp.vy <= 0 && fp.y - gAfter <= 0.28) {
         // Gentle downhill stair stick so walking down stairs doesn't hop
         fp.y = gAfter;
         fp.vy = 0;
@@ -3813,7 +3921,9 @@ const Raft3D = {
         primaryId = null; moved = false; wasPinch = false; pinchDist = 0;
         if (shouldTap) {
           if (wasFp) {
-            if (e.pointerType !== 'touch' && !this.fp.locked && !isR) this.enterFpFullscreenAndLock();
+            if (e.pointerType === 'touch') {
+              // Dedicated thumb-arc buttons handle place/delete on touch to avoid accidental taps while aiming
+            } else if (!this.fp.locked && !isR) this.enterFpFullscreenAndLock();
             else if (isR) this.fpDeleteAtCrosshair();
             else this.fpPlaceAtCrosshair();
           } else {
@@ -3871,25 +3981,84 @@ const Raft3D = {
       this.zoomBy(e.deltaY > 0 ? 1.15 : -1.15);
     }, { passive: false });
 
-    // Mobile FP virtual joystick
+    // Mobile FP floating virtual joystick (spawns dynamically wherever left thumb touches!)
+    const joyZone = document.getElementById('fpJoyZone');
     const joy = document.getElementById('fpJoy'), knob = document.getElementById('fpJoyKnob');
-    if (joy && knob) {
-      let jId = null;
+    if (joyZone && joy && knob) {
+      let jId = null, originX = 0, originY = 0;
+      const maxR = 46;
       const updateJoy = (cx, cy) => {
-        const r = joy.getBoundingClientRect();
-        const dx = cx - (r.left + r.width / 2), dy = cy - (r.top + r.height / 2);
-        const maxR = r.width * 0.34, d = Math.hypot(dx, dy);
+        const dx = cx - originX, dy = cy - originY;
+        const d = Math.hypot(dx, dy);
         const cl = d > maxR ? maxR / d : 1;
         const ox = dx * cl, oy = dy * cl;
         knob.style.transform = `translate(${ox}px, ${oy}px)`;
-        this.fp.joyX = ox / maxR; this.fp.joyY = oy / maxR;
+        const nx = ox / maxR, ny = oy / maxR;
+        const dead = 0.08;
+        this.fp.joyX = Math.abs(nx) < dead ? 0 : nx;
+        this.fp.joyY = Math.abs(ny) < dead ? 0 : ny;
+        this.fp.joySprint = (ny < -0.86 && d >= maxR * 0.86);
+        joy.classList.toggle('sprint', this.fp.joySprint);
       };
-      joy.addEventListener('pointerdown', e => { e.stopPropagation(); jId = e.pointerId; try { joy.setPointerCapture(jId); } catch (_) {} updateJoy(e.clientX, e.clientY); });
-      joy.addEventListener('pointermove', e => { if (e.pointerId !== jId) return; e.stopPropagation(); updateJoy(e.clientX, e.clientY); });
-      const endJoy = e => { if (e.pointerId !== jId) return; jId = null; knob.style.transform = ''; this.fp.joyX = 0; this.fp.joyY = 0; };
-      joy.addEventListener('pointerup', endJoy);
-      joy.addEventListener('pointercancel', endJoy);
+      const resetJoy = () => {
+        jId = null;
+        knob.style.transform = '';
+        joy.classList.remove('active', 'sprint');
+        joy.style.left = '';
+        joy.style.top = '';
+        joy.style.bottom = '';
+        this.fp.joyX = 0; this.fp.joyY = 0; this.fp.joySprint = false;
+      };
+      joyZone.addEventListener('pointerdown', e => {
+        if (this.fp.menuOpen || jId !== null) return;
+        e.stopPropagation(); e.preventDefault();
+        jId = e.pointerId;
+        try { joyZone.setPointerCapture(jId); } catch (_) {}
+        const zr = joyZone.getBoundingClientRect();
+        const half = joy.offsetWidth * 0.5 || 58;
+        const lx = Math.max(half + 6, Math.min(zr.width - half - 6, e.clientX - zr.left));
+        const ly = Math.max(half + 6, Math.min(zr.height - half - 6, e.clientY - zr.top));
+        originX = zr.left + lx;
+        originY = zr.top + ly;
+        joy.style.left = `${lx - half}px`;
+        joy.style.top = `${ly - half}px`;
+        joy.style.bottom = 'auto';
+        joy.classList.add('active');
+        updateJoy(e.clientX, e.clientY);
+      });
+      joyZone.addEventListener('pointermove', e => {
+        if (e.pointerId !== jId) return;
+        e.stopPropagation(); e.preventDefault();
+        updateJoy(e.clientX, e.clientY);
+      });
+      const endJoy = e => { if (e.pointerId !== jId) return; resetJoy(); };
+      joyZone.addEventListener('pointerup', endJoy);
+      joyZone.addEventListener('pointercancel', endJoy);
     }
+
+    // Mobile FP ergonomic right-thumb action buttons (hold-friendly jump/fly + crisp tap actions)
+    const bindMobBtn = (id, onDown, onUp) => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.addEventListener('pointerdown', e => {
+        e.stopPropagation(); e.preventDefault();
+        el.classList.add('pressed');
+        try { el.setPointerCapture(e.pointerId); } catch (_) {}
+        onDown?.();
+      });
+      const release = e => {
+        e.stopPropagation();
+        el.classList.remove('pressed');
+        onUp?.();
+      };
+      el.addEventListener('pointerup', release);
+      el.addEventListener('pointercancel', release);
+    };
+    bindMobBtn('fpMobPlace', () => this.fpPlaceAtCrosshair());
+    bindMobBtn('fpMobDelete', () => this.fpDeleteAtCrosshair());
+    bindMobBtn('fpMobRotate', () => rotateBrush());
+    bindMobBtn('fpMobJump', () => { this.fp.mobUp = true; this.fpJumpOrUp(); }, () => { this.fp.mobUp = false; });
+    bindMobBtn('fpMobDown', () => { this.fp.mobDown = true; }, () => { this.fp.mobDown = false; });
 
     window.addEventListener('keydown', e => {
       if (state.viewMode !== 'fp') return;
@@ -4184,7 +4353,7 @@ function setViewMode(mode, opts = {}) {
 
   document.getElementById('fpCrosshair')?.classList.toggle('show', mode === 'fp');
   document.getElementById('fpHotbar')?.classList.toggle('show', mode === 'fp');
-  document.getElementById('fpMobControls')?.classList.toggle('show', mode === 'fp' && (window.innerWidth <= 900 || 'ontouchstart' in window));
+  syncFpMobControls();
   document.getElementById('toolBar')?.classList.toggle('hidden', mode === 'fp');
   const mobPill = document.getElementById('mobSelPill');
   if (mobPill) mobPill.style.display = mode === 'fp' ? 'none' : '';
@@ -4198,11 +4367,15 @@ function setViewMode(mode, opts = {}) {
   else renderBlueprint();
 }
 function setTool(t) { state.tool = t; ['pan', 'place', 'select', 'erase'].forEach(k => document.getElementById(`tool-${k}`).classList.toggle('active', k === t)); }
+function syncFpMobControls() {
+  const showMob = state.viewMode === 'fp' && (window.innerWidth <= 900 || 'ontouchstart' in window || (navigator.maxTouchPoints || 0) > 0);
+  document.getElementById('fpMobControls')?.classList.toggle('show', showMob);
+}
 function rotateBrush() {
   state.brushRot = (state.brushRot + 1) % 4;
   document.getElementById('lblRot').textContent = `${state.brushRot * 90}°`;
   if (state.viewMode === '3d' && Raft3D.lastPointer) Raft3D.updateGhost(Raft3D.lastPointer.x, Raft3D.lastPointer.y);
-  else if (state.viewMode === 'fp') { renderFpHotbar(); Raft3D.updateFpCrosshair(true); }
+  else if (state.viewMode === 'fp') { renderFpHotbar(); Raft3D.updateFpBarUI(); Raft3D.updateFpCrosshair(true); }
 }
 function toggleRules() {
   state.rulesOn = !state.rulesOn;
@@ -5330,6 +5503,11 @@ window.RaftArchitectTests = {
       const ceilY = Raft3D.getCeilingHeightAt(wpUnder2F.wx, wpUnder2F.wz, 0);
       assert('1층 실내 천장(2층 바닥) 충돌 높이 감지', Math.abs(ceilY - FLOOR_H) < 0.05);
 
+      // Mobile floating joystick & ergonomic thumb-arc controls DOM verification
+      const joyZoneEl = document.getElementById('fpJoyZone');
+      const padIds = ['fpMobPlace', 'fpMobJump', 'fpMobDelete', 'fpMobRotate', 'fpMobDown'];
+      assert('모바일 플로팅 조이스틱 존(#fpJoyZone) 및 대형 원형 액션 버튼 5종 존재', !!(joyZoneEl && padIds.every(id => !!document.getElementById(id))));
+
       setViewMode(prevMode);
       assert('3D 뷰 복귀 시 전체화면 해제 및 카메라 FOV(44°) 복원', state.viewMode === prevMode && !document.body.classList.contains('fp-fullscreen') && (!Raft3D.camera || Raft3D.camera.fov === 44));
     });
@@ -5404,7 +5582,8 @@ window.onload = function () {
   if (typeof ResizeObserver !== 'undefined') {
     new ResizeObserver(() => {
       syncFloorPanelVisibility();
-      if (state.viewMode === '3d' || state.viewMode === 'fp') Raft3D.resize();
+      syncFpMobControls();
+      if (state.viewMode === '3d' || state.viewMode === 'fp') { Raft3D.resize(); if (state.viewMode === 'fp') Raft3D.updateFpBarUI(); }
       else if (state.viewMode === '2d') render2D();
       else renderBlueprint();
     }).observe(document.getElementById('viewport'));
