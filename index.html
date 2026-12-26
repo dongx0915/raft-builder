@@ -3,6 +3,13 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="Raft Architect" />
+<meta name="theme-color" content="#111111" />
+<link rel="manifest" href="./manifest.json" />
+<link rel="apple-touch-icon" href="./icons/anchor.png" />
 <title>래프트 건축 플래너 (Raft Architect)</title>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
 <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
@@ -49,6 +56,8 @@
     --thumb-bg: #222222;
     --safe-top: env(safe-area-inset-top, 0px);
     --safe-bot: env(safe-area-inset-bottom, 0px);
+    --safe-left: env(safe-area-inset-left, 0px);
+    --safe-right: env(safe-area-inset-right, 0px);
   }
 
   html.light {
@@ -569,7 +578,7 @@
   }
   .fp-mob-controls.show { display: block; }
   .fp-joy-zone {
-    position: absolute; left: 0; top: 56px; bottom: calc(76px + var(--safe-bot)); width: 46%;
+    position: absolute; left: var(--safe-left); top: calc(56px + var(--safe-top)); bottom: calc(76px + var(--safe-bot)); width: 46%;
     pointer-events: auto; touch-action: none; -webkit-tap-highlight-color: transparent;
   }
   .fp-joy {
@@ -604,7 +613,7 @@
     pointer-events: none; will-change: transform;
   }
   .fp-mob-pad {
-    position: absolute; right: 16px; bottom: calc(82px + var(--safe-bot));
+    position: absolute; right: calc(16px + var(--safe-right)); bottom: calc(82px + var(--safe-bot));
     width: 176px; height: 196px; pointer-events: none;
   }
   .fp-pad-btn {
@@ -662,8 +671,9 @@
   body.fp-fullscreen .panel-right,
   body.fp-fullscreen .mob-nav { display: none !important; }
   body.fp-fullscreen .viewport {
-    position: fixed; inset: 0; margin: 0; border-radius: 0; box-shadow: none; z-index: 45;
+    position: fixed; inset: 0; width: 100%; height: 100dvh; margin: 0; border-radius: 0; box-shadow: none; z-index: 45;
   }
+  body.fp-fullscreen .top-bar { top: calc(12px + var(--safe-top)); }
 
   /* First-Person Pause / Inventory / Sensitivity Overlay */
   .fp-menu-bg {
@@ -891,6 +901,11 @@
                 <div class="cat-pills" id="fpInvCats" style="padding:0;"></div>
               </div>
               <div class="fp-inv-grid" id="fpInvGrid"></div>
+            </div>
+
+            <div id="fpIosHint" class="room-warn-box" style="display:none;">
+              <strong>iOS Safari 전체화면 안내</strong><br/>
+              아이폰 Safari는 일반 탭에서 웹 전체화면 API를 제한합니다. 주소창 <b>가/AA → 도구 막대 가리기</b>를 누르거나, 하단 <b>공유(□↑) → 홈 화면에 추가</b>로 실행하시면 사파리 툴바 없는 100% 전체화면으로 이용하실 수 있습니다.
             </div>
 
             <div style="font-size:11px;color:var(--fg-subtle);text-align:center;">
@@ -3192,11 +3207,24 @@ const Raft3D = {
     if (vl) vl.textContent = `${s.toFixed(2)}x`;
     if (hd) hd.textContent = `${s.toFixed(2)}x`;
   },
+  isIOSNonStandalone() {
+    const ua = navigator.userAgent || '';
+    const isIOS = /iPhone|iPod/i.test(ua) || (/iPad/i.test(ua) && !document.documentElement.requestFullscreen);
+    const standalone = !!(window.navigator.standalone || window.matchMedia?.('(display-mode: standalone)')?.matches);
+    const hasFsApi = !!(document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen);
+    return isIOS && !standalone && !hasFsApi;
+  },
   requestBrowserFullscreen() {
     if (document.fullscreenElement || document.webkitFullscreenElement) return Promise.resolve();
     const el = document.documentElement;
     const fn = el.requestFullscreen || el.webkitRequestFullscreen;
-    if (!fn) return Promise.resolve();
+    if (!fn) {
+      if (this.isIOSNonStandalone() && !this.fp._iosHintShown) {
+        this.fp._iosHintShown = true;
+        showToast('iOS Safari: 주소창 AA→도구 막대 가리기 또는 홈 화면에 추가로 전체화면 지원');
+      }
+      return Promise.resolve();
+    }
     try {
       const p = fn.call(el);
       return (p && typeof p.then === 'function') ? p.catch(() => {}) : Promise.resolve();
@@ -3341,6 +3369,8 @@ const Raft3D = {
     if (mobDownBtn) mobDownBtn.classList.toggle('show', this.fp.fly);
     const mobRotLbl = document.getElementById('fpMobRotLbl');
     if (mobRotLbl) mobRotLbl.textContent = `${state.brushRot * 90}°`;
+    const iosHint = document.getElementById('fpIosHint');
+    if (iosHint) iosHint.style.display = this.isIOSNonStandalone() ? 'block' : 'none';
     this.syncSensitivityUI();
   },
   fpStep(dt) {
@@ -5587,6 +5617,13 @@ window.onload = function () {
       else if (state.viewMode === '2d') render2D();
       else renderBlueprint();
     }).observe(document.getElementById('viewport'));
+  }
+  if (window.visualViewport) {
+    window.visualViewport.addEventListener('resize', () => {
+      if (state.viewMode === '3d' || state.viewMode === 'fp') Raft3D.resize();
+      else if (state.viewMode === '2d') render2D();
+      else renderBlueprint();
+    });
   }
 };
 function renderThemeIcon() {

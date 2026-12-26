@@ -1,0 +1,19 @@
+{
+  "name": "래프트 건축 플래너 (Raft Architect)",
+  "short_name": "Raft Architect",
+  "description": "Raft 2D/3D/1인칭 실시간 뗏목 건축 플래너",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#111111",
+  "theme_color": "#111111",
+  "icons": [
+    {
+      "src": "./icons/anchor.png",
+      "sizes": "128x128",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
