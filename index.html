@@ -325,7 +325,7 @@
   }
   .item-name { font-size: 12px; font-weight: 500; line-height: 1.25; color: var(--fg-strong); word-break: keep-all; }
   .item-size {
-    position: absolute; top: 7px; right: 8px; font-size: 10px; font-weight: 500;
+    position: absolute; top: 9px; right: 10px; font-size: 10px; font-weight: 500;
     color: var(--fg-subtle); padding: 0; background: transparent;
   }
   .rule-tag {
@@ -691,18 +691,19 @@
   .fp-hotbar::-webkit-scrollbar { display: none; }
   .fp-hotbar.show { display: flex; }
   .fp-slot {
-    position: relative; width: 44px; height: 44px; border-radius: 13px; flex: 0 0 44px;
+    position: relative; width: 44px; height: 44px; border-radius: 10px; flex: 0 0 44px;
     background: var(--subtle); box-shadow: var(--shadow-card);
     display: flex; align-items: center; justify-content: center; transition: 0.12s;
   }
   .fp-slot:hover { background: var(--raised); }
-  .fp-slot.active { background: var(--select-soft); box-shadow: 0 0 0 1.5px var(--select); }
-  .fp-slot img { width: 32px; height: 32px; object-fit: contain; pointer-events: none; }
+  .fp-slot.active { background: var(--surface); box-shadow: inset 0 0 0 1.5px rgba(255,255,255,0.72); }
+  html.light .fp-slot.active { background: var(--select-soft); box-shadow: inset 0 0 0 1.5px var(--select); }
+  .fp-slot img { width: 30px; height: 30px; object-fit: contain; pointer-events: none; }
   .fp-slot-num {
-    position: absolute; top: 3px; left: 5px; font-size: 9px; font-weight: 600;
+    position: absolute; top: 5px; left: 6px; font-size: 9.5px; font-weight: 500;
     color: var(--fg-subtle); line-height: 1; font-variant-numeric: tabular-nums;
   }
-  .fp-slot.active .fp-slot-num { color: var(--cyan); }
+  .fp-slot.active .fp-slot-num { color: var(--fg-strong); }
   .fp-mob-controls {
     display: none; position: absolute; inset: 0; z-index: 17; pointer-events: none;
     user-select: none; -webkit-user-select: none;
@@ -858,10 +859,11 @@
     display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); gap: 7px;
   }
   .fp-inv-slot {
-    position: relative; aspect-ratio: 1; border-radius: 12px; background: var(--subtle);
-    box-shadow: inset 0 0 0 1px var(--hairline); display: flex; flex-direction: column; align-items: center; justify-content: center;
-    padding: 6px 4px 5px; gap: 3px; transition: background 0.12s, box-shadow 0.12s;
+    position: relative; aspect-ratio: 1; border-radius: 10px; background: var(--subtle);
+    box-shadow: inset 0 0 0 1px var(--hairline); display: flex; flex-direction: column; align-items: center; justify-content: flex-end;
+    padding: 16px 6px 8px; gap: 4px; transition: background 0.12s, box-shadow 0.12s;
   }
+  .fp-inv-slot .fp-slot-num { top: 7px; left: 8px; font-size: 10px; font-weight: 500; }
   .fp-inv-slot:hover { background: var(--surface); box-shadow: inset 0 0 0 1px var(--ring); }
   .fp-inv-slot.editing {
     background: var(--surface);
@@ -871,8 +873,8 @@
     background: var(--select-soft);
     box-shadow: inset 0 0 0 1.5px var(--select);
   }
-  .fp-inv-slot img { width: 30px; height: 30px; object-fit: contain; pointer-events: none; }
-  .fp-inv-slot-name { font-size: 9.5px; font-weight: 500; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+  .fp-inv-slot img { width: 28px; height: 28px; object-fit: contain; pointer-events: none; }
+  .fp-inv-slot-name { font-size: 10px; font-weight: 500; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; line-height: 1.2; }
   .fp-inv-slot.editing .fp-inv-slot-name { color: var(--fg-strong); }
   .fp-inv-slot.editing .fp-slot-num { color: var(--fg-strong); }
   .fp-inv-grid {
@@ -1012,8 +1014,8 @@
       <button class="btn sm desk-only" onclick="openSaveModal()">저장/불러오기</button>
       <button class="btn sm desk-only" onclick="openTestModal()">테스트</button>
       <button class="theme-toggle" id="btnTheme" title="다크 / 라이트 전환" onclick="toggleStudioTheme()"></button>
-      <button class="btn sm cyan" id="btnRoomSave" onclick="RoomManager.saveRoomNow()" style="display:none;gap:5px;"><span class="room-dot" id="hdrSaveDot" style="display:none;"></span><span>방 저장</span></button>
-      <button class="btn sm" id="btnRoom" onclick="openRoomModal()" style="gap:5px;"><span class="room-dot" id="hdrRoomDot"></span><span id="hdrRoomLabel">멀티 방</span></button>
+      <button class="btn sm cyan" id="btnRoomSave" onclick="RoomManager.saveRoomNow()" style="display:none;gap:5px;"><span class="room-dot" id="hdrSaveDot" style="display:none;"></span><span>저장</span></button>
+      <button class="btn sm" id="btnRoom" onclick="openRoomModal()" style="gap:5px;"><span class="room-dot" id="hdrRoomDot"></span><span id="hdrRoomLabel">방</span></button>
       <button class="btn icon-only mob-only" onclick="openModal('moreModal')" aria-label="더보기"><span class="ui-ico" data-ico="more"></span></button>
     </div>
   </header>
@@ -1022,14 +1024,14 @@
     <!-- Left Catalog -->
     <aside class="panel-left" id="panelCatalog">
       <div class="sheet-head">
-        <strong style="font-size:13px;">아이템 카탈로그</strong>
+        <strong style="font-size:13px;">아이템</strong>
         <div style="display:flex;gap:6px;">
           <button class="btn sm" id="btnExpandCat" onclick="toggleSheetExpand('panelCatalog','btnExpandCat')">크게 보기</button>
           <button class="btn sm" onclick="closeSheets()">닫기</button>
         </div>
       </div>
       <div class="panel-head">
-        <span>아이템 카탈로그</span>
+        <span>아이템</span>
         <span id="catCount">0</span>
       </div>
       <div class="search-wrap">
@@ -1085,12 +1087,12 @@
         <div class="fp-menu-card">
           <div class="fp-menu-hdr">
             <div class="modal-hdr-left">
-              <strong style="font-size:15px;font-weight:600;color:var(--fg-strong);letter-spacing:-0.02em;">1인칭 인벤토리 및 설정</strong>
-              <span class="glb-pill" id="fpMenuModeBadge">걷기 모드</span>
+              <strong style="font-size:15px;font-weight:600;color:var(--fg-strong);letter-spacing:-0.02em;">인벤토리 및 설정</strong>
+              <span class="glb-pill" id="fpMenuModeBadge">걷기</span>
             </div>
             <div style="display:flex;gap:6px;flex-wrap:wrap;">
               <button class="btn sm ghost" onclick="setViewMode('3d')">3D 뷰로 나가기</button>
-              <button class="btn sm active" onclick="Raft3D.resumeFpFromMenu()">계속 건축하기</button>
+              <button class="btn sm active" onclick="Raft3D.resumeFpFromMenu()">계속하기</button>
             </div>
           </div>
           <div class="fp-menu-body">
@@ -1102,8 +1104,8 @@
               </div>
               <div style="display:flex;gap:6px;flex-wrap:wrap;">
                 <button class="btn sm" id="btnFpFlyMenu" onclick="Raft3D.toggleFpFly()">걷기 (F)</button>
-                <button class="btn sm" onclick="Raft3D.spawnFpOnRaft();showToast('뗏목 위로 복귀했습니다.')">스폰 복귀</button>
-                <button class="btn sm" id="btnFpRoomSave" style="display:none;" onclick="RoomManager.saveRoomNow()">방 저장</button>
+                <button class="btn sm" onclick="Raft3D.spawnFpOnRaft();showToast('시작 위치로 돌아왔습니다.')">위치 초기화</button>
+                <button class="btn sm" id="btnFpRoomSave" style="display:none;" onclick="RoomManager.saveRoomNow()">저장</button>
               </div>
             </div>
 
@@ -1111,11 +1113,11 @@
               <div class="fp-sec-hdr">
                 <div class="fp-sec-title">
                   <span>단축 슬롯</span>
-                  <span class="glb-pill" id="fpEditSlotLabel">1번 칸 편집 중</span>
+                  <span class="glb-pill" id="fpEditSlotLabel">1번 슬롯</span>
                 </div>
-                <button class="btn sm ghost" onclick="resetFpHotbar()">기본값 복원</button>
+                <button class="btn sm ghost" onclick="resetFpHotbar()">초기화</button>
               </div>
-              <div class="fp-sec-hint">칸을 선택한 뒤 아래 자재를 클릭해 배치하세요. 건축 중 숫자키 1~9 또는 마우스 휠로 교체합니다.</div>
+              <div class="fp-sec-hint">슬롯을 선택한 뒤 아래 자재를 눌러 지정하세요.</div>
               <div class="fp-inv-slots" id="fpInvSlots"></div>
             </div>
 
@@ -1242,15 +1244,15 @@
 
       <div class="card-sec" id="secFloors">
         <div class="sec-title">
-          <span>편집 층 선택</span>
-          <span id="lblCurFloor" style="color:var(--muted);">1층 편집 중</span>
+          <span>층 선택</span>
+          <span id="lblCurFloor" style="color:var(--muted);">1층</span>
         </div>
         <div class="floor-grid" id="floorGrid"></div>
       </div>
 
       <div class="card-sec" id="secInspector">
         <div class="sec-title">
-          <span>선택 항목 인스펙터</span>
+          <span>선택 항목</span>
           <span id="inspCoord" style="color:var(--muted);">-</span>
         </div>
         <div id="inspBody" style="font-size:12px;color:var(--muted);">캔버스에서 아이템을 클릭해 선택하세요.</div>
@@ -1258,7 +1260,7 @@
 
       <div class="card-sec grow" id="secBOM">
         <div class="sec-title">
-          <span>필요 재료 (BOM)</span>
+          <span>필요 재료</span>
           <div style="display:flex;align-items:center;gap:5px;">
             <div class="bom-seg">
               <button class="btn sm active" id="bomAllBtn" onclick="setBomScope('all')">전체</button>
@@ -1293,14 +1295,14 @@
   <div class="modal-box" style="max-width:340px;">
     <div class="modal-hdr"><span>설정 및 도구</span><button class="btn sm ghost" onclick="closeModal('moreModal')">닫기</button></div>
     <div class="modal-body modal-body-stack">
-      <button class="btn primary" onclick="closeModal('moreModal');openRoomModal()">멀티 방 목록</button>
-      <button class="btn" onclick="closeModal('moreModal');openGlbModal()">3D 모델(GLB) 관리</button>
-      <button class="btn" onclick="closeModal('moreModal');openSpecModal()">전체 아이템 규격표</button>
-      <button class="btn" id="btnRuleMob" onclick="toggleRules()">래프트 배치 규칙: ON</button>
-      <button class="btn" onclick="loadSampleRaft();closeModal('moreModal')">2층 샘플 뗏목 불러오기</button>
-      <button class="btn" onclick="closeModal('moreModal');openSaveModal()">저장 / JSON 불러오기</button>
-      <button class="btn" onclick="closeModal('moreModal');openTestModal()">회귀 테스트 실행</button>
-      <button class="btn danger-ghost" onclick="clearAllFloors();closeModal('moreModal')">전체 초기화</button>
+      <button class="btn primary" onclick="closeModal('moreModal');openRoomModal()">방 목록</button>
+      <button class="btn" onclick="closeModal('moreModal');openGlbModal()">3D 모델(GLB)</button>
+      <button class="btn" onclick="closeModal('moreModal');openSpecModal()">규격표</button>
+      <button class="btn" id="btnRuleMob" onclick="toggleRules()">배치 규칙: ON</button>
+      <button class="btn" onclick="loadSampleRaft();closeModal('moreModal')">샘플 불러오기</button>
+      <button class="btn" onclick="closeModal('moreModal');openSaveModal()">저장 / 불러오기</button>
+      <button class="btn" onclick="closeModal('moreModal');openTestModal()">테스트</button>
+      <button class="btn danger-ghost" onclick="clearAllFloors();closeModal('moreModal')">전체 비우기</button>
     </div>
   </div>
 </div>
@@ -1308,7 +1310,7 @@
 <!-- Spec Table Modal -->
 <div class="modal-bg" id="specModal" onclick="if(event.target===this)closeModal('specModal')">
   <div class="modal-box" style="max-width:720px;">
-    <div class="modal-hdr"><span>아이템 규격 및 설치 규칙표</span><button class="btn sm ghost" onclick="closeModal('specModal')">닫기</button></div>
+    <div class="modal-hdr"><span>아이템 규격표</span><button class="btn sm ghost" onclick="closeModal('specModal')">닫기</button></div>
     <div class="modal-body modal-body-stack">
       <input type="text" id="specSearch" class="room-input" placeholder="규격표 검색 (닻, 엔진, 바다, 2층...)" oninput="renderSpecTable()" />
       <div style="overflow:auto;max-height:58dvh;">
@@ -1324,22 +1326,22 @@
 <!-- GLB Manager Modal -->
 <div class="modal-bg" id="glbModal" onclick="if(event.target===this)closeModal('glbModal')">
   <div class="modal-box" style="max-width:620px;">
-    <div class="modal-hdr"><span>3D 모델 (.GLB) 관리</span><button class="btn sm ghost" onclick="closeModal('glbModal')">닫기</button></div>
+    <div class="modal-hdr"><span>3D 모델 (.GLB)</span><button class="btn sm ghost" onclick="closeModal('glbModal')">닫기</button></div>
     <div class="modal-body modal-body-stack">
       <div class="glb-zone" onclick="document.getElementById('glbFileInput').click()">
-        <div style="font-size:13px;font-weight:600;color:var(--fg-strong);margin-bottom:4px;">.GLB 파일 드래그 또는 클릭해서 선택</div>
-        <div style="font-size:11.5px;color:var(--muted);">예: <code>engine.glb</code>, <code>anchor.glb</code>, <code>purifier_elec.glb</code> (브라우저에 영구 저장)</div>
+        <div style="font-size:13px;font-weight:600;color:var(--fg-strong);margin-bottom:4px;">.GLB 파일 드래그 또는 선택</div>
+        <div style="font-size:11.5px;color:var(--muted);">예: <code>engine.glb</code>, <code>anchor.glb</code>, <code>purifier_elec.glb</code></div>
         <input type="file" id="glbFileInput" accept=".glb,.gltf" multiple hidden onchange="GlbManager.handleFiles(this.files);this.value='';" />
       </div>
       <div class="file-action-bar">
-        <span id="glbSummaryBadge" style="font-size:12px;font-weight:600;color:var(--fg-strong);">적용된 GLB 모델: 0개</span>
+        <span id="glbSummaryBadge" style="font-size:12px;font-weight:600;color:var(--fg-strong);">0 / 58 적용됨</span>
         <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
           <label style="display:inline-flex;align-items:center;gap:5px;font-size:11.5px;color:var(--muted);cursor:pointer;">
-            <input type="checkbox" id="glbAutoLoadChk" onchange="GlbManager.setAutoLoadStatic(this.checked)" /> 시작 시 자동 로드
+            <input type="checkbox" id="glbAutoLoadChk" onchange="GlbManager.setAutoLoadStatic(this.checked)" /> 자동 불러오기
           </label>
           <button class="btn sm" onclick="GlbManager.loadFromStaticFolder(false)">다시 불러오기</button>
           <button class="btn sm ghost" onclick="GlbManager.copyMappingTable()">매핑표 복사</button>
-          <button class="btn sm danger-ghost" onclick="GlbManager.clearAll()">전체 초기화</button>
+          <button class="btn sm danger-ghost" onclick="GlbManager.clearAll()">초기화</button>
         </div>
       </div>
       <div id="glbUnmatchedWrap" style="display:none;"></div>
@@ -1353,7 +1355,7 @@
   <div class="modal-box" style="max-width:540px;">
     <div class="modal-hdr">
       <div class="modal-hdr-left">
-        <span id="roomModalTitle">멀티 방 목록</span>
+        <span id="roomModalTitle">방 목록</span>
         <span id="roomModalMeta" style="display:inline-flex;align-items:center;gap:6px;"></span>
       </div>
       <button class="btn sm ghost" onclick="closeModal('roomModal')">닫기</button>
@@ -1366,10 +1368,10 @@
 <!-- Save / Load Modal -->
 <div class="modal-bg" id="saveModal" onclick="if(event.target===this)closeModal('saveModal')">
   <div class="modal-box">
-    <div class="modal-hdr"><span>설계도 저장 및 불러오기</span><button class="btn sm ghost" onclick="closeModal('saveModal')">닫기</button></div>
+    <div class="modal-hdr"><span>저장 / 불러오기</span><button class="btn sm ghost" onclick="closeModal('saveModal')">닫기</button></div>
     <div class="modal-body modal-body-stack">
       <div class="file-action-bar">
-        <div style="font-size:12px;color:var(--muted);">JSON 파일로 백업하거나 설계도를 바로 열 수 있습니다.</div>
+        <div style="font-size:12px;color:var(--muted);">JSON 파일로 백업하거나 불러올 수 있습니다.</div>
         <div style="display:flex;gap:6px;flex-wrap:wrap;">
           <button class="btn sm primary" onclick="downloadJSONFile()">JSON 다운로드</button>
           <label class="btn sm" style="cursor:pointer;">JSON 열기<input type="file" accept=".json,application/json" hidden onchange="importJSONFile(this.files[0]);this.value='';" /></label>
@@ -2186,7 +2188,7 @@ const GlbManager = {
     const btn = document.getElementById('btnGlb');
     if (btn) btn.textContent = n ? `3D 모델(${n})` : '3D 모델(GLB)';
     const sum = document.getElementById('glbSummaryBadge');
-    if (sum) sum.textContent = `적용된 GLB 모델: ${n} / ${ITEMS.length}개`;
+    if (sum) sum.textContent = `${n} / ${ITEMS.length} 적용됨`;
   },
   renderModal() {
     this.updateBadge();
@@ -2422,7 +2424,7 @@ function renderFpInventory() {
   const catsEl = document.getElementById('fpInvCats');
   const lblEl = document.getElementById('fpEditSlotLabel');
   if (!slotsEl || !gridEl) return;
-  if (lblEl) lblEl.textContent = `${fpEditSlot + 1}번 칸 편집 중`;
+  if (lblEl) lblEl.textContent = `${fpEditSlot + 1}번 슬롯`;
 
   slotsEl.innerHTML = FP_HOTBAR.map((id, i) => {
     const it = ITEM_MAP[id] || ITEM_MAP[DEFAULT_FP_HOTBAR[i]];
@@ -3664,7 +3666,7 @@ const Raft3D = {
     const flyMenuBtn = document.getElementById('btnFpFlyMenu');
     if (flyMenuBtn) { flyMenuBtn.textContent = flyText; flyMenuBtn.classList.toggle('active', this.fp.fly); }
     const modeBadge = document.getElementById('fpMenuModeBadge');
-    if (modeBadge) modeBadge.textContent = this.fp.fly ? '비행 모드' : '걷기 모드';
+    if (modeBadge) modeBadge.textContent = this.fp.fly ? '비행' : '걷기';
     const saveBtn = document.getElementById('btnFpRoomSave');
     if (saveBtn) saveBtn.style.display = (typeof RoomManager !== 'undefined' && RoomManager.roomId && RoomManager.canEdit()) ? '' : 'none';
     const mobJumpLbl = document.getElementById('fpMobJumpLbl');
@@ -4074,7 +4076,7 @@ const Raft3D = {
       return;
     }
     if (typeof RoomManager !== 'undefined' && !RoomManager.canEdit()) {
-      if (badge) { badge.textContent = '구경 전용'; badge.style.color = 'var(--amber)'; }
+      if (badge) { badge.textContent = '읽기 전용'; badge.style.color = 'var(--amber)'; }
       return;
     }
     const item = ITEM_MAP[state.brushId];
@@ -4926,8 +4928,8 @@ function toggleRules() {
   state.rulesOn = !state.rulesOn;
   const b = document.getElementById('btnRule');
   b.textContent = state.rulesOn ? '규칙 ON' : '규칙 OFF'; b.classList.toggle('active', state.rulesOn);
-  document.getElementById('btnRuleMob').textContent = `래프트 배치 규칙: ${state.rulesOn ? 'ON' : 'OFF'}`;
-  showToast(state.rulesOn ? '래프트 배치 규칙 ON' : '자유 배치 모드');
+  document.getElementById('btnRuleMob').textContent = `배치 규칙: ${state.rulesOn ? 'ON' : 'OFF'}`;
+  showToast(state.rulesOn ? '배치 규칙 ON' : '자유 배치 모드');
 }
 function setMaxVisibleFloor(v) { state.maxVisFloor = Number(v); document.getElementById('lblMaxFloor').textContent = `${v}F`; Raft3D.rebuildScene(); }
 function setCurFloor(f) {
@@ -4964,7 +4966,7 @@ function renderMobileSelectedBadge() {
   document.getElementById('mobSelName').textContent = `${it.name} (${it.w}×${it.h})`;
 }
 function renderFloors() {
-  document.getElementById('lblCurFloor').textContent = `${state.curFloor + 1}층 편집 중`;
+  document.getElementById('lblCurFloor').textContent = `${state.curFloor + 1}층`;
   document.getElementById('floorGrid').innerHTML = [0,1,2,3,4,5].map(f => `<button class="floor-btn ${state.curFloor === f ? 'active' : ''}" onclick="setCurFloor(${f})">${f + 1}F</button>`).join('');
 }
 function renderInspector() {
@@ -5031,7 +5033,7 @@ function openMobileSheet(which) {
     document.getElementById('secFloors').style.display = (which === 'floors' && state.viewMode !== '3d' && state.viewMode !== 'fp') ? 'block' : 'none';
     document.getElementById('secInspector').style.display = which === 'floors' ? 'block' : 'none';
     document.getElementById('secBOM').style.display = which === 'bom' ? 'flex' : 'none';
-    document.getElementById('rightSheetTitle').textContent = which === 'floors' ? (state.viewMode === '3d' ? '선택 인스펙터' : '층 관리 & 인스펙터') : '필요 재료 (BOM)';
+    document.getElementById('rightSheetTitle').textContent = which === 'floors' ? (state.viewMode === '3d' ? '선택 항목' : '층 관리') : '필요 재료';
   }
 }
 function closeSheets() {
@@ -5351,7 +5353,7 @@ const RoomManager = {
       return;
     }
     if (!list.length) {
-      el.innerHTML = `<div class="lobby-empty">${this.lobbySearch ? '검색 조건에 맞는 방이 없습니다.' : (this.roomId ? '열려 있는 다른 방이 없습니다.' : '아직 열린 방이 없습니다. 아래에서 첫 번째 방을 만들어 보세요!')}</div>`;
+      el.innerHTML = `<div class="lobby-empty">${this.lobbySearch ? '검색 결과가 없습니다.' : (this.roomId ? '다른 방이 없습니다.' : '열린 방이 없습니다.')}</div>`;
       return;
     }
     el.innerHTML = list.map(r => {
@@ -5609,7 +5611,7 @@ const RoomManager = {
     this.updateHeaderUI();
     this.startLobbyWatch();
     this.renderModal();
-    showToast('방에서 나와 내 개인 맵 빌더로 돌아왔습니다.');
+    showToast('방에서 나왔습니다.');
   },
 
   onLocalChange() {
@@ -5698,14 +5700,14 @@ const RoomManager = {
     if (!dot || !lbl) return;
     if (!this.roomId) {
       dot.className = 'room-dot';
-      lbl.textContent = '멀티 방';
+      lbl.textContent = '방';
       if (saveBtn) saveBtn.style.display = 'none';
       return;
     }
     const cnt = Math.max(1, Object.keys(this.members).length);
     const editable = this.canEdit();
     dot.className = 'room-dot';
-    lbl.textContent = editable ? `${this.roomId} (${cnt}명)` : `${this.roomId} (구경)`;
+    lbl.textContent = editable ? `${this.roomId} (${cnt}명)` : `${this.roomId} (읽기)`;
     if (saveBtn) {
       saveBtn.style.display = editable ? 'inline-flex' : 'none';
       if (saveDot) {
@@ -5728,19 +5730,19 @@ const RoomManager = {
       const memberList = Object.entries(this.members);
       titleEl.textContent = `${this.meta.title || this.roomId}`;
       if (metaEl) {
-        metaEl.innerHTML = `<span class="glb-pill">${esc(this.roomId)}</span><span class="glb-pill ${editable ? 'loaded' : 'lock'}">${editable ? '동시 편집' : '구경 전용'}</span>`;
+        metaEl.innerHTML = `<span class="glb-pill">${esc(this.roomId)}</span><span class="glb-pill ${editable ? 'loaded' : 'lock'}">${editable ? '편집 가능' : '읽기 전용'}</span>`;
       }
       if (ftrEl) {
         ftrEl.style.display = 'flex';
-        ftrEl.innerHTML = `<button class="btn sm danger-ghost" onclick="RoomManager.leaveRoom()">방 나가기 (내 개인 맵으로)</button>`;
+        ftrEl.innerHTML = `<button class="btn sm danger-ghost" onclick="RoomManager.leaveRoom()">방 나가기</button>`;
       }
       body.innerHTML = `
         <div class="room-card">
           <div class="room-card-title"><span>초대 링크</span></div>
           <div class="room-row">
             <input class="room-input" readonly value="${esc(this.getShareUrl())}" onclick="this.select()" />
-            <button class="btn sm" onclick="copyTextFallback(RoomManager.roomId,'방 ID가 복사되었습니다!')">ID 복사</button>
-            <button class="btn sm primary" onclick="copyTextFallback(RoomManager.getShareUrl(),'방 공유 링크가 복사되었습니다!')">링크 복사</button>
+            <button class="btn sm" onclick="copyTextFallback(RoomManager.roomId,'방 ID가 복사되었습니다.')">ID 복사</button>
+            <button class="btn sm primary" onclick="copyTextFallback(RoomManager.getShareUrl(),'초대 링크가 복사되었습니다.')">링크 복사</button>
           </div>
           <div class="room-meta-line">
             <span>마지막 저장</span>
@@ -5752,7 +5754,7 @@ const RoomManager = {
         <div class="room-card">
           <div class="room-card-title">
             <span>참가자</span>
-            <span style="font-size:11.5px;color:var(--muted);font-weight:400;">${memberList.length || 1}명 접속 중</span>
+            <span style="font-size:11.5px;color:var(--muted);font-weight:400;">${memberList.length || 1}명</span>
           </div>
           <div class="room-members">
             ${(memberList.length ? memberList : [[this.clientId, { name: this.nickname, color: this.color, role: editable ? 'editor' : 'viewer', mode: state.viewMode }]]).map(([cid, m]) => `
@@ -5760,13 +5762,13 @@ const RoomManager = {
                 <span class="member-swatch" style="background:${esc(m.color || '#a1a1aa')};"></span>
                 <span>${esc(m.name || '항해사')}${cid === this.clientId ? ' (나)' : ''}</span>
                 ${(m.mode === 'fp' || m.mode === '3d') ? `<span class="member-role-tag">${m.mode === 'fp' ? '1인칭' : '3D'}</span>` : ''}
-                ${m.role === 'viewer' ? '<span class="member-role-tag" style="color:var(--amber);">구경</span>' : ''}
+                ${m.role === 'viewer' ? '<span class="member-role-tag" style="color:var(--amber);">읽기</span>' : ''}
               </span>
             `).join('')}
           </div>
           <div class="room-row" style="padding-top:4px;">
-            <input class="room-input" id="roomNickInActive" value="${esc(this.nickname)}" placeholder="내 닉네임" maxlength="24" />
-            <button class="btn sm" onclick="RoomManager.setNickname(document.getElementById('roomNickInActive').value);showToast('닉네임이 변경되었습니다.')">닉네임 변경</button>
+            <input class="room-input" id="roomNickInActive" value="${esc(this.nickname)}" placeholder="닉네임" maxlength="24" />
+            <button class="btn sm" onclick="RoomManager.setNickname(document.getElementById('roomNickInActive').value);showToast('닉네임을 변경했습니다.')">변경</button>
           </div>
         </div>
 
@@ -5774,22 +5776,22 @@ const RoomManager = {
         <div class="room-card">
           <div class="room-lock-callout">
             <div class="room-card-title">
-              <span>편집 잠금 해제</span>
+              <span>편집 잠금</span>
               <span class="glb-pill lock">비밀번호 필요</span>
             </div>
-            <div class="room-card-sub">비밀번호가 설정된 방입니다. 비밀번호를 입력하면 바로 함께 건축할 수 있습니다.</div>
+            <div class="room-card-sub">비밀번호를 입력하면 바로 함께 편집할 수 있습니다.</div>
             <div class="room-row">
-              <input class="room-input" id="roomUnlockPw" type="password" autocomplete="off" placeholder="방 비밀번호 입력" onkeydown="if(event.key==='Enter')RoomManager.unlockWithPassword(this.value)" />
-              <button class="btn sm" onclick="RoomManager.unlockWithPassword(document.getElementById('roomUnlockPw').value)">잠금 해제</button>
+              <input class="room-input" id="roomUnlockPw" type="password" autocomplete="off" placeholder="비밀번호 입력" onkeydown="if(event.key==='Enter')RoomManager.unlockWithPassword(this.value)" />
+              <button class="btn sm" onclick="RoomManager.unlockWithPassword(document.getElementById('roomUnlockPw').value)">해제</button>
             </div>
           </div>
         </div>` : `
         <div class="room-card">
-          <div class="room-card-title"><span>클라우드 저장</span></div>
+          <div class="room-card-title"><span>저장</span></div>
           <div class="room-row" style="justify-content:space-between;">
             <label style="display:inline-flex;align-items:center;gap:8px;font-size:12px;color:var(--fg-body);cursor:pointer;">
               <input type="checkbox" ${this.autoSave ? 'checked' : ''} onchange="RoomManager.setAutoSave(this.checked)" />
-              자동 저장 및 실시간 동기화
+              자동 저장
             </label>
             <div style="display:flex;gap:6px;">
               <button class="btn sm" onclick="downloadJSONFile()">JSON 백업</button>
@@ -5797,17 +5799,17 @@ const RoomManager = {
             </div>
           </div>
           <details style="padding-top:4px;">
-            <summary style="cursor:pointer;font-size:11.5px;color:var(--muted);">편집 비밀번호 설정 (선택)</summary>
+            <summary style="cursor:pointer;font-size:11.5px;color:var(--muted);">비밀번호 설정</summary>
             <div class="room-row" style="margin-top:10px;">
-              <input class="room-input" id="roomNewPw" type="password" autocomplete="new-password" placeholder="${this.meta.passHash ? '비워두고 저장하면 누구나 건축 가능으로 해제' : '비밀번호 입력 시 다른 사용자는 구경만 가능'}" />
-              <button class="btn sm" onclick="RoomManager.updateRoomPassword(document.getElementById('roomNewPw').value)">비밀번호 ${this.meta.passHash ? '변경/해제' : '설정'}</button>
+              <input class="room-input" id="roomNewPw" type="password" autocomplete="new-password" placeholder="${this.meta.passHash ? '비워두고 적용하면 잠금 해제' : '비밀번호 입력'}" />
+              <button class="btn sm" onclick="RoomManager.updateRoomPassword(document.getElementById('roomNewPw').value)">${this.meta.passHash ? '적용' : '설정'}</button>
             </div>
           </details>
         </div>`}
 
         <div class="room-card">
           <div class="room-card-title">
-            <span>다른 방으로 이동</span>
+            <span>다른 방</span>
             <span id="roomLobbyCount" style="font-size:11.5px;color:var(--muted);font-weight:400;"></span>
           </div>
           <div class="lobby-list" id="roomLobbyListWrap"></div>
@@ -5817,8 +5819,8 @@ const RoomManager = {
       return;
     }
 
-    titleEl.textContent = '멀티 방 목록';
-    if (metaEl) metaEl.innerHTML = `<span class="glb-pill">내 개인 맵</span>`;
+    titleEl.textContent = '방 목록';
+    if (metaEl) metaEl.innerHTML = '';
     if (ftrEl) { ftrEl.style.display = 'none'; ftrEl.innerHTML = ''; }
     const configured = this.isConfigured();
     const recents = this.getRecentRooms();
@@ -5836,50 +5838,50 @@ const RoomManager = {
       </div>` : ''}
 
       <div class="room-card">
-        <div class="room-card-title"><span>내 닉네임</span></div>
+        <div class="room-card-title"><span>닉네임</span></div>
         <div class="room-row">
-          <input class="room-input" id="roomNickInput" value="${esc(this.nickname)}" placeholder="3D 및 1인칭 캐릭터 위에 표시될 닉네임" maxlength="24" onchange="RoomManager.setNickname(this.value)" />
+          <input class="room-input" id="roomNickInput" value="${esc(this.nickname)}" placeholder="표시할 닉네임" maxlength="24" onchange="RoomManager.setNickname(this.value)" />
         </div>
       </div>
 
       <div class="room-card">
         <div class="room-card-title">
-          <span>열린 방 목록</span>
+          <span>열린 방</span>
           <span id="roomLobbyCount" style="font-size:11.5px;color:var(--muted);font-weight:400;">불러오는 중...</span>
         </div>
         <div class="room-row">
-          <input class="room-input" id="roomLobbySearch" value="${esc(this.lobbySearch)}" placeholder="방 이름, 방 ID, 방장 검색..." oninput="RoomManager.lobbySearch=this.value;RoomManager.renderLobbyListOnly()" />
+          <input class="room-input" id="roomLobbySearch" value="${esc(this.lobbySearch)}" placeholder="방 이름, ID, 방장 검색" oninput="RoomManager.lobbySearch=this.value;RoomManager.renderLobbyListOnly()" />
         </div>
         <div class="lobby-list" id="roomLobbyListWrap"></div>
       </div>
 
       <div class="room-card">
         <div class="room-card-title">
-          <span>새 방 만들기</span>
-          <span style="font-size:11.5px;color:var(--muted);font-weight:400;">입장한 누구나 함께 건축 가능</span>
+          <span>방 만들기</span>
+          <span style="font-size:11.5px;color:var(--muted);font-weight:400;">누구나 편집 가능</span>
         </div>
         <div class="room-row">
-          <input class="room-input" id="roomCreateTitle" placeholder="방 이름 (예: 우리 래프트 2층 기지)" maxlength="60" onkeydown="if(event.key==='Enter'){RoomManager.setNickname(document.getElementById('roomNickInput').value);RoomManager.createRoom(this.value,'');}" />
-          <button class="btn sm primary" ${configured ? '' : 'disabled style="opacity:0.5;cursor:not-allowed;"'} onclick="RoomManager.setNickname(document.getElementById('roomNickInput').value);RoomManager.createRoom(document.getElementById('roomCreateTitle').value,'')">방 만들기</button>
+          <input class="room-input" id="roomCreateTitle" placeholder="방 이름" maxlength="60" onkeydown="if(event.key==='Enter'){RoomManager.setNickname(document.getElementById('roomNickInput').value);RoomManager.createRoom(this.value,'');}" />
+          <button class="btn sm primary" ${configured ? '' : 'disabled style="opacity:0.5;cursor:not-allowed;"'} onclick="RoomManager.setNickname(document.getElementById('roomNickInput').value);RoomManager.createRoom(document.getElementById('roomCreateTitle').value,'')">만들기</button>
         </div>
       </div>
 
       <div class="room-card">
-        <div class="room-card-title"><span>방 ID 또는 링크로 입장</span></div>
+        <div class="room-card-title"><span>ID 또는 링크로 입장</span></div>
         <div class="room-row">
-          <input class="room-input" id="roomJoinInput" value="${esc(prefillRoomId)}" placeholder="방 ID (예: RAFT-7K2M) 또는 공유 링크 붙여넣기" onkeydown="if(event.key==='Enter')RoomManager.joinRoom(this.value)" />
+          <input class="room-input" id="roomJoinInput" value="${esc(prefillRoomId)}" placeholder="방 ID (예: RAFT-7K2M) 또는 링크" onkeydown="if(event.key==='Enter')RoomManager.joinRoom(this.value)" />
           <button class="btn sm" ${configured ? '' : 'disabled style="opacity:0.5;cursor:not-allowed;"'} onclick="RoomManager.setNickname(document.getElementById('roomNickInput').value);RoomManager.joinRoom(document.getElementById('roomJoinInput').value)">입장</button>
         </div>
       </div>
 
       ${recents.length ? `
       <div class="room-card">
-        <div class="room-card-title"><span>최근 방문한 방</span></div>
+        <div class="room-card-title"><span>최근 방</span></div>
         <div class="lobby-list">
           ${recents.map(r => `
             <div class="recent-room-row">
               <div><strong style="color:var(--fg-strong);font-weight:500;margin-right:8px;">${esc(r.id)}</strong><span style="color:var(--muted);">${esc(r.title)}</span></div>
-              <button class="btn sm" ${configured ? '' : 'disabled'} onclick="RoomManager.joinRoom('${esc(r.id)}')">재접속</button>
+              <button class="btn sm" ${configured ? '' : 'disabled'} onclick="RoomManager.joinRoom('${esc(r.id)}')">입장</button>
             </div>
           `).join('')}
         </div>
