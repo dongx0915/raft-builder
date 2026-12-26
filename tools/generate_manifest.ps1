@@ -10,19 +10,21 @@ $overrides = @{
   ladder        = @{ cx=0; cz=0; offsetZ=-0.44 }
   lantern       = @{ cx=0; cz=0; offsetY=1.05; offsetZ=-0.42 }
   sign          = @{ cx=0; cz=0; rotY=180; offsetY=1.15; offsetZ=-0.42 }
-  engine        = @{ cx=0.75; cz=1.50; rotY=270; offsetY=0 }
-  purifier_elec = @{ cx=0.13; cz=0.0;  rotY=180; offsetY=0 }
-  anchor        = @{ cx=0; cz=0; offsetY=0 }
+  engine        = @{ cx=0.74; cz=1.61; rotY=270; scale=0.67; offsetY=0 }
+  purifier_elec = @{ cx=0.05; cz=0.0;  rotY=180; scale=0.78; offsetY=0 }
+  anchor        = @{ cx=-0.04; cz=0.25; offsetY=0 }
   adv_anchor    = @{ cx=0; cz=0; offsetY=0 }
   stair         = @{ rotY=180 }
   half_stair    = @{ rotY=180 }
-  grill_adv     = @{ rotY=90 }
-  research      = @{ rotY=90 }
-  recycler      = @{ rotY=90 }
-  bed           = @{ rotY=90 }
+  grill_adv     = @{ rotY=90; scale=0.64 }
+  grill_elec    = @{ scale=0.64 }
+  research      = @{ rotY=90; scale=0.82 }
+  recycler      = @{ rotY=90; scale=0.60 }
+  bed           = @{ rotY=90; scale=0.75 }
   water_tank    = @{ scale=0.42 }
   hammock       = @{ scale=0.56 }
-  plot_lg       = @{ offsetY=0.07 }
+  plot_md       = @{ scale=0.84 }
+  plot_lg       = @{ scale=0.78; offsetY=0.07 }
   throw_anchor  = @{ offsetY=0.14 }
 }
 
@@ -63,12 +65,13 @@ foreach ($p in $rep.PSObject.Properties) {
 }
 
 $manifest = [ordered]@{
-  version = 2
+  version = 3
   raftTileUnits = 1.5
   floorHeight = 1.6
   count = $models.Count
   models = $models
 }
 $outPath = Join-Path $root 'models\manifest.json'
-$manifest | ConvertTo-Json -Depth 5 | Set-Content -Path $outPath -Encoding UTF8
-Write-Host "Wrote $outPath ($($models.Count) models)"
+$json = $manifest | ConvertTo-Json -Depth 5
+[System.IO.File]::WriteAllText($outPath, $json, [System.Text.UTF8Encoding]::new($false))
+Write-Host "Wrote $outPath ($($models.Count) models, UTF-8 no BOM)"

@@ -14,7 +14,31 @@ $html = Get-Content (Join-Path $root 'index.html') -Raw -Encoding UTF8
 $itemIds = ([regex]"\{\s*id:\s*'([a-z0-9_]+)',\s*name:\s*'[^']+',\s*cat:").Matches($html) | ForEach-Object { $_.Groups[1].Value }
 Check "Catalog item IDs parsed ($($itemIds.Count) items)" ($itemIds.Count -eq 58) "found $($itemIds.Count)"
 
+$manifestBytes = [System.IO.File]::ReadAllBytes((Join-Path $root 'models\manifest.json'))
+$noBom = -not ($manifestBytes.Length -ge 3 -and $manifestBytes[0] -eq 0xEF -and $manifestBytes[1] -eq 0xBB -and $manifestBytes[2] -eq 0xBF)
+Check "models/manifest.json has no UTF-8 BOM" $noBom
+
 $manifest = Get-Content (Join-Path $root 'models\manifest.json') -Raw -Encoding UTF8 | ConvertFrom-Json
+$report = Get-Content (Join-Path $root 'tools\model_report.json') -Raw -Encoding UTF8 | ConvertFrom-Json
+$undersizedMulti = @()
+$whMatches = [regex]::Matches($html, "id:\s*'([a-z0-9_]+)'[^\}]+?w:\s*(\d+),\s*h:\s*(\d+)")
+$catWH = @{}
+foreach ($wm in $whMatches) {
+  $cid = $wm.Groups[1].Value
+  if (-not $catWH.ContainsKey($cid)) { $catWH[$cid] = @([int]$wm.Groups[2].Value, [int]$wm.Groups[3].Value) }
+}
+foreach ($cid in $itemIds) {
+  $cw = $catWH[$cid][0]; $ch = $catWH[$cid][1]
+  if ($cw -le 1 -and $ch -le 1) { continue }
+  $cfg = $manifest.models.$cid; $r = $report.$cid
+  if (-not $cfg -or -not $r -or -not $r.bbox) { continue }
+  $sx = ($r.bbox.max[0] - $r.bbox.min[0]) * $cfg.scale
+  $sz = ($r.bbox.max[2] - $r.bbox.min[2]) * $cfg.scale
+  if (($cfg.rotY % 180) -ne 0) { $t = $sx; $sx = $sz; $sz = $t }
+  $fx = $sx / $cw; $fz = $sz / $ch
+  if ($fx -lt 0.72 -or $fz -lt 0.72) { $undersizedMulti += "$cid($([math]::Round($fx*100))%x$([math]::Round($fz*100))%)" }
+}
+Check "All multi-tile 3D models fill >=72% of selection footprint" ($undersizedMulti.Count -eq 0) "undersized=[$($undersizedMulti -join ', ')]"
 $modelMap = Get-Content (Join-Path $root 'model_map.json') -Raw -Encoding UTF8 | ConvertFrom-Json
 $missingGlb = @(); $badGlb = @(); $missingManifest = @(); $missingIcon = @(); $badIcon = @(); $missingMap = @()
 foreach ($id in $itemIds) {

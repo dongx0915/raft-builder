@@ -1411,17 +1411,17 @@ const ITEMS = [
   { id: 'purifier_adv', name: '고급 정수기', cat: 'surv', layer: 'object', placeRule: 'floor', w: 1, h: 1, cost: { plank: 6, plastic: 6, glass: 4, nail: 4 } },
   { id: 'water_tank', name: '물탱크', cat: 'surv', layer: 'object', placeRule: 'floor', w: 1, h: 1, cost: { metal: 4, glass: 2, plastic: 4 } },
   { id: 'grill_simple', name: '단순 그릴', cat: 'surv', layer: 'object', placeRule: 'floor', w: 1, h: 1, cost: { plank: 6, plastic: 1, rope: 2, nail: 2 } },
-  { id: 'grill_adv', name: '고급 그릴', cat: 'surv', layer: 'object', placeRule: 'floor', w: 2, h: 1, cost: { plank: 8, scrap: 6, nail: 6, rope: 4 } },
-  { id: 'grill_elec', name: '전기 그릴', cat: 'surv', layer: 'object', placeRule: 'floor', w: 2, h: 1, cost: { metal: 4, scrap: 4, circuit: 2, bolt: 2 } },
+  { id: 'grill_adv', name: '고급 그릴', cat: 'surv', layer: 'object', placeRule: 'floor', w: 1, h: 1, cost: { plank: 8, scrap: 6, nail: 6, rope: 4 } },
+  { id: 'grill_elec', name: '전기 그릴', cat: 'surv', layer: 'object', placeRule: 'floor', w: 1, h: 1, cost: { metal: 4, scrap: 4, circuit: 2, bolt: 2 } },
   { id: 'cooking_pot', name: '요리 냄비', cat: 'surv', layer: 'object', placeRule: 'floor', w: 1, h: 1, cost: { plank: 6, scrap: 4, nail: 4, rope: 2 } },
   { id: 'juicer', name: '주서기', cat: 'surv', layer: 'object', placeRule: 'floor', w: 1, h: 1, cost: { plastic: 6, metal: 2, glass: 2, bolt: 1 } },
 
   { id: 'smelter', name: '제련소', cat: 'craft', layer: 'object', placeRule: 'floor', w: 1, h: 1, cost: { brick: 6, plank: 4, nail: 4, scrap: 4 } },
   { id: 'smelter_elec', name: '전기 제련소', cat: 'craft', layer: 'object', placeRule: 'floor', w: 2, h: 1, cost: { titanium: 4, metal: 4, circuit: 2, brick: 6 } },
   { id: 'research', name: '연구 테이블', cat: 'craft', layer: 'object', placeRule: 'floor', w: 2, h: 1, cost: { plank: 14, plastic: 2, scrap: 4 } },
-  { id: 'recycler', name: '재활용기', cat: 'craft', layer: 'object', placeRule: 'floor', w: 2, h: 1, cost: { plastic: 6, metal: 4, circuit: 1, bolt: 2 } },
-  { id: 'biofuel', name: '바이오연료 정제기', cat: 'craft', layer: 'object', placeRule: 'floor', w: 2, h: 1, cost: { plank: 10, metal: 4, glass: 4, bolt: 2 } },
-  { id: 'fuel_tank', name: '연료 탱크', cat: 'craft', layer: 'object', placeRule: 'floor', w: 2, h: 1, cost: { metal: 6, plastic: 4, glass: 2, bolt: 2 } },
+  { id: 'recycler', name: '재활용기', cat: 'craft', layer: 'object', placeRule: 'floor', w: 1, h: 1, cost: { plastic: 6, metal: 4, circuit: 1, bolt: 2 } },
+  { id: 'biofuel', name: '바이오연료 정제기', cat: 'craft', layer: 'object', placeRule: 'floor', w: 1, h: 1, cost: { plank: 10, metal: 4, glass: 4, bolt: 2 } },
+  { id: 'fuel_tank', name: '연료 탱크', cat: 'craft', layer: 'object', placeRule: 'floor', w: 1, h: 1, cost: { metal: 6, plastic: 4, glass: 2, bolt: 2 } },
   { id: 'charger', name: '배터리 충전기', cat: 'craft', layer: 'object', placeRule: 'floor', w: 1, h: 1, cost: { metal: 2, circuit: 2, bolt: 2, copper: 2 } },
 
   { id: 'plot_sm', name: '소형 밭', cat: 'farm', layer: 'object', placeRule: 'floor', w: 1, h: 1, cost: { plank: 4, rope: 2 } },
@@ -1431,7 +1431,7 @@ const ITEMS = [
   { id: 'sprinkler', name: '스프링클러', cat: 'farm', layer: 'object', placeRule: 'floor', w: 1, h: 1, cost: { plastic: 6, scrap: 4, circuit: 1, bolt: 2 } },
   { id: 'beehive', name: '벌집', cat: 'farm', layer: 'object', placeRule: 'floor', w: 1, h: 1, cost: { plank: 8, clay: 4, hinge: 1 } },
   { id: 'chest_sm', name: '소형 상자', cat: 'farm', layer: 'object', placeRule: 'floor', w: 1, h: 1, cost: { plank: 8, scrap: 2 } },
-  { id: 'chest_lg', name: '대형 상자', cat: 'farm', layer: 'object', placeRule: 'floor', w: 2, h: 1, cost: { plank: 12, scrap: 6, hinge: 1 } },
+  { id: 'chest_lg', name: '대형 상자', cat: 'farm', layer: 'object', placeRule: 'floor', w: 1, h: 1, cost: { plank: 12, scrap: 6, hinge: 1 } },
   { id: 'bed', name: '단순 침대', cat: 'farm', layer: 'object', placeRule: 'floor', w: 2, h: 1, cost: { plank: 6, palm: 8, plastic: 4, nail: 4 } },
   { id: 'hammock', name: '해먹', cat: 'farm', layer: 'object', placeRule: 'floor', w: 2, h: 1, cost: { plank: 6, palm: 12, rope: 4, nail: 4 } },
 
@@ -1724,8 +1724,8 @@ const RaftCore = {
     addObj(0, 'purifier_elec', 15, 11, 0); // 2x1 rot=0 -> body on (15,11) foundation, pipe in (16,11) ocean!
     addObj(0, 'stair', 14, 12, 0);         // 1x2 at (14,12)-(14,13)
     addObj(0, 'purifier_adv', 11, 11, 0);
-    addObj(0, 'grill_adv', 12, 10, 0);     // 2x1 at (12,10)-(13,10)
-    addObj(0, 'chest_lg', 10, 10, 0);      // 2x1 at (10,10)-(11,10)
+    addObj(0, 'grill_adv', 12, 10, 0);     // 1x1 at (12,10)
+    addObj(0, 'chest_lg', 10, 10, 0);      // 1x1 at (10,10)
     addObj(0, 'smelter', 10, 13, 0);
     addObj(0, 'water_tank', 15, 12, 0);
 
@@ -1901,11 +1901,31 @@ const GlbManager = {
     delete this.loaded[id]; await this.deleteFromDB(id);
     this.updateBadge(); this.renderModal(); Raft3D.rebuildScene();
   },
+  manifestDefaults: {},
   async updateCalibration(id, patch) {
     const rec = this.loaded[id]; if (!rec) return;
     Object.assign(rec.meta, patch);
     await this.saveToDB(id, rec.buffer, rec.meta);
     Raft3D.rebuildScene();
+  },
+  async toggleAutoFit(id, enabled) {
+    const rec = this.loaded[id]; if (!rec) return;
+    if (enabled) {
+      await this.updateCalibration(id, { autoFit: true, scale: 1 });
+    } else {
+      const def = this.manifestDefaults[id];
+      await this.updateCalibration(id, def ? {
+        autoFit: !!def.autoFit,
+        scale: def.scale ?? 0.6667,
+        rotY: def.rotY ?? 0,
+        cx: def.cx ?? 0,
+        cz: def.cz ?? 0,
+        offsetX: def.offsetX ?? 0,
+        offsetY: def.offsetY ?? 0,
+        offsetZ: def.offsetZ ?? 0
+      } : { autoFit: false, scale: 0.6667 });
+    }
+    this.renderModal();
   },
   computeAutoFitParams(box, item) {
     const size = new THREE.Vector3(), center = new THREE.Vector3();
@@ -1942,7 +1962,9 @@ const GlbManager = {
       clone.position.set(-(cx || 0), 0, -(cz || 0));
     }
     const calib = new THREE.Group(); calib.add(inner);
-    calib.scale.multiplyScalar(scale || 1);
+    // Prevent Auto-Fit from double-multiplying by the native Raft 0.6667 manifest scale
+    const effScale = autoFit ? (Math.abs((scale || 1) - 0.6667) < 0.01 ? 1 : (scale || 1)) : (scale || 1);
+    calib.scale.multiplyScalar(effScale);
     calib.rotation.y = ((rotY || 0) * Math.PI) / 180;
     calib.position.set(offsetX || 0, offsetY || 0, offsetZ || 0);
     wrapper.add(calib);
@@ -1978,8 +2000,11 @@ const GlbManager = {
     this._staticPromise = (async () => {
       let manifest = null;
       try {
-        const mr = await fetch('./models/manifest.json');
-        if (mr.ok) manifest = await mr.json();
+        const mr = await fetch('./models/manifest.json?v=3', { cache: 'no-cache' });
+        if (mr.ok) {
+          manifest = await mr.json();
+          if (manifest && manifest.models) this.manifestDefaults = manifest.models;
+        }
       } catch (e) {}
 
       // Prioritize items currently placed on the raft so 3D view updates almost instantly
@@ -2068,7 +2093,7 @@ const GlbManager = {
           </div>
         </div>
         ${rec ? `<div class="glb-calib">
-          <label><input type="checkbox" ${m.autoFit ? 'checked' : ''} onchange="GlbManager.updateCalibration('${it.id}',{autoFit:this.checked})" /> Auto-Fit</label>
+          <label><input type="checkbox" ${m.autoFit ? 'checked' : ''} onchange="GlbManager.toggleAutoFit('${it.id}',this.checked)" /> Auto-Fit</label>
           <label>회전 <button class="btn sm" onclick="GlbManager.updateCalibration('${it.id}',{rotY:((GlbManager.loaded['${it.id}'].meta.rotY||0)+90)%360});GlbManager.renderModal()">${m.rotY||0}°</button></label>
           <label>크기 <input type="range" min="0.2" max="3" step="0.05" value="${m.scale}" oninput="GlbManager.updateCalibration('${it.id}',{scale:Number(this.value)})" /></label>
           <label>높이 <input type="range" min="-1" max="1" step="0.05" value="${m.offsetY}" oninput="GlbManager.updateCalibration('${it.id}',{offsetY:Number(this.value)})" /></label>
@@ -3008,6 +3033,7 @@ const Raft3D = {
         const { rw, rh } = RaftCore.getDims(item, rot);
         const wp = RaftCore.gridToWorld(x, y, f);
         mesh.position.set(wp.wx + (rw - 1) * 0.5, yBase, wp.wz + (rh - 1) * 0.5);
+        mesh.userData.pick = meta;
         mesh.traverse(ch => { if (ch.isMesh) ch.userData.pick = meta; });
         this.worldGroup.add(mesh);
       };
@@ -3032,9 +3058,32 @@ const Raft3D = {
     const it = ITEM_MAP[cur.id];
     const { rw, rh } = RaftCore.getDims(it, cur.rot);
     const wp = RaftCore.gridToWorld(state.selected.x, state.selected.y, state.selected.f);
-    const h = it.layer === 'base' ? 0.22 : FLOOR_H;
-    this.selectBox.scale.set(rw + 0.06, h, rh + 0.06);
-    this.selectBox.position.set(wp.wx + (rw - 1) * 0.5, wp.wy + h / 2, wp.wz + (rh - 1) * 0.5);
+    let h = it.layer === 'base' ? 0.22 : FLOOR_H;
+    let sx = rw + 0.06, sz = rh + 0.06;
+    let px = wp.wx + (rw - 1) * 0.5, pz = wp.wz + (rh - 1) * 0.5;
+    if (it.layer === 'edge' || it.layer === 'attach') {
+      const r = ((cur.rot % 4) + 4) % 4;
+      const thick = 0.22;
+      h = it.id === 'railing' ? 0.72 : (it.id === 'half_wall' ? FLOOR_H * 0.54 : (it.layer === 'attach' ? 0.65 : FLOOR_H));
+      if (r === 0 || r === 2) { sx = 1.04; sz = thick; pz = wp.wz + (r === 0 ? -0.45 : 0.45); }
+      else { sx = thick; sz = 1.04; px = wp.wx + (r === 1 ? 0.45 : -0.45); }
+    } else if (it.layer === 'object' || it.layer === 'pillar') {
+      const hitMesh = this.worldGroup.children.find(m => {
+        const pk = m.userData && m.userData.pick;
+        if (!pk || pk.f !== state.selected.f || pk.kind !== cur.kind) return false;
+        return cur.uid != null ? pk.uid === cur.uid : pk.key === cur.key;
+      });
+      if (hitMesh) {
+        const b = new THREE.Box3().setFromObject(hitMesh);
+        if (!b.isEmpty()) {
+          const topH = b.max.y - wp.wy;
+          h = Math.max(0.38, Math.min(FLOOR_H * 1.15, topH + 0.06));
+        }
+      }
+    }
+    const baseY = it.layer === 'attach' ? wp.wy + 0.85 : wp.wy;
+    this.selectBox.scale.set(sx, h, sz);
+    this.selectBox.position.set(px, baseY + h / 2, pz);
     this.selectBox.visible = true;
   },
 
@@ -5994,6 +6043,17 @@ window.RaftArchitectTests = {
       assert('GLB 파일명 별칭 매핑 동작', GlbManager.matchFilenameToItemId('engine.glb') === 'engine' && GlbManager.matchFilenameToItemId('electric_purifier.glb') === 'purifier_elec' && GlbManager.matchFilenameToItemId('stationary_anchor.glb') === 'anchor');
       assert('아이템 썸네일 인게임 아이콘 경로 반환', getThumbURL('engine') === './icons/engine.png' && getThumbURL('anchor') === './icons/anchor.png');
       assert('아이콘 폴백 2D 캔버스 URL 생성 가능', getThumbFallbackURL('foundation').startsWith('data:image/png'));
+      assert('실제 래프트 1×1 설비 규격 일치 (대형 상자, 바이오연료, 연료 탱크, 고급/전기 그릴, 재활용기)',
+        ['chest_lg','biofuel','fuel_tank','grill_adv','grill_elec','recycler'].every(id => ITEM_MAP[id].w === 1 && ITEM_MAP[id].h === 1)
+      );
+      const fakeGeo = new THREE.BoxGeometry(3.0, 2.0, 4.5);
+      const fakeProto = new THREE.Group(); fakeProto.add(new THREE.Mesh(fakeGeo, new THREE.MeshBasicMaterial()));
+      const prevRec = GlbManager.loaded.engine;
+      GlbManager.loaded.engine = { proto: fakeProto, meta: { autoFit: true, scale: 0.6667, rotY: 270, cx: 0, cz: 0, offsetX: 0, offsetY: 0, offsetZ: 0 } };
+      const afInst = GlbManager.buildCalibratedInstance(ITEM_MAP.engine, 0, null);
+      const afSize = new THREE.Vector3(); new THREE.Box3().setFromObject(afInst).getSize(afSize);
+      if (prevRec) GlbManager.loaded.engine = prevRec; else delete GlbManager.loaded.engine;
+      assert('Auto-Fit 활성화 시 네이티브 배율(0.6667) 중복 축소 방지', afSize.x > 2.7 && afSize.z > 1.8);
     });
 
     run('9. 좌표 변환 & 테두리 스냅 수학 무결성', assert => {
