@@ -1265,7 +1265,10 @@ const UI_SVG = {
 /* ============================================================================
    2. COMPLETE RAFT (FINAL CHAPTER 1.0) AUDITED CATALOG & PLACEMENT RULES
    ============================================================================ */
-const GRID_SIZE = 24;
+const GRID_ORIGIN = 12; // Center anchor (preserves exact coordinates of existing saves & rooms)
+const BUILD_MIN = -32;  // 44 tiles West/North from origin
+const BUILD_MAX = 56;   // 44 tiles East/South from origin
+const GRID_SIZE = BUILD_MAX - BUILD_MIN; // 88x88 = 7,744 buildable tiles!
 const FLOOR_H = 1.6;
 const MAX_FLOORS = 6; // 0..5 (displayed as 1F..6F)
 
@@ -1442,10 +1445,10 @@ const RaftCore = {
     return !fl0.base[`${x},${y}`];
   },
   gridToWorld(gx, gz, f) {
-    return { wx: gx - GRID_SIZE / 2 + 0.5, wy: f * FLOOR_H, wz: gz - GRID_SIZE / 2 + 0.5 };
+    return { wx: gx - GRID_ORIGIN + 0.5, wy: f * FLOOR_H, wz: gz - GRID_ORIGIN + 0.5 };
   },
   worldToGrid(wx, wz) {
-    return { gx: Math.floor(wx + GRID_SIZE / 2), gz: Math.floor(wz + GRID_SIZE / 2) };
+    return { gx: Math.floor(wx + GRID_ORIGIN), gz: Math.floor(wz + GRID_ORIGIN) };
   },
   edgeSnapRot(fx, fz) {
     const m = Math.min(fz, 1 - fx, 1 - fz, fx);
@@ -1460,9 +1463,9 @@ const RaftCore = {
     const fail = (reason) => ({ ok: false, reason, cellStates });
 
     for (const c of cellStates) {
-      if (c.x < 0 || c.y < 0 || c.x >= GRID_SIZE || c.y >= GRID_SIZE) {
+      if (c.x < BUILD_MIN || c.y < BUILD_MIN || c.x >= BUILD_MAX || c.y >= BUILD_MAX) {
         c.ok = false;
-        return fail('그리드 범위를 벗어났습니다.');
+        return fail('건축 가능 범위(88×88)를 벗어났습니다.');
       }
     }
     if (!rulesOn) return { ok: true, cellStates };
@@ -2297,7 +2300,7 @@ const Raft3D = {
       const sun = new THREE.DirectionalLight(0xfff6e3, 1.35);
       sun.position.set(24, 17, 18);
       sun.castShadow = true; sun.shadow.mapSize.set(1024, 1024);
-      const d = 14; sun.shadow.camera.left = -d; sun.shadow.camera.right = d; sun.shadow.camera.top = d; sun.shadow.camera.bottom = -d;
+      const d = 28; sun.shadow.camera.left = -d; sun.shadow.camera.right = d; sun.shadow.camera.top = d; sun.shadow.camera.bottom = -d;
       sun.shadow.bias = -0.0005;
       this.scene.add(sun);
       const fill = new THREE.DirectionalLight(0xc2e6ff, 0.48);
@@ -2418,10 +2421,12 @@ const Raft3D = {
     if (fl0) {
       for (const k of Object.keys(fl0.base)) {
         const [gx, gz] = k.split(',').map(Number);
-        const x0 = Math.max(0, Math.floor(gx * scale));
-        const x1 = Math.min(res, Math.ceil((gx + 1) * scale));
-        const z0 = Math.max(0, Math.floor(gz * scale));
-        const z1 = Math.min(res, Math.ceil((gz + 1) * scale));
+        const rx = gx - BUILD_MIN, rz = gz - BUILD_MIN;
+        if (rx < 0 || rz < 0 || rx >= GRID_SIZE || rz >= GRID_SIZE) continue;
+        const x0 = Math.max(0, Math.floor(rx * scale));
+        const x1 = Math.min(res, Math.ceil((rx + 1) * scale));
+        const z0 = Math.max(0, Math.floor(rz * scale));
+        const z1 = Math.min(res, Math.ceil((rz + 1) * scale));
         for (let z = z0; z < z1; z++) {
           for (let x = x0; x < x1; x++) grid[z * res + x] = 1.0;
         }
@@ -2560,8 +2565,8 @@ const Raft3D = {
     abyss.position.y = -9.5;
     this.scene.add(abyss);
 
-    // 3. Raft Hull Foam Proximity Mask Texture (96x96 smooth blur updated on scene rebuild)
-    this.raftMaskRes = 96;
+    // 3. Raft Hull Foam Proximity Mask Texture (176x176 smooth blur across 88x88 build ocean)
+    this.raftMaskRes = 176;
     this.raftMaskData = new Uint8Array(this.raftMaskRes * this.raftMaskRes * 4);
     this.raftMaskTex = new THREE.DataTexture(this.raftMaskData, this.raftMaskRes, this.raftMaskRes, THREE.RGBAFormat);
     this.raftMaskTex.minFilter = THREE.LinearFilter;
@@ -2602,8 +2607,8 @@ const Raft3D = {
         void main() {
           vec4 wp = modelMatrix * vec4(position, 1.0);
           float distFromCenter = length(wp.xz);
-          // Calm waves right under the raft deck so water never clips above planks, fuller swells in open sea
-          float ampScale = mix(0.65, 2.15, smoothstep(8.0, 28.0, distFromCenter));
+          // Calm waves right under the raft area so water never clips above planks, fuller swells in open sea
+          float ampScale = mix(0.65, 2.15, smoothstep(20.0, 50.0, distFromCenter));
           float h = waveSum(wp.xz, uTime, ampScale);
           wp.y += h;
           vWorldPos = wp.xyz;
@@ -2741,7 +2746,7 @@ const Raft3D = {
         }
       `
     });
-    this.oceanMesh = new THREE.Mesh(new THREE.PlaneGeometry(280, 280, 140, 140), this.oceanMat);
+    this.oceanMesh = new THREE.Mesh(new THREE.PlaneGeometry(340, 340, 150, 150), this.oceanMat);
     this.oceanMesh.rotation.x = -Math.PI / 2;
     this.oceanMesh.position.y = -0.15;
     this.scene.add(this.oceanMesh);
@@ -3011,7 +3016,7 @@ const Raft3D = {
   getFpSlopeHeight(o, f, wx, wz) {
     const len = o.id === 'stair' ? 2 : 1;
     const hSpan = o.id === 'stair' ? FLOOR_H : FLOOR_H * 0.5;
-    const x0 = o.x - GRID_SIZE / 2, z0 = o.y - GRID_SIZE / 2;
+    const x0 = o.x - GRID_ORIGIN, z0 = o.y - GRID_ORIGIN;
     let t = 0;
     if (o.rot === 0) t = (z0 + len - wz) / len;
     else if (o.rot === 1) t = (wx - x0) / len;
@@ -3031,7 +3036,7 @@ const Raft3D = {
     const stepH = this.fp.stepH || 0.56;
     const { gx, gz } = RaftCore.worldToGrid(wx, wz);
     let best = -0.52; // Ocean swimming buoyancy
-    if (gx >= 0 && gz >= 0 && gx < GRID_SIZE && gz < GRID_SIZE) {
+    if (gx >= BUILD_MIN && gz >= BUILD_MIN && gx < BUILD_MAX && gz < BUILD_MAX) {
       const k = `${gx},${gz}`;
       for (let f = 0; f < MAX_FLOORS; f++) {
         const fl = state.floors[f];
@@ -3069,7 +3074,7 @@ const Raft3D = {
     const stepH = this.fp.stepH || 0.56;
     const { gx, gz } = RaftCore.worldToGrid(wx, wz);
     let ceil = Infinity;
-    if (gx >= 0 && gz >= 0 && gx < GRID_SIZE && gz < GRID_SIZE) {
+    if (gx >= BUILD_MIN && gz >= BUILD_MIN && gx < BUILD_MAX && gz < BUILD_MAX) {
       const k = `${gx},${gz}`;
       for (let f = 1; f < MAX_FLOORS; f++) {
         const fl = state.floors[f];
@@ -3091,8 +3096,8 @@ const Raft3D = {
       for (let dz = -1; dz <= 1; dz++) {
         for (let dx = -1; dx <= 1; dx++) {
           const cx = gx + dx, cz = gz + dz;
-          if (cx < 0 || cz < 0 || cx >= GRID_SIZE || cz >= GRID_SIZE) continue;
-          const x0 = cx - GRID_SIZE / 2, z0 = cz - GRID_SIZE / 2;
+          if (cx < BUILD_MIN || cz < BUILD_MIN || cx >= BUILD_MAX || cz >= BUILD_MAX) continue;
+          const x0 = cx - GRID_ORIGIN, z0 = cz - GRID_ORIGIN;
           for (let r = 0; r < 4; r++) {
             const e = fl.edge[`${cx},${cz},${r}`];
             if (!e || e.id !== 'ladder') continue;
@@ -3128,8 +3133,8 @@ const Raft3D = {
       for (let dz = -2; dz <= 2; dz++) {
         for (let dx = -2; dx <= 2; dx++) {
           const cx = gx + dx, cz = gz + dz;
-          if (cx < 0 || cz < 0 || cx >= GRID_SIZE || cz >= GRID_SIZE) continue;
-          const x0 = cx - GRID_SIZE / 2, z0 = cz - GRID_SIZE / 2;
+          if (cx < BUILD_MIN || cz < BUILD_MIN || cx >= BUILD_MAX || cz >= BUILD_MAX) continue;
+          const x0 = cx - GRID_ORIGIN, z0 = cz - GRID_ORIGIN;
 
           // 1. Edge walls, windows, half-walls, railings & door jambs (structural priority)
           for (let r = 0; r < 4; r++) {
@@ -3180,7 +3185,7 @@ const Raft3D = {
             const it = ITEM_MAP[o.id];
             if (!it) continue;
             const { rw, rh } = RaftCore.getDims(it, o.rot);
-            const ox0 = o.x - GRID_SIZE / 2, oz0 = o.y - GRID_SIZE / 2;
+            const ox0 = o.x - GRID_ORIGIN, oz0 = o.y - GRID_ORIGIN;
 
             if (o.id === 'stair' || o.id === 'half_stair' || o.id === 'roof') {
               if (y0 < playerTop - 0.04) {
@@ -3622,7 +3627,7 @@ const Raft3D = {
     else if (p === 'top') { this.orbit.yaw = 0; this.orbit.pitch = 1.48; }
     this.updateCamera();
   },
-  zoomBy(d) { this.orbit.dist = Math.max(4, Math.min(34, this.orbit.dist + d)); this.updateCamera(); },
+  zoomBy(d) { this.orbit.dist = Math.max(4, Math.min(68, this.orbit.dist + d)); this.updateCamera(); },
   resetCamera() { this.orbit.yaw = 0.65; this.orbit.pitch = 0.56; this.orbit.dist = 12.5; this.centerOnRaft(); },
   resize() {
     if (!this.ready) return;
@@ -3641,7 +3646,7 @@ const Raft3D = {
     const hit = new THREE.Vector3();
     if (!this.raycaster.ray.intersectPlane(plane, hit)) return null;
     const g = RaftCore.worldToGrid(hit.x, hit.z);
-    return { gx: g.gx, gz: g.gz, fx: (hit.x + GRID_SIZE / 2) - g.gx, fz: (hit.z + GRID_SIZE / 2) - g.gz, point: hit };
+    return { gx: g.gx, gz: g.gz, fx: (hit.x + GRID_ORIGIN) - g.gx, fz: (hit.z + GRID_ORIGIN) - g.gz, point: hit };
   },
   // Real Raft-style 3D auto-stacking resolver: detects exact floor/edge/pillar/roof from what the cursor aims at
   resolvePlacement3D(clientX, clientY, item = ITEM_MAP[state.brushId]) {
@@ -3661,8 +3666,8 @@ const Raft3D = {
       const pt = new THREE.Vector3();
       if (!this.raycaster.ray.intersectPlane(plane, pt)) return null;
       const g = RaftCore.worldToGrid(pt.x, pt.z);
-      if (g.gx < -1 || g.gz < -1 || g.gx > GRID_SIZE || g.gz > GRID_SIZE) return null;
-      return { gx: g.gx, gz: g.gz, fx: (pt.x + GRID_SIZE / 2) - g.gx, fz: (pt.z + GRID_SIZE / 2) - g.gz, point: pt };
+      if (g.gx < BUILD_MIN - 1 || g.gz < BUILD_MIN - 1 || g.gx > BUILD_MAX || g.gz > BUILD_MAX) return null;
+      return { gx: g.gx, gz: g.gz, fx: (pt.x + GRID_ORIGIN) - g.gx, fz: (pt.z + GRID_ORIGIN) - g.gz, point: pt };
     };
     const isValid = (f, gx, gz, rot) => (
       f >= 0 && f < MAX_FLOORS &&
@@ -3678,8 +3683,8 @@ const Raft3D = {
       return null;
     };
     const fracInCell = (pt, gx, gz) => ({
-      fx: clamp01((pt.x + GRID_SIZE / 2) - gx),
-      fz: clamp01((pt.z + GRID_SIZE / 2) - gz)
+      fx: clamp01((pt.x + GRID_ORIGIN) - gx),
+      fz: clamp01((pt.z + GRID_ORIGIN) - gz)
     });
 
     const rule = item.placeRule;
@@ -3916,7 +3921,7 @@ const Raft3D = {
   applyPinchZoom(prevDist, nextDist, midDx = 0, midDy = 0) {
     if (prevDist > 1 && nextDist > 1) {
       const ratio = Math.max(0.7, Math.min(1.4, prevDist / nextDist));
-      this.orbit.dist = Math.max(4, Math.min(34, this.orbit.dist * ratio));
+      this.orbit.dist = Math.max(4, Math.min(68, this.orbit.dist * ratio));
     }
     if (midDx || midDy) {
       const s = this.orbit.dist * 0.0018;
@@ -4434,13 +4439,13 @@ function render2D() {
   ctx.fillStyle = '#0b2236'; ctx.fillRect(0, 0, w, h);
 
   const s = state.cam2d.scale;
-  const ox = w / 2 + state.cam2d.x - (GRID_SIZE * s) / 2;
-  const oy = h / 2 + state.cam2d.y - (GRID_SIZE * s) / 2;
+  const ox = w / 2 + state.cam2d.x - GRID_ORIGIN * s;
+  const oy = h / 2 + state.cam2d.y - GRID_ORIGIN * s;
 
   ctx.strokeStyle = 'rgba(56,189,248,0.14)'; ctx.lineWidth = 1;
-  for (let i = 0; i <= GRID_SIZE; i++) {
-    ctx.beginPath(); ctx.moveTo(ox + i * s, oy); ctx.lineTo(ox + i * s, oy + GRID_SIZE * s); ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(ox, oy + i * s); ctx.lineTo(ox + GRID_SIZE * s, oy + i * s); ctx.stroke();
+  for (let i = BUILD_MIN; i <= BUILD_MAX; i++) {
+    ctx.beginPath(); ctx.moveTo(ox + i * s, oy + BUILD_MIN * s); ctx.lineTo(ox + i * s, oy + BUILD_MAX * s); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(ox + BUILD_MIN * s, oy + i * s); ctx.lineTo(ox + BUILD_MAX * s, oy + i * s); ctx.stroke();
   }
 
   if (state.curFloor > 0) {
@@ -4493,7 +4498,7 @@ function renderBlueprint() {
   const keys = [...Object.keys(fl.base), ...Object.keys(fl.occ)];
   let minX = 8, maxX = 16, minY = 9, maxY = 14;
   if (keys.length) {
-    minX = 99; maxX = -1; minY = 99; maxY = -1;
+    minX = 999; maxX = -999; minY = 999; maxY = -999;
     keys.forEach(k => { const [x, y] = k.split(',').map(Number); minX = Math.min(minX, x); maxX = Math.max(maxX, x); minY = Math.min(minY, y); maxY = Math.max(maxY, y); });
   }
   const cols = maxX - minX + 1, rows = maxY - minY + 1;
@@ -5553,10 +5558,13 @@ const RoomManager = {
               <button class="btn sm" onclick="downloadJSONFile()">.json 백업</button>
             </div>
           </div>
-          <div class="room-row" style="padding-top:4px;border-top:1px solid rgba(36,59,83,0.6);">
-            <input class="room-input" id="roomNewPw" type="password" placeholder="${this.meta.passHash ? '새 비밀번호 (비우고 저장 시 잠금 해제)' : '편집 비밀번호 설정 (선택)'}" />
-            <button class="btn sm" onclick="RoomManager.updateRoomPassword(document.getElementById('roomNewPw').value)">비밀번호 ${this.meta.passHash ? '변경/해제' : '설정'}</button>
-          </div>
+          <details style="padding-top:4px;border-top:1px solid var(--hairline);">
+            <summary style="cursor:pointer;font-size:11.5px;color:var(--muted);">편집 비밀번호 설정 (선택 · 기본은 누구나 함께 건축)</summary>
+            <div class="room-row" style="margin-top:8px;">
+              <input class="room-input" id="roomNewPw" type="password" autocomplete="new-password" placeholder="${this.meta.passHash ? '비워두고 저장하면 누구나 건축 가능으로 해제' : '비밀번호 입력 시 모르는 사람은 구경만 가능'}" />
+              <button class="btn sm" onclick="RoomManager.updateRoomPassword(document.getElementById('roomNewPw').value)">비밀번호 ${this.meta.passHash ? '변경/해제' : '설정'}</button>
+            </div>
+          </details>
         </div>`}
 
         <div class="room-card">
@@ -5610,13 +5618,10 @@ const RoomManager = {
       </div>
 
       <div class="room-card">
-        <div class="room-card-title"><span>새 방 만들기</span><span style="font-size:10px;color:var(--muted);">현재 내 뗏목을 복사해 방 생성</span></div>
+        <div class="room-card-title"><span>새 방 만들기</span><span style="font-size:10px;color:var(--muted);">입장한 누구나 함께 건축 가능</span></div>
         <div class="room-row">
-          <input class="room-input" id="roomCreateTitle" placeholder="방 이름 (예: 우리 래프트 2층 기지)" maxlength="60" />
-        </div>
-        <div class="room-row">
-          <input class="room-input" id="roomCreatePw" type="password" placeholder="편집 비밀번호 (선택 · 비워두면 누구나 편집)" />
-          <button class="btn sm cyan" ${configured ? '' : 'disabled style="opacity:0.5;cursor:not-allowed;"'} onclick="RoomManager.setNickname(document.getElementById('roomNickInput').value);RoomManager.createRoom(document.getElementById('roomCreateTitle').value,document.getElementById('roomCreatePw').value)">방 만들기</button>
+          <input class="room-input" id="roomCreateTitle" placeholder="방 이름 (예: 우리 래프트 2층 기지)" maxlength="60" onkeydown="if(event.key==='Enter'){RoomManager.setNickname(document.getElementById('roomNickInput').value);RoomManager.createRoom(this.value,'');}" />
+          <button class="btn sm cyan" ${configured ? '' : 'disabled style="opacity:0.5;cursor:not-allowed;"'} onclick="RoomManager.setNickname(document.getElementById('roomNickInput').value);RoomManager.createRoom(document.getElementById('roomCreateTitle').value,'')">방 만들기</button>
         </div>
       </div>
 
@@ -5695,7 +5700,7 @@ function bind2DEvents() {
   window.addEventListener('pointermove', e => {
     if (state.viewMode !== '2d') return;
     const rect = c.getBoundingClientRect(), s = state.cam2d.scale;
-    const ox = rect.width / 2 + state.cam2d.x - (GRID_SIZE * s) / 2, oy = rect.height / 2 + state.cam2d.y - (GRID_SIZE * s) / 2;
+    const ox = rect.width / 2 + state.cam2d.x - GRID_ORIGIN * s, oy = rect.height / 2 + state.cam2d.y - GRID_ORIGIN * s;
 
     if (pointers.size === 0) {
       if (e.pointerType !== 'touch') {
@@ -5742,7 +5747,7 @@ function bind2DEvents() {
       primaryId = null; moved = false; wasPinch = false; pinchDist = 0;
       if (!shouldTap) return;
       const rect = c.getBoundingClientRect(), s = state.cam2d.scale;
-      const ox = rect.width / 2 + state.cam2d.x - (GRID_SIZE * s) / 2, oy = rect.height / 2 + state.cam2d.y - (GRID_SIZE * s) / 2;
+      const ox = rect.width / 2 + state.cam2d.x - GRID_ORIGIN * s, oy = rect.height / 2 + state.cam2d.y - GRID_ORIGIN * s;
       const gx = Math.floor((e.clientX - rect.left - ox) / s), gy = Math.floor((e.clientY - rect.top - oy) / s);
       const fx = (e.clientX - rect.left - ox) / s - gx, fy = (e.clientY - rect.top - oy) / s - gy;
       if (tapBtn === 2 || state.tool === 'select') selectCell(state.curFloor, gx, gy);
@@ -5953,7 +5958,12 @@ window.RaftArchitectTests = {
         RaftCore.edgeSnapRot(0.5, 0.95) === 2 &&
         RaftCore.edgeSnapRot(0.05, 0.5) === 3
       );
-      assert('그리드 범위 밖 배치 차단', !RaftCore.validatePlacement(RaftCore.createEmptyFloors(), 0, -1, 0, ITEM_MAP.foundation, 0, true).ok && !RaftCore.validatePlacement(RaftCore.createEmptyFloors(), 0, GRID_SIZE, 0, ITEM_MAP.foundation, 0, true).ok);
+      assert('그리드 범위 밖(88×88 초과) 배치 차단 및 확장 4방향 배치 허용',
+        !RaftCore.validatePlacement(RaftCore.createEmptyFloors(), 0, BUILD_MIN - 1, 0, ITEM_MAP.foundation, 0, true).ok &&
+        !RaftCore.validatePlacement(RaftCore.createEmptyFloors(), 0, BUILD_MAX, 0, ITEM_MAP.foundation, 0, true).ok &&
+        RaftCore.validatePlacement(RaftCore.createEmptyFloors(), 0, -15, 12, ITEM_MAP.foundation, 0, true).ok &&
+        RaftCore.validatePlacement(RaftCore.createEmptyFloors(), 0, 40, 12, ITEM_MAP.foundation, 0, true).ok
+      );
       const prevOrbit = { ...Raft3D.orbit };
       Raft3D.orbit.dist = 12;
       Raft3D.applyPinchZoom(100, 125, 0, 0);
@@ -6019,7 +6029,7 @@ window.RaftArchitectTests = {
 
       // Collision physics verification against walls, windows, doors, stairs, railings & ceilings
       const wpWallCell = RaftCore.gridToWorld(10, 10, 0);
-      const wallEdgeZ = 10 - GRID_SIZE / 2;
+      const wallEdgeZ = 10 - GRID_ORIGIN;
       const resWallOut = Raft3D.resolveFpHorizontal(wpWallCell.wx, wallEdgeZ - 0.15, 0);
       assert('1층 벽(wall) 통과 차단', resWallOut.z <= wallEdgeZ - 0.28);
 
@@ -6035,12 +6045,12 @@ window.RaftArchitectTests = {
       if (prevDoorEdge) state.floors[0].edge['14,10,0'] = prevDoorEdge; else delete state.floors[0].edge['14,10,0'];
       assert('1층 문(door) 중앙 개구부 자유 통과', Math.abs(resDoor.z - (wallEdgeZ + 0.02)) < 0.01);
 
-      const stairBackZ = 12 - GRID_SIZE / 2;
+      const stairBackZ = 12 - GRID_ORIGIN;
       const wpStairHigh = RaftCore.gridToWorld(14, 12, 0);
       const resStairBack = Raft3D.resolveFpHorizontal(wpStairHigh.wx, stairBackZ - 0.05, 0);
       assert('계단 뒷면(높은 쪽) 1층 지상 통과 차단', resStairBack.z <= stairBackZ - 0.18);
 
-      const stairLeftX = 14 - GRID_SIZE / 2;
+      const stairLeftX = 14 - GRID_ORIGIN;
       const resStairSide = Raft3D.resolveFpHorizontal(stairLeftX - 0.05, wpStairHigh.wz, 0);
       assert('계단 옆면(높은 구간) 1층 지상 통과 차단', resStairSide.x <= stairLeftX - 0.18);
 
