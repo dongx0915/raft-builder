@@ -12,48 +12,51 @@
 <link rel="apple-touch-icon" href="./icons/anchor.png" />
 <title>래프트 건축 플래너 (Raft Architect)</title>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
-<link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+<link rel="stylesheet" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js" onerror="(function(){var s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js';document.head.appendChild(s);})();"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
 <script src="./firebase-config.js"></script>
 <style>
-  /* UIStacks.dev Studio Design Tokens (Dark default + Light mode) */
+  /* Studio Design System Tokens (Refined Monochrome Hierarchy + Purposeful Accents) */
   :root, html.dark {
-    --site-bg: #111111;
-    --bg: #111111;
-    --panel: #111111;
-    --site-card: #1a1a1a;
-    --subtle: #1f1f1f;
-    --surface: #262626;
-    --panel-2: #262626;
-    --raised: #333333;
-    --track: #3b3b3b;
-    --hairline: rgba(255, 255, 255, 0.08);
-    --ring: rgba(255, 255, 255, 0.14);
-    --border: rgba(255, 255, 255, 0.09);
-    --text: #ededed;
-    --fg-strong: #f2f2f2;
-    --fg-body: #c4c4c4;
-    --muted: #9a9a9a;
-    --fg-subtle: #7a7a7e;
-    --select: #216ef4;
-    --select-soft: rgba(33, 110, 244, 0.16);
-    --cyan: #82adfd;
-    --aqua: #82adfd;
-    --amber: #f0b232;
-    --green: #a0efc0;
-    --red: #f06464;
-    --glass-bar: rgba(24, 24, 24, 0.84);
-    --grad-primary: linear-gradient(180deg, rgba(255,255,255,0.55) 0%, rgba(255,255,255,0) 50%, rgba(0,0,0,0.08) 100%), linear-gradient(#e9e9ec, #e9e9ec);
-    --primary-fg: #0a0a0a;
-    --shadow-btn-primary: inset 0 1px 0 #ffffff, inset 0 -1px 1px rgba(0,0,0,0.16), inset 0 -3px 6px -2px rgba(0,0,0,0.06);
-    --shadow-btn-secondary: inset 0 0 0 1px rgba(255,255,255,0.14), inset 0 1px 0 rgba(255,255,255,0.05);
-    --shadow-card: 0 0 0 1px rgba(255,255,255,0.08);
-    --shadow-card-strong: 0 0 0 1px rgba(255,255,255,0.15);
-    --shadow-overlay: 0 0 0 1px rgba(255,255,255,0.10), 0 2px 4px rgba(0,0,0,0.30), 0 12px 24px rgba(0,0,0,0.40), 0 24px 48px rgba(0,0,0,0.30);
-    --thumb-bg: #222222;
+    color-scheme: dark;
+    --site-bg: #101012;
+    --bg: #101012;
+    --panel: #101012;
+    --site-card: #17171a;
+    --subtle: #1d1d21;
+    --surface: #242429;
+    --panel-2: #242429;
+    --raised: #2f2f36;
+    --track: #34343c;
+    --hairline: rgba(255, 255, 255, 0.07);
+    --ring: rgba(255, 255, 255, 0.13);
+    --border: rgba(255, 255, 255, 0.08);
+    --text: #ededf0;
+    --fg-strong: #f4f4f6;
+    --fg-body: #b8b8c0;
+    --muted: #84848e;
+    --fg-subtle: #64646e;
+    --select: #4b83f0;
+    --select-soft: rgba(75, 131, 240, 0.13);
+    --cyan: #8ab4f8;
+    --aqua: #8ab4f8;
+    --amber: #e2a93b;
+    --green: #6ee7b7;
+    --red: #e56b6f;
+    --glass-bar: rgba(20, 20, 24, 0.86);
+    --grad-primary: linear-gradient(180deg, rgba(255,255,255,0.45) 0%, rgba(255,255,255,0) 55%, rgba(0,0,0,0.06) 100%), linear-gradient(#ededf0, #e4e4e8);
+    --primary-fg: #0c0c0e;
+    --shadow-btn-primary: inset 0 1px 0 rgba(255,255,255,0.9), inset 0 -1px 1px rgba(0,0,0,0.14), 0 1px 2px rgba(0,0,0,0.25);
+    --shadow-btn-secondary: inset 0 0 0 1px rgba(255,255,255,0.11), inset 0 1px 0 rgba(255,255,255,0.04);
+    --shadow-card: 0 0 0 1px rgba(255,255,255,0.07);
+    --shadow-card-strong: 0 0 0 1px rgba(255,255,255,0.13);
+    --shadow-overlay: 0 0 0 1px rgba(255,255,255,0.09), 0 4px 12px rgba(0,0,0,0.34), 0 20px 44px rgba(0,0,0,0.48);
+    --thumb-bg: #202025;
+    --scroll-thumb: rgba(255, 255, 255, 0.14);
+    --scroll-thumb-hover: rgba(255, 255, 255, 0.26);
     --safe-top: env(safe-area-inset-top, 0px);
     --safe-bot: env(safe-area-inset-bottom, 0px);
     --safe-left: env(safe-area-inset-left, 0px);
@@ -61,57 +64,98 @@
   }
 
   html.light {
-    --site-bg: #fdfdfd;
-    --bg: #fdfdfd;
-    --panel: #fdfdfd;
-    --site-card: #f4f4f5;
-    --subtle: #f1f1f3;
+    color-scheme: light;
+    --site-bg: #fafafa;
+    --bg: #fafafa;
+    --panel: #fafafa;
+    --site-card: #ffffff;
+    --subtle: #f2f2f5;
     --surface: #ffffff;
     --panel-2: #ffffff;
-    --raised: #eaeaec;
-    --track: #e4e4e7;
+    --raised: #e8e8ed;
+    --track: #dcdce2;
     --hairline: rgba(0, 0, 0, 0.06);
     --ring: rgba(0, 0, 0, 0.12);
     --border: rgba(0, 0, 0, 0.08);
     --text: #18181b;
-    --fg-strong: #151515;
+    --fg-strong: #111114;
     --fg-body: #3f3f46;
-    --muted: #66666c;
-    --fg-subtle: #737378;
-    --select: #1e6af1;
-    --select-soft: #eef5ff;
-    --cyan: #1a52d2;
-    --aqua: #1a52d2;
-    --amber: #c27803;
-    --green: #12a150;
-    --red: #e5484d;
+    --muted: #71717a;
+    --fg-subtle: #8b8b94;
+    --select: #2563eb;
+    --select-soft: rgba(37, 99, 235, 0.08);
+    --cyan: #2563eb;
+    --aqua: #2563eb;
+    --amber: #b45309;
+    --green: #059669;
+    --red: #dc2626;
     --glass-bar: rgba(255, 255, 255, 0.88);
-    --grad-primary: linear-gradient(180deg, rgba(255,255,255,0.18) 0%, rgba(255,255,255,0) 50%, rgba(0,0,0,0.18) 100%), linear-gradient(#26262b, #26262b);
+    --grad-primary: linear-gradient(180deg, rgba(255,255,255,0.14) 0%, rgba(255,255,255,0) 50%, rgba(0,0,0,0.16) 100%), linear-gradient(#1f1f24, #18181c);
     --primary-fg: #ffffff;
-    --shadow-btn-primary: inset 0 1px 0 rgba(255,255,255,0.18), 0 1px 2px rgba(0,0,0,0.14);
-    --shadow-btn-secondary: inset 0 0 0 1px rgba(0,0,0,0.10), 0 1px 2px rgba(0,0,0,0.04);
-    --shadow-card: 0 0 0 1px rgba(0,0,0,0.06), 0 1px 2px rgba(0,0,0,0.03);
-    --shadow-card-strong: 0 0 0 1px rgba(0,0,0,0.10), 0 2px 6px rgba(0,0,0,0.05);
-    --shadow-overlay: 0 0 0 1px rgba(0,0,0,0.08), 0 4px 12px rgba(0,0,0,0.06), 0 16px 32px rgba(0,0,0,0.08);
-    --thumb-bg: #ececef;
+    --shadow-btn-primary: inset 0 1px 0 rgba(255,255,255,0.16), 0 1px 2px rgba(0,0,0,0.14);
+    --shadow-btn-secondary: inset 0 0 0 1px rgba(0,0,0,0.10), 0 1px 2px rgba(0,0,0,0.03);
+    --shadow-card: 0 0 0 1px rgba(0,0,0,0.06), 0 1px 2px rgba(0,0,0,0.02);
+    --shadow-card-strong: 0 0 0 1px rgba(0,0,0,0.10), 0 2px 6px rgba(0,0,0,0.04);
+    --shadow-overlay: 0 0 0 1px rgba(0,0,0,0.08), 0 4px 12px rgba(0,0,0,0.06), 0 20px 40px rgba(0,0,0,0.10);
+    --thumb-bg: #f0f0f3;
+    --scroll-thumb: rgba(0, 0, 0, 0.14);
+    --scroll-thumb-hover: rgba(0, 0, 0, 0.28);
   }
 
-  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+  @supports not selector(::-webkit-scrollbar) {
+    * { scrollbar-width: thin; scrollbar-color: var(--scroll-thumb) transparent; }
+  }
+  *::-webkit-scrollbar { width: 6px; height: 6px; }
+  *::-webkit-scrollbar-button { display: none; width: 0; height: 0; }
+  *::-webkit-scrollbar-track { background: transparent; }
+  *::-webkit-scrollbar-thumb {
+    background: var(--scroll-thumb);
+    border-radius: 999px;
+  }
+  *::-webkit-scrollbar-thumb:hover { background: var(--scroll-thumb-hover); }
+  *::-webkit-scrollbar-corner { background: transparent; }
+
   html, body {
     margin: 0; padding: 0; width: 100%; height: var(--app-h, 100dvh); overflow: hidden;
     background: var(--site-bg); color: var(--text);
-    font-family: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
-    font-size: 13px; letter-spacing: -0.01em; user-select: none;
-    -webkit-font-smoothing: antialiased;
+    font-family: 'Pretendard Variable', 'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+    font-size: 13px; line-height: 1.45; letter-spacing: -0.015em; user-select: none;
+    -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
   }
   code, .mono, .item-size, .bom-qty, #inspCoord, #lblRot {
-    font-family: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, sans-serif;
+    font-family: 'Pretendard Variable', 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
     font-variant-numeric: tabular-nums;
   }
-  button, input, select { font-family: inherit; color: inherit; }
+  button, input, select, textarea { font-family: inherit; color: inherit; letter-spacing: inherit; }
   button { cursor: pointer; border: none; background: none; }
   button:focus, input:focus { outline: none; }
   button:focus-visible { outline: 2px solid var(--select); outline-offset: 2px; }
+
+  /* Sleek Studio Range Slider (replaces harsh native Windows white track/blue thumb) */
+  input[type=range] {
+    -webkit-appearance: none; appearance: none; background: transparent; cursor: pointer; height: 20px; margin: 0;
+  }
+  input[type=range]::-webkit-slider-runnable-track {
+    height: 4px; border-radius: 999px; background: var(--track);
+  }
+  input[type=range]::-webkit-slider-thumb {
+    -webkit-appearance: none; appearance: none;
+    width: 14px; height: 14px; border-radius: 50%; margin-top: -5px;
+    background: var(--fg-strong); box-shadow: 0 0 0 1px rgba(0,0,0,0.35), 0 2px 6px rgba(0,0,0,0.4);
+    transition: transform 0.12s ease;
+  }
+  input[type=range]:hover::-webkit-slider-thumb { transform: scale(1.1); }
+  input[type=range]::-moz-range-track { height: 4px; border-radius: 999px; background: var(--track); border: none; }
+  input[type=range]::-moz-range-thumb {
+    width: 14px; height: 14px; border-radius: 50%; border: none;
+    background: var(--fg-strong); box-shadow: 0 0 0 1px rgba(0,0,0,0.35), 0 2px 6px rgba(0,0,0,0.4);
+  }
+  input[type=checkbox] { accent-color: var(--fg-strong); cursor: pointer; }
 
   /* Crisp optical alignment for all inline SVG icons */
   .ui-ico {
@@ -256,43 +300,45 @@
 
   .catalog-scroll {
     flex: 1 1 0%; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch;
-    padding: 2px 20px 24px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+    padding: 2px 16px 24px 20px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 10px; align-content: start;
-  }
-  .catalog-scroll::-webkit-scrollbar, .bom-list::-webkit-scrollbar, .modal-body::-webkit-scrollbar { width: 5px; }
-  .catalog-scroll::-webkit-scrollbar-thumb, .bom-list::-webkit-scrollbar-thumb, .modal-body::-webkit-scrollbar-thumb {
-    background: var(--track); border-radius: 99px;
   }
 
   /* Item Cards */
   .item-card {
-    background: var(--site-card); box-shadow: var(--shadow-card); border-radius: 16px;
-    padding: 12px 10px 11px; display: flex; flex-direction: column; align-items: center; gap: 6px;
+    background: var(--site-card); box-shadow: var(--shadow-card); border-radius: 14px;
+    padding: 13px 10px 11px; display: flex; flex-direction: column; align-items: center; gap: 6px;
     text-align: center; transition: background 0.14s, box-shadow 0.14s, transform 0.12s; position: relative;
   }
   .item-card:hover { background: var(--subtle); box-shadow: var(--shadow-card-strong); }
   .item-card.selected {
+    background: var(--surface);
+    box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.55);
+  }
+  html.light .item-card.selected {
     background: var(--select-soft);
     box-shadow: 0 0 0 1.5px var(--select);
   }
   .item-thumb {
-    width: 44px; height: 44px; padding: 4px; border-radius: 11px;
+    width: 44px; height: 44px; padding: 4px; border-radius: 10px;
     background: var(--thumb-bg); object-fit: contain;
   }
-  .item-name { font-size: 11.5px; font-weight: 500; line-height: 1.25; color: var(--fg-strong); word-break: keep-all; }
+  .item-name { font-size: 12px; font-weight: 500; line-height: 1.25; color: var(--fg-strong); word-break: keep-all; }
   .item-size {
-    position: absolute; top: 6px; right: 7px; font-size: 9.5px; font-weight: 500;
+    position: absolute; top: 7px; right: 8px; font-size: 10px; font-weight: 500;
     color: var(--fg-subtle); padding: 0; background: transparent;
   }
   .rule-tag {
-    font-size: 10.5px; font-weight: 500; padding: 3px 8px; border-radius: 6px; line-height: 1.2;
+    font-size: 10.5px; font-weight: 500; padding: 2px 7px; border-radius: 6px; line-height: 1.3;
     background: var(--subtle); box-shadow: inset 0 0 0 1px var(--hairline); color: var(--muted); white-space: nowrap;
   }
-  .rule-tag.water { background: rgba(33,110,244,0.10); box-shadow: inset 0 0 0 1px rgba(33,110,244,0.24); color: var(--cyan); }
-  .rule-tag.hybrid { background: rgba(240,178,50,0.10); box-shadow: inset 0 0 0 1px rgba(240,178,50,0.24); color: var(--amber); }
-  .rule-tag.upper { background: rgba(16,185,129,0.09); box-shadow: inset 0 0 0 1px rgba(16,185,129,0.24); color: #6ee7b7; }
-  html.light .rule-tag.upper { color: #047857; }
-  .rule-tag.wall { background: var(--surface); box-shadow: inset 0 0 0 1px var(--ring); color: var(--fg-body); }
+  .rule-tag.water { background: rgba(138,180,248,0.08); box-shadow: inset 0 0 0 1px rgba(138,180,248,0.18); color: #9ebef5; }
+  .rule-tag.hybrid { background: rgba(226,169,59,0.08); box-shadow: inset 0 0 0 1px rgba(226,169,59,0.18); color: #d9b262; }
+  .rule-tag.upper { background: rgba(110,231,183,0.07); box-shadow: inset 0 0 0 1px rgba(110,231,183,0.16); color: #86cfa9; }
+  html.light .rule-tag.water { color: #2563eb; background: rgba(37,99,235,0.07); box-shadow: inset 0 0 0 1px rgba(37,99,235,0.16); }
+  html.light .rule-tag.hybrid { color: #b45309; background: rgba(180,83,9,0.07); box-shadow: inset 0 0 0 1px rgba(180,83,9,0.16); }
+  html.light .rule-tag.upper { color: #047857; background: rgba(4,120,87,0.07); box-shadow: inset 0 0 0 1px rgba(4,120,87,0.16); }
+  .rule-tag.wall { background: var(--subtle); box-shadow: inset 0 0 0 1px var(--hairline); color: var(--muted); }
 
   /* Center Viewport framed as a rounded-24px Studio Stage */
   .viewport {
@@ -350,14 +396,14 @@
   .status-toast.err { box-shadow: 0 0 0 1px rgba(240,100,100,0.45), 0 12px 28px rgba(0,0,0,0.45); color: var(--red); }
 
   .sel-popover {
-    position: absolute; top: 58px; left: 14px; z-index: 18; width: 242px;
+    position: absolute; top: 58px; left: 14px; z-index: 18; width: 248px;
     background: var(--glass-bar); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
-    box-shadow: var(--shadow-overlay); border-radius: 20px; padding: 12px; display: none;
+    box-shadow: var(--shadow-overlay); border-radius: 18px; padding: 14px; display: none;
   }
   .sel-popover.show { display: block; }
-  .stack-chips { display: flex; flex-wrap: wrap; gap: 4px; margin: 8px 0; }
+  .stack-chips { display: flex; flex-wrap: wrap; gap: 5px; margin: 10px 0 12px; }
   .stack-chip {
-    padding: 3px 9px; border-radius: 9999px; font-size: 11px; font-weight: 500;
+    padding: 4px 10px; border-radius: 9999px; font-size: 11px; font-weight: 500;
     background: var(--subtle); box-shadow: inset 0 0 0 1px var(--hairline); color: var(--muted);
   }
   .stack-chip.active { background: var(--grad-primary); color: var(--primary-fg); box-shadow: var(--shadow-btn-primary); }
@@ -447,21 +493,33 @@
 
   /* Modals */
   .modal-bg {
-    display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.62); backdrop-filter: blur(4px); z-index: 60;
-    align-items: center; justify-content: center; padding: 16px;
+    display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.68); backdrop-filter: blur(6px); z-index: 60;
+    align-items: center; justify-content: center; padding: 20px;
   }
   .modal-bg.show { display: flex; }
   .modal-box {
     width: 100%; max-width: 560px; max-height: 86dvh; background: var(--site-card);
-    box-shadow: var(--shadow-overlay); border-radius: 24px; display: flex; flex-direction: column; overflow: hidden;
+    box-shadow: var(--shadow-overlay); border-radius: 20px; display: flex; flex-direction: column; overflow: hidden;
   }
   .modal-hdr {
-    padding: 16px 18px 14px; box-shadow: 0 1px 0 var(--hairline);
-    display: flex; align-items: center; justify-content: space-between;
-    font-weight: 500; font-size: 15px; letter-spacing: -0.015em; color: var(--fg-strong);
+    padding: 18px 22px 16px; box-shadow: 0 1px 0 var(--hairline);
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    font-weight: 600; font-size: 15px; letter-spacing: -0.02em; color: var(--fg-strong);
   }
-  .modal-body { padding: 16px 18px; overflow-y: auto; flex: 1 1 auto; display: flex; flex-direction: column; gap: 12px; }
-  .modal-ftr { padding: 12px 18px; box-shadow: 0 -1px 0 var(--hairline); display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap; }
+  .modal-hdr-left { display: flex; align-items: center; gap: 8px; min-width: 0; flex-wrap: wrap; }
+  .modal-body { padding: 18px 22px 22px; overflow-y: auto; flex: 1 1 auto; display: flex; flex-direction: column; gap: 0; }
+  .modal-ftr { padding: 14px 22px; box-shadow: 0 -1px 0 var(--hairline); display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap; background: rgba(0,0,0,0.12); }
+  html.light .modal-ftr { background: var(--subtle); }
+  .modal-body-stack { gap: 14px; }
+
+  .btn.ghost {
+    background: transparent; box-shadow: none; color: var(--muted);
+  }
+  .btn.ghost:hover { background: var(--subtle); color: var(--fg-strong); }
+  .btn.danger-ghost {
+    background: transparent; box-shadow: inset 0 0 0 1px rgba(229, 107, 111, 0.28); color: var(--red);
+  }
+  .btn.danger-ghost:hover { background: rgba(229, 107, 111, 0.12); color: var(--red); }
 
   textarea.code-box {
     width: 100%; min-height: 150px; background: var(--subtle); box-shadow: inset 0 0 0 1px var(--hairline);
@@ -506,59 +564,69 @@
   .glb-pill, .lobby-badge {
     display: inline-flex; align-items: center; justify-content: center; gap: 5px;
     font-size: 11px; font-weight: 500; line-height: 1; letter-spacing: -0.01em;
-    padding: 5px 10px; border-radius: 7px; flex-shrink: 0; white-space: nowrap;
-    background: var(--surface); color: var(--fg-body);
-    box-shadow: inset 0 0 0 1px var(--ring);
+    padding: 5px 9px; border-radius: 6px; flex-shrink: 0; white-space: nowrap;
+    background: var(--subtle); color: var(--muted);
+    box-shadow: inset 0 0 0 1px var(--hairline);
   }
   .glb-pill.loaded, .lobby-badge.live {
-    background: rgba(16, 185, 129, 0.08); color: #6ee7b7;
-    box-shadow: inset 0 0 0 1px rgba(16, 185, 129, 0.28);
+    background: rgba(110, 231, 183, 0.08); color: var(--green);
+    box-shadow: inset 0 0 0 1px rgba(110, 231, 183, 0.20);
   }
-  html.light .glb-pill.loaded, html.light .lobby-badge.live {
-    background: rgba(16, 185, 129, 0.10); color: #047857;
-    box-shadow: inset 0 0 0 1px rgba(16, 185, 129, 0.30);
+  .lobby-badge.lock, .glb-pill.lock {
+    background: rgba(226, 169, 59, 0.09); color: var(--amber);
+    box-shadow: inset 0 0 0 1px rgba(226, 169, 59, 0.22);
   }
-  .lobby-badge.lock {
-    background: rgba(245, 158, 11, 0.08); color: #fbbf24;
-    box-shadow: inset 0 0 0 1px rgba(245, 158, 11, 0.28);
-  }
-  html.light .lobby-badge.lock {
-    background: rgba(245, 158, 11, 0.10); color: #b45309;
-    box-shadow: inset 0 0 0 1px rgba(245, 158, 11, 0.30);
-  }
-  .glb-calib { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; padding-top: 8px; border-top: 1px solid var(--hairline); font-size: 11px; color: var(--muted); }
-  .glb-calib label { display: flex; align-items: center; gap: 5px; }
-  .glb-calib input[type=range] { flex: 1; min-width: 60px; accent-color: var(--select); }
-  .glb-unmatched { background: rgba(240,178,50,0.10); box-shadow: inset 0 0 0 1px rgba(240,178,50,0.35); border-radius: 14px; padding: 10px 12px; display: flex; flex-direction: column; gap: 6px; }
-  .glb-select { background: var(--surface); color: var(--text); border: none; box-shadow: inset 0 0 0 1px var(--hairline); border-radius: 10px; padding: 5px 8px; font-size: 11.5px; }
+  .glb-calib { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 12px; padding-top: 10px; border-top: 1px solid var(--hairline); font-size: 11.5px; color: var(--muted); }
+  .glb-calib label { display: flex; align-items: center; gap: 8px; }
+  .glb-calib input[type=range] { flex: 1; min-width: 60px; }
+  .glb-unmatched { background: rgba(226,169,59,0.08); box-shadow: inset 0 0 0 1px rgba(226,169,59,0.24); border-radius: 12px; padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; }
+  .glb-select { background: var(--surface); color: var(--text); border: none; box-shadow: inset 0 0 0 1px var(--hairline); border-radius: 9px; padding: 6px 10px; font-size: 12px; }
 
   .room-dot { display: none; }
   .room-dot.dirty { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--amber); flex-shrink: 0; }
   .room-card {
-    padding: 16px 0; border-bottom: 1px solid var(--hairline);
+    padding: 20px 0; border-bottom: 1px solid var(--hairline);
     display: flex; flex-direction: column; gap: 10px;
   }
   .room-card:first-child { padding-top: 2px; }
   .room-card:last-child { border-bottom: none; padding-bottom: 2px; }
-  .room-card-title { font-size: 13px; font-weight: 600; color: var(--fg-strong); display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .room-card-title {
+    font-size: 12.5px; font-weight: 600; color: var(--fg-strong); letter-spacing: -0.015em;
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  }
+  .room-card-sub { font-size: 12px; color: var(--muted); line-height: 1.5; margin-top: -4px; }
+  .room-meta-line {
+    display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+    font-size: 11.5px; color: var(--muted); padding-top: 2px; font-variant-numeric: tabular-nums;
+  }
+  .room-meta-line strong { color: var(--fg-body); font-weight: 500; }
   .room-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
   .room-input {
-    flex: 1; min-width: 120px; height: 36px; background: var(--subtle); color: var(--text);
-    border: none; box-shadow: inset 0 0 0 1px var(--ring); border-radius: 10px; padding: 0 12px; font-size: 12.5px; outline: none;
+    flex: 1; min-width: 120px; height: 36px; background: var(--subtle); color: var(--fg-strong);
+    border: none; box-shadow: inset 0 0 0 1px var(--hairline); border-radius: 10px; padding: 0 12px; font-size: 12.5px; outline: none;
+    transition: box-shadow 0.14s, background 0.14s;
   }
-  .room-input:focus { box-shadow: inset 0 0 0 1.5px var(--select); background: var(--surface); }
+  .room-input::placeholder { color: var(--fg-subtle); }
+  .room-input:focus { box-shadow: inset 0 0 0 1.5px var(--ring); background: var(--surface); }
   .room-members { display: flex; flex-wrap: wrap; gap: 6px; }
   .room-member-chip {
-    display: inline-flex; align-items: center; gap: 7px; font-size: 12px;
-    padding: 6px 11px; border-radius: 8px; background: var(--subtle);
+    display: inline-flex; align-items: center; gap: 7px; font-size: 12px; font-weight: 500;
+    padding: 6px 11px; border-radius: 9px; background: var(--subtle);
     box-shadow: inset 0 0 0 1px var(--hairline); color: var(--fg-strong);
   }
-  .member-swatch { width: 3px; height: 12px; border-radius: 99px; flex-shrink: 0; }
-  .room-warn-box { background: rgba(245,158,11,0.08); box-shadow: inset 0 0 0 1px rgba(245,158,11,0.28); border-radius: 10px; padding: 12px 14px; font-size: 12px; color: var(--amber); line-height: 1.55; }
+  .member-swatch { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; opacity: 0.85; }
+  .member-role-tag { font-size: 10.5px; font-weight: 500; color: var(--muted); }
+  .room-lock-callout {
+    background: var(--subtle); box-shadow: inset 0 0 0 1px rgba(226,169,59,0.20);
+    border-radius: 12px; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px;
+  }
+  .room-warn-box { background: var(--subtle); box-shadow: inset 0 0 0 1px rgba(226,169,59,0.24); border-radius: 12px; padding: 13px 15px; font-size: 12px; color: var(--fg-body); line-height: 1.55; }
+  .room-warn-box strong { color: var(--amber); font-weight: 600; }
   .lobby-list {
-    display: flex; flex-direction: column; max-height: 248px; overflow-y: auto;
+    display: flex; flex-direction: column; max-height: 240px; overflow-y: auto;
     border-radius: 12px; background: var(--subtle); box-shadow: inset 0 0 0 1px var(--hairline);
   }
+  .lobby-list:has(.lobby-empty) { background: transparent; box-shadow: none; }
   .lobby-row, .recent-room-row {
     display: flex; align-items: center; justify-content: space-between; gap: 12px;
     padding: 12px 14px; border-bottom: 1px solid var(--hairline); font-size: 12px;
@@ -566,19 +634,30 @@
   }
   .lobby-row:last-child, .recent-room-row:last-child { border-bottom: none; }
   .lobby-row:hover, .recent-room-row:hover { background: var(--surface); }
-  .lobby-row-main { min-width: 0; flex: 1; display: flex; flex-direction: column; gap: 5px; }
+  .lobby-row-main { min-width: 0; flex: 1; display: flex; flex-direction: column; gap: 4px; }
   .lobby-row-title { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; color: var(--fg-strong); }
   .lobby-row-title .t-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .lobby-row-meta { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; font-size: 11.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
-  .lobby-empty { text-align: center; padding: 20px 14px; font-size: 12px; color: var(--muted); }
-  .fp-kbd-bar { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 12px; padding-top: 6px; font-size: 11px; color: var(--muted); }
-  .fp-kbd-bar span { display: inline-flex; align-items: center; gap: 5px; }
-  .fp-kbd-bar kbd {
-    font-family: inherit; font-size: 10.5px; font-weight: 600; color: var(--fg-body);
-    background: var(--surface); box-shadow: inset 0 0 0 1px var(--ring);
-    border-radius: 5px; padding: 2px 6px; line-height: 1.2;
+  .lobby-empty {
+    text-align: center; padding: 18px 14px; font-size: 12px; color: var(--fg-subtle);
+    border-radius: 10px; background: rgba(255,255,255,0.02); box-shadow: inset 0 0 0 1px var(--hairline);
   }
-  .file-action-bar { display: flex; gap: 8px; flex-wrap: wrap; padding: 12px 14px; background: var(--subtle); box-shadow: inset 0 0 0 1px var(--hairline); border-radius: 12px; align-items: center; justify-content: space-between; }
+  html.light .lobby-empty { background: var(--subtle); }
+  .fp-menu-ftr {
+    padding: 12px 22px; box-shadow: 0 -1px 0 var(--hairline); background: rgba(0,0,0,0.16);
+    display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+    font-size: 11px; color: var(--muted);
+  }
+  html.light .fp-menu-ftr { background: var(--subtle); }
+  .fp-kbd-group { display: inline-flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .fp-kbd-item { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
+  .fp-kbd-item kbd {
+    font-family: inherit; font-size: 10px; font-weight: 500; color: var(--fg-body);
+    background: var(--surface); box-shadow: inset 0 0 0 1px var(--hairline);
+    border-radius: 5px; padding: 2px 5px; line-height: 1.2;
+  }
+  .fp-kbd-div { width: 1px; height: 12px; background: var(--hairline); flex: 0 0 1px; }
+  .file-action-bar { display: flex; gap: 10px; flex-wrap: wrap; padding: 14px 16px; background: var(--subtle); box-shadow: inset 0 0 0 1px var(--hairline); border-radius: 12px; align-items: center; justify-content: space-between; }
 
   /* First-Person Building Mode HUD */
   .fp-crosshair {
@@ -746,54 +825,77 @@
   /* First-Person Pause / Inventory / Sensitivity Overlay */
   .fp-menu-bg {
     display: none; position: absolute; inset: 0; z-index: 28;
-    background: rgba(10, 10, 12, 0.64); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+    background: rgba(10, 10, 12, 0.72); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
     align-items: center; justify-content: center; padding: 20px;
   }
   .fp-menu-bg.show { display: flex; }
   .fp-menu-card {
-    width: 100%; max-width: 720px; max-height: calc(100dvh - 40px);
-    background: var(--site-card); box-shadow: var(--shadow-overlay); border-radius: 24px;
+    width: 100%; max-width: 740px; max-height: calc(100dvh - 40px);
+    background: var(--site-card); box-shadow: var(--shadow-overlay); border-radius: 20px;
     display: flex; flex-direction: column; overflow: hidden;
   }
   .fp-menu-hdr {
-    padding: 16px 20px; box-shadow: 0 1px 0 var(--hairline);
-    display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+    padding: 18px 22px 16px; box-shadow: 0 1px 0 var(--hairline);
+    display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
   }
   .fp-menu-body {
-    padding: 16px 20px 20px; overflow-y: auto; flex: 1 1 auto; display: flex; flex-direction: column; gap: 14px;
+    padding: 18px 22px 20px; overflow-y: auto; flex: 1 1 auto; display: flex; flex-direction: column; gap: 22px;
   }
+  .fp-sec { display: flex; flex-direction: column; gap: 10px; }
+  .fp-sec-hdr {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+  }
+  .fp-sec-title { display: inline-flex; align-items: center; gap: 8px; font-size: 12.5px; font-weight: 600; color: var(--fg-strong); letter-spacing: -0.015em; }
+  .fp-sec-hint { font-size: 11.5px; color: var(--muted); line-height: 1.45; margin-top: -4px; }
   .fp-ctrl-bar {
-    display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
-    background: var(--subtle); box-shadow: var(--shadow-card); border-radius: 16px; padding: 12px 14px;
+    display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+    background: var(--subtle); box-shadow: inset 0 0 0 1px var(--hairline); border-radius: 14px; padding: 12px 16px;
   }
-  .fp-sens-wrap { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 210px; font-size: 12px; color: var(--fg-body); }
-  .fp-sens-wrap input[type=range] { flex: 1; accent-color: var(--select); }
-  .fp-sens-val { font-variant-numeric: tabular-nums; font-weight: 600; color: var(--fg-strong); min-width: 40px; text-align: right; }
+  .fp-sens-wrap { display: flex; align-items: center; gap: 12px; flex: 1; min-width: 220px; font-size: 12px; font-weight: 500; color: var(--fg-body); }
+  .fp-sens-wrap input[type=range] { flex: 1; }
+  .fp-sens-val { font-variant-numeric: tabular-nums; font-weight: 600; font-size: 12px; color: var(--fg-strong); min-width: 38px; text-align: right; }
   .fp-inv-slots {
-    display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); gap: 6px;
+    display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); gap: 7px;
   }
   .fp-inv-slot {
-    position: relative; aspect-ratio: 1; border-radius: 14px; background: var(--subtle);
-    box-shadow: var(--shadow-card); display: flex; flex-direction: column; align-items: center; justify-content: center;
-    padding: 4px; gap: 2px; transition: 0.12s;
+    position: relative; aspect-ratio: 1; border-radius: 12px; background: var(--subtle);
+    box-shadow: inset 0 0 0 1px var(--hairline); display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 6px 4px 5px; gap: 3px; transition: background 0.12s, box-shadow 0.12s;
   }
-  .fp-inv-slot:hover { background: var(--raised); }
-  .fp-inv-slot.editing { background: var(--select-soft); box-shadow: 0 0 0 2px var(--select); }
-  .fp-inv-slot img { width: 32px; height: 32px; object-fit: contain; pointer-events: none; }
-  .fp-inv-slot-name { font-size: 9px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+  .fp-inv-slot:hover { background: var(--surface); box-shadow: inset 0 0 0 1px var(--ring); }
+  .fp-inv-slot.editing {
+    background: var(--surface);
+    box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.72);
+  }
+  html.light .fp-inv-slot.editing {
+    background: var(--select-soft);
+    box-shadow: inset 0 0 0 1.5px var(--select);
+  }
+  .fp-inv-slot img { width: 30px; height: 30px; object-fit: contain; pointer-events: none; }
+  .fp-inv-slot-name { font-size: 9.5px; font-weight: 500; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+  .fp-inv-slot.editing .fp-inv-slot-name { color: var(--fg-strong); }
+  .fp-inv-slot.editing .fp-slot-num { color: var(--fg-strong); }
   .fp-inv-grid {
-    display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 7px;
-    max-height: 36dvh; overflow-y: auto; padding: 2px;
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(86px, 1fr)); gap: 8px;
+    max-height: 32dvh; overflow-y: auto; padding: 2px 8px 10px 2px;
   }
   .fp-inv-item {
-    background: var(--subtle); box-shadow: var(--shadow-card); border-radius: 13px;
-    padding: 8px 6px; display: flex; flex-direction: column; align-items: center; gap: 4px;
-    text-align: center; transition: 0.12s;
+    background: var(--subtle); box-shadow: inset 0 0 0 1px var(--hairline); border-radius: 12px;
+    padding: 10px 6px 9px; display: flex; flex-direction: column; align-items: center; gap: 5px;
+    text-align: center; transition: background 0.12s, box-shadow 0.12s;
   }
-  .fp-inv-item:hover { background: var(--raised); box-shadow: var(--shadow-card-strong); }
-  .fp-inv-item.in-slot { box-shadow: 0 0 0 1.5px var(--select); background: var(--select-soft); }
+  .fp-inv-item:hover { background: var(--surface); box-shadow: inset 0 0 0 1px var(--ring); }
+  .fp-inv-item.in-slot {
+    background: var(--surface);
+    box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.6);
+  }
+  html.light .fp-inv-item.in-slot {
+    background: var(--select-soft);
+    box-shadow: inset 0 0 0 1.5px var(--select);
+  }
   .fp-inv-item img { width: 34px; height: 34px; object-fit: contain; }
-  .fp-inv-item span { font-size: 10.5px; font-weight: 500; color: var(--fg-strong); line-height: 1.2; word-break: keep-all; }
+  .fp-inv-item span { font-size: 11px; font-weight: 500; color: var(--fg-body); line-height: 1.25; word-break: keep-all; }
+  .fp-inv-item:hover span, .fp-inv-item.in-slot span { color: var(--fg-strong); }
 
   @media (max-width: 640px) {
     .fp-inv-slots { grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -928,7 +1030,7 @@
       </div>
       <div class="panel-head">
         <span>아이템 카탈로그</span>
-        <span id="catCount" style="color:var(--cyan);">0</span>
+        <span id="catCount">0</span>
       </div>
       <div class="search-wrap">
         <span class="search-ico"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></span><input type="text" id="searchInput" class="search-input" placeholder="아이템 검색..." oninput="renderCatalog()" /><span class="search-kbd">/</span>
@@ -966,7 +1068,7 @@
           <input type="range" id="maxFloorSlider" min="1" max="6" value="6" oninput="setMaxVisibleFloor(this.value)" />
         </div>
         <div class="bar-sep"></div>
-        <span id="snapFloorBadge" style="font-size:11px;font-weight:700;color:var(--cyan);padding:0 6px;white-space:nowrap;">자동 적층</span>
+        <span id="snapFloorBadge" style="font-size:11.5px;font-weight:500;color:var(--fg-body);padding:0 8px;white-space:nowrap;">자동 적층</span>
       </div>
 
       <div class="top-bar hidden" id="barFP">
@@ -982,12 +1084,12 @@
       <div class="fp-menu-bg" id="fpMenu" onclick="if(event.target===this)Raft3D.resumeFpFromMenu()">
         <div class="fp-menu-card">
           <div class="fp-menu-hdr">
-            <div style="display:flex;align-items:center;gap:10px;">
-              <strong style="font-size:15px;font-weight:600;color:var(--fg-strong);">1인칭 인벤토리 및 설정</strong>
+            <div class="modal-hdr-left">
+              <strong style="font-size:15px;font-weight:600;color:var(--fg-strong);letter-spacing:-0.02em;">1인칭 인벤토리 및 설정</strong>
               <span class="glb-pill" id="fpMenuModeBadge">걷기 모드</span>
             </div>
             <div style="display:flex;gap:6px;flex-wrap:wrap;">
-              <button class="btn sm" onclick="setViewMode('3d')">3D 뷰로 나가기</button>
+              <button class="btn sm ghost" onclick="setViewMode('3d')">3D 뷰로 나가기</button>
               <button class="btn sm active" onclick="Raft3D.resumeFpFromMenu()">계속 건축하기</button>
             </div>
           </div>
@@ -1005,20 +1107,24 @@
               </div>
             </div>
 
-            <div class="room-card">
-              <div class="room-card-title">
-                <span>단축 슬롯 (1~9번) <span id="fpEditSlotLabel" style="color:var(--cyan);margin-left:6px;">1번 칸</span> 편집 중</span>
-                <button class="btn sm" onclick="resetFpHotbar()">기본값 복원</button>
+            <div class="fp-sec">
+              <div class="fp-sec-hdr">
+                <div class="fp-sec-title">
+                  <span>단축 슬롯</span>
+                  <span class="glb-pill" id="fpEditSlotLabel">1번 칸 편집 중</span>
+                </div>
+                <button class="btn sm ghost" onclick="resetFpHotbar()">기본값 복원</button>
               </div>
+              <div class="fp-sec-hint">칸을 선택한 뒤 아래 자재를 클릭해 배치하세요. 건축 중 숫자키 1~9 또는 마우스 휠로 교체합니다.</div>
               <div class="fp-inv-slots" id="fpInvSlots"></div>
-              <div style="font-size:11.5px;color:var(--muted);">위 1~9번 칸을 선택한 뒤 아래 자재를 클릭해 저장하세요. 건축 중 숫자키 1~9 또는 마우스 휠로 교체할 수 있습니다.</div>
             </div>
 
-            <div class="room-card">
-              <div class="room-row" style="justify-content:space-between;">
-                <input type="text" id="fpInvSearch" class="room-input" placeholder="건축 자재 검색 (예: 엔진, 고정식 닻, 전기 정수기, 침대...)" oninput="renderFpInventory()" />
-                <div class="cat-pills" id="fpInvCats" style="padding:0;"></div>
+            <div class="fp-sec">
+              <div class="fp-sec-hdr">
+                <div class="fp-sec-title"><span>건축 자재</span></div>
+                <input type="text" id="fpInvSearch" class="room-input" style="max-width:260px;height:32px;font-size:12px;" placeholder="자재 검색 (엔진, 닻, 정수기...)" oninput="renderFpInventory()" />
               </div>
+              <div class="cat-pills" id="fpInvCats" style="padding:0;"></div>
               <div class="fp-inv-grid" id="fpInvGrid"></div>
             </div>
 
@@ -1026,17 +1132,24 @@
               <strong>iOS Safari 전체화면 안내</strong><br/>
               아이폰 Safari는 일반 탭에서 웹 전체화면 API를 제한합니다. 주소창 <b>가/AA → 도구 막대 가리기</b>를 누르거나, 하단 <b>공유(□↑) → 홈 화면에 추가</b>로 실행하시면 사파리 툴바 없는 100% 전체화면으로 이용하실 수 있습니다.
             </div>
-
-            <div class="fp-kbd-bar">
-              <span><kbd>WASD</kbd> 이동</span>
-              <span><kbd>Shift</kbd> 달리기</span>
-              <span><kbd>Space</kbd> 점프/상승</span>
-              <span><kbd>C</kbd> 하강</span>
-              <span><kbd>좌클릭</kbd> 배치</span>
-              <span><kbd>우클릭</kbd> / <kbd>X</kbd> 삭제</span>
-              <span><kbd>R</kbd> 회전</span>
-              <span><kbd>F</kbd> 비행</span>
-              <span><kbd>I</kbd> / <kbd>ESC</kbd> 메뉴</span>
+          </div>
+          <div class="fp-menu-ftr">
+            <div class="fp-kbd-group">
+              <span class="fp-kbd-item"><kbd>WASD</kbd> 이동</span>
+              <span class="fp-kbd-item"><kbd>Shift</kbd> 달리기</span>
+              <span class="fp-kbd-item"><kbd>Space</kbd> 점프</span>
+              <span class="fp-kbd-item"><kbd>C</kbd> 하강</span>
+            </div>
+            <span class="fp-kbd-div"></span>
+            <div class="fp-kbd-group">
+              <span class="fp-kbd-item"><kbd>좌클릭</kbd> 배치</span>
+              <span class="fp-kbd-item"><kbd>우클릭</kbd> 삭제</span>
+              <span class="fp-kbd-item"><kbd>R</kbd> 회전</span>
+            </div>
+            <span class="fp-kbd-div"></span>
+            <div class="fp-kbd-group">
+              <span class="fp-kbd-item"><kbd>F</kbd> 비행</span>
+              <span class="fp-kbd-item"><kbd>ESC</kbd> 메뉴</span>
             </div>
           </div>
         </div>
@@ -1088,16 +1201,16 @@
       <div class="status-toast" id="statusToast"></div>
 
       <div class="sel-popover" id="selPopover">
-        <div style="display:flex;justify-content:space-between;align-items:center;">
-          <strong id="popTitle" style="font-size:12px;color:var(--amber);">선택됨</strong>
-          <button class="btn sm" style="padding:2px 6px;" onclick="clearSelection()">X</button>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+          <strong id="popTitle" style="font-size:13px;font-weight:600;color:var(--fg-strong);">선택됨</strong>
+          <button class="btn sm ghost" style="width:24px;height:24px;padding:0;" onclick="clearSelection()" aria-label="선택 해제">×</button>
         </div>
-        <div id="popMeta" style="font-size:11px;color:var(--muted);margin-top:2px;"></div>
+        <div id="popMeta" style="font-size:11.5px;color:var(--muted);margin-top:3px;"></div>
         <div class="stack-chips" id="popStack"></div>
-        <div style="display:flex;gap:5px;margin-top:8px;">
-          <button class="btn sm" style="flex:1;" onclick="rotateSelected()">회전(R)</button>
+        <div style="display:flex;gap:6px;">
+          <button class="btn sm" style="flex:1;" onclick="rotateSelected()">회전 (R)</button>
           <button class="btn sm" style="flex:1;" onclick="cloneSelected()">복제</button>
-          <button class="btn sm danger" style="flex:1;" onclick="deleteSelected()">삭제</button>
+          <button class="btn sm danger-ghost" style="flex:1;" onclick="deleteSelected()">삭제</button>
         </div>
       </div>
 
@@ -1130,7 +1243,7 @@
       <div class="card-sec" id="secFloors">
         <div class="sec-title">
           <span>편집 층 선택</span>
-          <span id="lblCurFloor" style="color:var(--cyan);">1층 편집 중</span>
+          <span id="lblCurFloor" style="color:var(--muted);">1층 편집 중</span>
         </div>
         <div class="floor-grid" id="floorGrid"></div>
       </div>
@@ -1178,16 +1291,16 @@
 <!-- Mobile More Modal -->
 <div class="modal-bg" id="moreModal" onclick="if(event.target===this)closeModal('moreModal')">
   <div class="modal-box" style="max-width:340px;">
-    <div class="modal-hdr"><span>설정 및 도구</span><button class="btn sm" onclick="closeModal('moreModal')">닫기</button></div>
-    <div class="modal-body">
-      <button class="btn cyan" onclick="closeModal('moreModal');openRoomModal()">멀티 방 목록 (실시간 멀티플레이)</button>
+    <div class="modal-hdr"><span>설정 및 도구</span><button class="btn sm ghost" onclick="closeModal('moreModal')">닫기</button></div>
+    <div class="modal-body modal-body-stack">
+      <button class="btn primary" onclick="closeModal('moreModal');openRoomModal()">멀티 방 목록</button>
       <button class="btn" onclick="closeModal('moreModal');openGlbModal()">3D 모델(GLB) 관리</button>
       <button class="btn" onclick="closeModal('moreModal');openSpecModal()">전체 아이템 규격표</button>
       <button class="btn" id="btnRuleMob" onclick="toggleRules()">래프트 배치 규칙: ON</button>
       <button class="btn" onclick="loadSampleRaft();closeModal('moreModal')">2층 샘플 뗏목 불러오기</button>
       <button class="btn" onclick="closeModal('moreModal');openSaveModal()">저장 / JSON 불러오기</button>
       <button class="btn" onclick="closeModal('moreModal');openTestModal()">회귀 테스트 실행</button>
-      <button class="btn danger" onclick="clearAllFloors();closeModal('moreModal')">전체 초기화</button>
+      <button class="btn danger-ghost" onclick="clearAllFloors();closeModal('moreModal')">전체 초기화</button>
     </div>
   </div>
 </div>
@@ -1195,9 +1308,9 @@
 <!-- Spec Table Modal -->
 <div class="modal-bg" id="specModal" onclick="if(event.target===this)closeModal('specModal')">
   <div class="modal-box" style="max-width:720px;">
-    <div class="modal-hdr"><span>래프트 아이템 규격 & 설치 규칙표</span><button class="btn sm" onclick="closeModal('specModal')">닫기</button></div>
-    <div class="modal-body">
-      <input type="text" id="specSearch" class="search-input" placeholder="규격표 검색 (예: 닻, 엔진, 바다, 2층...)" oninput="renderSpecTable()" />
+    <div class="modal-hdr"><span>아이템 규격 및 설치 규칙표</span><button class="btn sm ghost" onclick="closeModal('specModal')">닫기</button></div>
+    <div class="modal-body modal-body-stack">
+      <input type="text" id="specSearch" class="room-input" placeholder="규격표 검색 (닻, 엔진, 바다, 2층...)" oninput="renderSpecTable()" />
       <div style="overflow:auto;max-height:58dvh;">
         <table class="spec-table">
           <thead><tr><th>아이템</th><th>크기</th><th>설치 방식</th><th>필요 재료</th></tr></thead>
@@ -1210,60 +1323,64 @@
 
 <!-- GLB Manager Modal -->
 <div class="modal-bg" id="glbModal" onclick="if(event.target===this)closeModal('glbModal')">
-  <div class="modal-box" style="max-width:600px;">
-    <div class="modal-hdr"><span>커스텀 3D 모델 (.GLB) 관리</span><button class="btn sm" onclick="closeModal('glbModal')">닫기</button></div>
-    <div class="modal-body">
+  <div class="modal-box" style="max-width:620px;">
+    <div class="modal-hdr"><span>3D 모델 (.GLB) 관리</span><button class="btn sm ghost" onclick="closeModal('glbModal')">닫기</button></div>
+    <div class="modal-body modal-body-stack">
       <div class="glb-zone" onclick="document.getElementById('glbFileInput').click()">
-        <div style="font-weight:800;color:var(--cyan);margin-bottom:4px;">.GLB 파일 드래그 또는 클릭해서 선택 (다중 선택 가능)</div>
-        <div style="font-size:11px;color:var(--muted);">예: <code>engine.glb</code>, <code>anchor.glb</code>, <code>purifier_elec.glb</code> → IndexedDB 자동 영구 저장</div>
+        <div style="font-size:13px;font-weight:600;color:var(--fg-strong);margin-bottom:4px;">.GLB 파일 드래그 또는 클릭해서 선택</div>
+        <div style="font-size:11.5px;color:var(--muted);">예: <code>engine.glb</code>, <code>anchor.glb</code>, <code>purifier_elec.glb</code> (브라우저에 영구 저장)</div>
         <input type="file" id="glbFileInput" accept=".glb,.gltf" multiple hidden onchange="GlbManager.handleFiles(this.files);this.value='';" />
       </div>
-      <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;padding:6px 8px;background:var(--bg);border-radius:8px;border:1px solid var(--border);">
-        <span id="glbSummaryBadge" style="font-size:12px;font-weight:800;color:var(--amber);">적용된 GLB 모델: 0개</span>
-        <div style="display:flex;gap:5px;flex-wrap:wrap;align-items:center;">
-          <label style="display:inline-flex;align-items:center;gap:4px;font-size:11px;color:var(--muted);cursor:pointer;">
-            <input type="checkbox" id="glbAutoLoadChk" onchange="GlbManager.setAutoLoadStatic(this.checked)" /> 시작 시 ./models/ 자동 로드
+      <div class="file-action-bar">
+        <span id="glbSummaryBadge" style="font-size:12px;font-weight:600;color:var(--fg-strong);">적용된 GLB 모델: 0개</span>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+          <label style="display:inline-flex;align-items:center;gap:5px;font-size:11.5px;color:var(--muted);cursor:pointer;">
+            <input type="checkbox" id="glbAutoLoadChk" onchange="GlbManager.setAutoLoadStatic(this.checked)" /> 시작 시 자동 로드
           </label>
-          <button class="btn sm" onclick="GlbManager.loadFromStaticFolder(false)">./models/ 불러오기</button>
-          <button class="btn sm" onclick="GlbManager.copyMappingTable()">매핑표 복사</button>
-          <button class="btn sm danger" onclick="GlbManager.clearAll()">전체 초기화</button>
+          <button class="btn sm" onclick="GlbManager.loadFromStaticFolder(false)">다시 불러오기</button>
+          <button class="btn sm ghost" onclick="GlbManager.copyMappingTable()">매핑표 복사</button>
+          <button class="btn sm danger-ghost" onclick="GlbManager.clearAll()">전체 초기화</button>
         </div>
       </div>
       <div id="glbUnmatchedWrap" style="display:none;"></div>
-      <div id="glbItemList" style="display:flex;flex-direction:column;gap:6px;max-height:42dvh;overflow-y:auto;"></div>
+      <div id="glbItemList" style="display:flex;flex-direction:column;gap:8px;max-height:42dvh;overflow-y:auto;padding-right:4px;"></div>
     </div>
   </div>
 </div>
 
 <!-- Multiplayer Room Modal -->
 <div class="modal-bg" id="roomModal" onclick="if(event.target===this)closeModal('roomModal')">
-  <div class="modal-box" style="max-width:560px;">
+  <div class="modal-box" style="max-width:540px;">
     <div class="modal-hdr">
-      <span id="roomModalTitle">멀티 방 목록</span>
-      <button class="btn sm" onclick="closeModal('roomModal')">닫기</button>
+      <div class="modal-hdr-left">
+        <span id="roomModalTitle">멀티 방 목록</span>
+        <span id="roomModalMeta" style="display:inline-flex;align-items:center;gap:6px;"></span>
+      </div>
+      <button class="btn sm ghost" onclick="closeModal('roomModal')">닫기</button>
     </div>
     <div class="modal-body" id="roomModalBody"></div>
+    <div class="modal-ftr" id="roomModalFtr" style="display:none;"></div>
   </div>
 </div>
 
 <!-- Save / Load Modal -->
 <div class="modal-bg" id="saveModal" onclick="if(event.target===this)closeModal('saveModal')">
   <div class="modal-box">
-    <div class="modal-hdr"><span>설계도 저장 / 불러오기 (JSON)</span><button class="btn sm" onclick="closeModal('saveModal')">닫기</button></div>
-    <div class="modal-body">
+    <div class="modal-hdr"><span>설계도 저장 및 불러오기</span><button class="btn sm ghost" onclick="closeModal('saveModal')">닫기</button></div>
+    <div class="modal-body modal-body-stack">
       <div class="file-action-bar">
-        <div style="font-size:11px;color:var(--muted);">JSON 파일로 백업하거나 다른 설계도 파일을 바로 열 수 있습니다.</div>
+        <div style="font-size:12px;color:var(--muted);">JSON 파일로 백업하거나 설계도를 바로 열 수 있습니다.</div>
         <div style="display:flex;gap:6px;flex-wrap:wrap;">
-          <button class="btn sm cyan" onclick="downloadJSONFile()">.json 파일 다운로드</button>
-          <label class="btn sm" style="cursor:pointer;">.json 파일 불러오기<input type="file" accept=".json,application/json" hidden onchange="importJSONFile(this.files[0]);this.value='';" /></label>
+          <button class="btn sm primary" onclick="downloadJSONFile()">JSON 다운로드</button>
+          <label class="btn sm" style="cursor:pointer;">JSON 열기<input type="file" accept=".json,application/json" hidden onchange="importJSONFile(this.files[0]);this.value='';" /></label>
         </div>
       </div>
       <textarea id="jsonArea" class="code-box"></textarea>
     </div>
     <div class="modal-ftr">
-      <button class="btn" onclick="copyTextFallback(document.getElementById('jsonArea').value,'JSON이 복사되었습니다.')">텍스트 복사</button>
-      <button class="btn cyan" onclick="importJSON()">텍스트 불러오기</button>
-      <button class="btn danger" onclick="clearAllFloors();closeModal('saveModal')">전체 비우기</button>
+      <button class="btn sm danger-ghost" style="margin-right:auto;" onclick="clearAllFloors();closeModal('saveModal')">전체 비우기</button>
+      <button class="btn sm" onclick="copyTextFallback(document.getElementById('jsonArea').value,'JSON이 복사되었습니다.')">텍스트 복사</button>
+      <button class="btn sm primary" onclick="importJSON()">텍스트 불러오기</button>
     </div>
   </div>
 </div>
@@ -1271,14 +1388,14 @@
 <!-- Test Modal -->
 <div class="modal-bg" id="testModal" onclick="if(event.target===this)closeModal('testModal')">
   <div class="modal-box">
-    <div class="modal-hdr"><span>내장 회귀 테스트 (RaftArchitectTests)</span><button class="btn sm" onclick="closeModal('testModal')">닫기</button></div>
-    <div class="modal-body">
-      <div id="testSummary" style="display:flex;justify-content:space-between;align-items:center;padding:8px 10px;background:var(--bg);border-radius:8px;border:1px solid var(--border);"></div>
+    <div class="modal-hdr"><span>회귀 테스트</span><button class="btn sm ghost" onclick="closeModal('testModal')">닫기</button></div>
+    <div class="modal-body modal-body-stack">
+      <div id="testSummary" class="file-action-bar"></div>
       <div id="testSuites" style="display:flex;flex-direction:column;gap:8px;"></div>
     </div>
     <div class="modal-ftr">
-      <button class="btn" onclick="runAndRenderTests()">다시 실행</button>
-      <button class="btn cyan" onclick="copyTestResultsJSON()">결과 JSON 복사</button>
+      <button class="btn sm" onclick="runAndRenderTests()">다시 실행</button>
+      <button class="btn sm primary" onclick="copyTestResultsJSON()">결과 복사</button>
     </div>
   </div>
 </div>
@@ -2086,10 +2203,14 @@ const GlbManager = {
       const rec = this.loaded[it.id], m = rec ? rec.meta : null;
       return `<div class="glb-item-row">
         <div class="glb-row-top">
-          <div style="display:flex;align-items:center;gap:6px;"><strong style="font-size:12px;">${it.name}</strong><code style="font-size:10px;color:var(--cyan);">${it.id}.glb</code><span class="glb-pill ${rec ? 'loaded' : ''}">${rec ? 'GLB 적용됨' : '기본 모델'}</span></div>
-          <div style="display:flex;gap:4px;">
+          <div style="display:flex;align-items:center;gap:8px;min-width:0;">
+            <strong style="font-size:12.5px;font-weight:600;color:var(--fg-strong);">${it.name}</strong>
+            <code style="font-size:11px;color:var(--muted);">${it.id}.glb</code>
+            <span class="glb-pill ${rec ? 'loaded' : ''}">${rec ? '적용됨' : '기본'}</span>
+          </div>
+          <div style="display:flex;gap:5px;">
             <label class="btn sm" style="cursor:pointer;">업로드<input type="file" accept=".glb,.gltf" hidden onchange="GlbManager.handleFiles(this.files,'${it.id}');this.value='';" /></label>
-            ${rec ? `<button class="btn sm danger" onclick="GlbManager.removeModel('${it.id}')">제거</button>` : ''}
+            ${rec ? `<button class="btn sm danger-ghost" onclick="GlbManager.removeModel('${it.id}')">제거</button>` : ''}
           </div>
         </div>
         ${rec ? `<div class="glb-calib">
@@ -2301,7 +2422,7 @@ function renderFpInventory() {
   const catsEl = document.getElementById('fpInvCats');
   const lblEl = document.getElementById('fpEditSlotLabel');
   if (!slotsEl || !gridEl) return;
-  if (lblEl) lblEl.textContent = `${fpEditSlot + 1}번 칸`;
+  if (lblEl) lblEl.textContent = `${fpEditSlot + 1}번 칸 편집 중`;
 
   slotsEl.innerHTML = FP_HOTBAR.map((id, i) => {
     const it = ITEM_MAP[id] || ITEM_MAP[DEFAULT_FP_HOTBAR[i]];
@@ -3949,7 +4070,7 @@ const Raft3D = {
     while (this.ghostGroup.children.length) this.ghostGroup.remove(this.ghostGroup.children[0]);
     const badge = document.getElementById('snapFloorBadge');
     if (state.tool !== 'place' || state.viewMode !== '3d') {
-      if (badge) { badge.textContent = '자동 적층'; badge.style.color = 'var(--cyan)'; }
+      if (badge) { badge.textContent = '자동 적층'; badge.style.color = 'var(--fg-body)'; }
       return;
     }
     if (typeof RoomManager !== 'undefined' && !RoomManager.canEdit()) {
@@ -3959,14 +4080,14 @@ const Raft3D = {
     const item = ITEM_MAP[state.brushId];
     const target = this.resolvePlacement3D(clientX, clientY, item);
     if (!target) {
-      if (badge) badge.textContent = '자동 적층';
+      if (badge) { badge.textContent = '자동 적층'; badge.style.color = 'var(--fg-body)'; }
       return;
     }
     const { f, gx, gz, rot } = target;
     const val = RaftCore.validatePlacement(state.floors, f, gx, gz, item, rot, state.rulesOn);
     if (badge) {
       badge.textContent = `${f + 1}F ${val.ok ? '스냅' : '불가'}`;
-      badge.style.color = val.ok ? 'var(--cyan)' : 'var(--red)';
+      badge.style.color = val.ok ? 'var(--fg-strong)' : 'var(--red)';
     }
 
     // Per-cell colored pad (Green=foundation ok, Cyan=water ok, Red=blocked)
@@ -4853,15 +4974,24 @@ function renderInspector() {
   coord.textContent = `${f + 1}F (${x}, ${y})`;
   const costStr = Object.entries(it.cost).map(([m, q]) => `${MATS[m]} ${q}`).join(', ');
   body.innerHTML = `
-    <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;">
-      <img src="${getThumbURL(it.id)}" onerror="this.onerror=null;this.src=getThumbFallbackURL('${it.id}')" style="width:36px;height:36px;padding:2px;object-fit:contain;border-radius:6px;background:#0c1b29;" />
-      <div><strong style="color:var(--fg-strong);">${it.name}</strong> <span class="rule-tag ${rm.cls}">${rm.label}</span><div style="font-size:11px;color:var(--muted);margin-top:3px;">${it.w}×${it.h}, ${cur.rot*90}°</div></div>
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;">
+      <img src="${getThumbURL(it.id)}" onerror="this.onerror=null;this.src=getThumbFallbackURL('${it.id}')" style="width:40px;height:40px;padding:4px;object-fit:contain;border-radius:10px;background:var(--thumb-bg);flex-shrink:0;" />
+      <div style="min-width:0;flex:1;">
+        <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+          <strong style="font-size:13px;font-weight:600;color:var(--fg-strong);">${it.name}</strong>
+          <span class="rule-tag ${rm.cls}">${rm.label}</span>
+        </div>
+        <div style="font-size:11.5px;color:var(--muted);margin-top:3px;font-variant-numeric:tabular-nums;">${it.w}×${it.h} &nbsp; ${cur.rot*90}°</div>
+      </div>
     </div>
-    <div style="font-size:11px;color:var(--cyan);margin-bottom:8px;">재료: ${costStr}</div>
-    <div style="display:flex;gap:5px;">
+    <div style="display:flex;flex-direction:column;gap:2px;padding:8px 10px;border-radius:10px;background:var(--subtle);margin-bottom:10px;">
+      <span style="font-size:10.5px;font-weight:500;color:var(--fg-subtle);">필요 재료</span>
+      <span style="font-size:11.5px;color:var(--fg-body);line-height:1.45;">${costStr}</span>
+    </div>
+    <div style="display:flex;gap:6px;">
       <button class="btn sm" style="flex:1;" onclick="rotateSelected()">회전</button>
       <button class="btn sm" style="flex:1;" onclick="cloneSelected()">복제</button>
-      <button class="btn sm danger" style="flex:1;" onclick="deleteSelected()">삭제</button>
+      <button class="btn sm danger-ghost" style="flex:1;" onclick="deleteSelected()">삭제</button>
     </div>`;
   pop.classList.add('show');
   document.getElementById('popTitle').textContent = `${it.name} (${f + 1}F)`;
@@ -5233,13 +5363,13 @@ const RoomManager = {
             ${r.hasPassword ? '<span class="lobby-badge lock">잠금</span>' : ''}
           </div>
           <div class="lobby-row-meta">
-            <strong style="color:var(--cyan);">${esc(r.id)}</strong>
+            <strong style="color:var(--fg-body);font-weight:500;">${esc(r.id)}</strong>
             <span>${online > 0 ? `${online}명 접속` : '대기 중'}</span>
             <span>${esc(r.hostName || '-')}</span>
             <span>${this.formatTime(r.updatedAt || r.createdAt)}</span>
           </div>
         </div>
-        <button class="btn sm ${online > 0 ? 'active' : ''}" onclick="RoomManager.setNickname(document.getElementById('roomNickInput')?.value||RoomManager.nickname);RoomManager.joinRoom('${esc(r.id)}')">입장</button>
+        <button class="btn sm" onclick="RoomManager.setNickname(document.getElementById('roomNickInput')?.value||RoomManager.nickname);RoomManager.joinRoom('${esc(r.id)}')">입장</button>
       </div>`;
     }).join('');
   },
@@ -5588,6 +5718,8 @@ const RoomManager = {
   renderModal(prefillRoomId = '') {
     const body = document.getElementById('roomModalBody');
     const titleEl = document.getElementById('roomModalTitle');
+    const metaEl = document.getElementById('roomModalMeta');
+    const ftrEl = document.getElementById('roomModalFtr');
     if (!body) return;
     const esc = s => this.escapeHtml(s);
 
@@ -5595,38 +5727,44 @@ const RoomManager = {
       const editable = this.canEdit();
       const memberList = Object.entries(this.members);
       titleEl.textContent = `${this.meta.title || this.roomId}`;
+      if (metaEl) {
+        metaEl.innerHTML = `<span class="glb-pill">${esc(this.roomId)}</span><span class="glb-pill ${editable ? 'loaded' : 'lock'}">${editable ? '동시 편집' : '구경 전용'}</span>`;
+      }
+      if (ftrEl) {
+        ftrEl.style.display = 'flex';
+        ftrEl.innerHTML = `<button class="btn sm danger-ghost" onclick="RoomManager.leaveRoom()">방 나가기 (내 개인 맵으로)</button>`;
+      }
       body.innerHTML = `
         <div class="room-card">
-          <div class="room-card-title">
-            <span style="display:inline-flex;align-items:center;gap:8px;">
-              <span>공유 링크</span>
-              <code style="font-size:11.5px;color:var(--cyan);font-weight:600;">${esc(this.roomId)}</code>
-            </span>
-            <span class="glb-pill ${editable ? 'loaded' : 'lock'}">${editable ? '동시 편집 중' : '구경 전용'}</span>
-          </div>
+          <div class="room-card-title"><span>초대 링크</span></div>
           <div class="room-row">
             <input class="room-input" readonly value="${esc(this.getShareUrl())}" onclick="this.select()" />
-            <button class="btn sm cyan" onclick="copyTextFallback(RoomManager.getShareUrl(),'방 공유 링크가 복사되었습니다!')">링크 복사</button>
             <button class="btn sm" onclick="copyTextFallback(RoomManager.roomId,'방 ID가 복사되었습니다!')">ID 복사</button>
+            <button class="btn sm primary" onclick="copyTextFallback(RoomManager.getShareUrl(),'방 공유 링크가 복사되었습니다!')">링크 복사</button>
           </div>
-          <div style="font-size:11.5px;color:var(--muted);line-height:1.5;">
-            마지막 저장 <strong style="color:var(--fg-strong);font-weight:600;margin-left:4px;">${this.formatTime(this.meta.savedAt || this.meta.updatedAt)}</strong> (${esc(this.meta.savedBy || this.meta.updatedBy || '-')})
+          <div class="room-meta-line">
+            <span>마지막 저장</span>
+            <strong>${this.formatTime(this.meta.savedAt || this.meta.updatedAt)}</strong>
+            <span>${esc(this.meta.savedBy || this.meta.updatedBy || '-')}</span>
           </div>
         </div>
 
         <div class="room-card">
-          <div class="room-card-title"><span>접속 중인 참가자 (${memberList.length || 1}명)</span></div>
+          <div class="room-card-title">
+            <span>참가자</span>
+            <span style="font-size:11.5px;color:var(--muted);font-weight:400;">${memberList.length || 1}명 접속 중</span>
+          </div>
           <div class="room-members">
             ${(memberList.length ? memberList : [[this.clientId, { name: this.nickname, color: this.color, role: editable ? 'editor' : 'viewer', mode: state.viewMode }]]).map(([cid, m]) => `
               <span class="room-member-chip">
-                <span class="member-swatch" style="background:${esc(m.color || '#38bdf8')};"></span>
+                <span class="member-swatch" style="background:${esc(m.color || '#a1a1aa')};"></span>
                 <span>${esc(m.name || '항해사')}${cid === this.clientId ? ' (나)' : ''}</span>
-                ${(m.mode === 'fp' || m.mode === '3d') ? `<span style="font-size:10.5px;color:var(--muted);">${m.mode === 'fp' ? '1인칭' : '3D'}</span>` : ''}
-                ${m.role === 'viewer' ? '<span style="font-size:10.5px;color:var(--amber);">구경</span>' : ''}
+                ${(m.mode === 'fp' || m.mode === '3d') ? `<span class="member-role-tag">${m.mode === 'fp' ? '1인칭' : '3D'}</span>` : ''}
+                ${m.role === 'viewer' ? '<span class="member-role-tag" style="color:var(--amber);">구경</span>' : ''}
               </span>
             `).join('')}
           </div>
-          <div class="room-row" style="margin-top:2px;">
+          <div class="room-row" style="padding-top:4px;">
             <input class="room-input" id="roomNickInActive" value="${esc(this.nickname)}" placeholder="내 닉네임" maxlength="24" />
             <button class="btn sm" onclick="RoomManager.setNickname(document.getElementById('roomNickInActive').value);showToast('닉네임이 변경되었습니다.')">닉네임 변경</button>
           </div>
@@ -5634,28 +5772,33 @@ const RoomManager = {
 
         ${!editable ? `
         <div class="room-card">
-          <div class="room-card-title" style="color:var(--amber);"><span>편집 잠금 해제</span></div>
-          <div style="font-size:12px;color:var(--muted);line-height:1.5;">이 방에 편집 비밀번호가 설정되어 있어 구경만 가능합니다. 비밀번호를 입력하면 바로 함께 건축할 수 있습니다.</div>
-          <div class="room-row">
-            <input class="room-input" id="roomUnlockPw" type="password" autocomplete="off" placeholder="방 비밀번호 입력" onkeydown="if(event.key==='Enter')RoomManager.unlockWithPassword(this.value)" />
-            <button class="btn sm active" onclick="RoomManager.unlockWithPassword(document.getElementById('roomUnlockPw').value)">잠금 해제</button>
+          <div class="room-lock-callout">
+            <div class="room-card-title">
+              <span>편집 잠금 해제</span>
+              <span class="glb-pill lock">비밀번호 필요</span>
+            </div>
+            <div class="room-card-sub">비밀번호가 설정된 방입니다. 비밀번호를 입력하면 바로 함께 건축할 수 있습니다.</div>
+            <div class="room-row">
+              <input class="room-input" id="roomUnlockPw" type="password" autocomplete="off" placeholder="방 비밀번호 입력" onkeydown="if(event.key==='Enter')RoomManager.unlockWithPassword(this.value)" />
+              <button class="btn sm" onclick="RoomManager.unlockWithPassword(document.getElementById('roomUnlockPw').value)">잠금 해제</button>
+            </div>
           </div>
         </div>` : `
         <div class="room-card">
           <div class="room-card-title"><span>클라우드 저장</span></div>
           <div class="room-row" style="justify-content:space-between;">
-            <label style="display:inline-flex;align-items:center;gap:7px;font-size:12px;color:var(--fg-body);cursor:pointer;">
+            <label style="display:inline-flex;align-items:center;gap:8px;font-size:12px;color:var(--fg-body);cursor:pointer;">
               <input type="checkbox" ${this.autoSave ? 'checked' : ''} onchange="RoomManager.setAutoSave(this.checked)" />
               자동 저장 및 실시간 동기화
             </label>
             <div style="display:flex;gap:6px;">
-              <button class="btn sm cyan" onclick="RoomManager.saveRoomNow()">지금 방 저장</button>
-              <button class="btn sm" onclick="downloadJSONFile()">.json 백업</button>
+              <button class="btn sm" onclick="downloadJSONFile()">JSON 백업</button>
+              <button class="btn sm" onclick="RoomManager.saveRoomNow()">지금 저장</button>
             </div>
           </div>
-          <details style="padding-top:6px;">
+          <details style="padding-top:4px;">
             <summary style="cursor:pointer;font-size:11.5px;color:var(--muted);">편집 비밀번호 설정 (선택)</summary>
-            <div class="room-row" style="margin-top:8px;">
+            <div class="room-row" style="margin-top:10px;">
               <input class="room-input" id="roomNewPw" type="password" autocomplete="new-password" placeholder="${this.meta.passHash ? '비워두고 저장하면 누구나 건축 가능으로 해제' : '비밀번호 입력 시 다른 사용자는 구경만 가능'}" />
               <button class="btn sm" onclick="RoomManager.updateRoomPassword(document.getElementById('roomNewPw').value)">비밀번호 ${this.meta.passHash ? '변경/해제' : '설정'}</button>
             </div>
@@ -5663,12 +5806,11 @@ const RoomManager = {
         </div>`}
 
         <div class="room-card">
-          <div class="room-card-title"><span>다른 방으로 이동</span><span id="roomLobbyCount" style="font-size:11.5px;color:var(--muted);font-weight:500;"></span></div>
+          <div class="room-card-title">
+            <span>다른 방으로 이동</span>
+            <span id="roomLobbyCount" style="font-size:11.5px;color:var(--muted);font-weight:400;"></span>
+          </div>
           <div class="lobby-list" id="roomLobbyListWrap"></div>
-        </div>
-
-        <div class="room-row" style="justify-content:flex-end;padding-top:8px;">
-          <button class="btn sm danger" onclick="RoomManager.leaveRoom()">방 나가기 (내 개인 맵으로)</button>
         </div>
       `;
       this.renderLobbyListOnly();
@@ -5676,35 +5818,34 @@ const RoomManager = {
     }
 
     titleEl.textContent = '멀티 방 목록';
+    if (metaEl) metaEl.innerHTML = `<span class="glb-pill">내 개인 맵</span>`;
+    if (ftrEl) { ftrEl.style.display = 'none'; ftrEl.innerHTML = ''; }
     const configured = this.isConfigured();
     const recents = this.getRecentRooms();
     body.innerHTML = `
       ${!configured ? `
-      <div class="room-warn-box">
+      <div class="room-warn-box" style="margin-bottom:8px;">
         <strong>Firebase Realtime Database 연결 설정이 필요합니다.</strong><br/>
-        1) Firebase 콘솔에서 무료 프로젝트 생성 → Realtime Database 생성<br/>
+        1) Firebase 콘솔에서 프로젝트 및 Realtime Database 생성<br/>
         2) 웹 앱 등록 후 <code>firebaseConfig</code>를 <code>firebase-config.js</code>에 넣거나 아래에 붙여넣기<br/>
-        <details style="margin-top:6px;">
-          <summary style="cursor:pointer;color:var(--cyan);font-weight:700;">브라우저에 임시로 firebaseConfig 붙여넣기</summary>
-          <textarea id="fbCfgInput" class="code-box" style="height:95px;margin-top:6px;" placeholder='{"apiKey":"...","databaseURL":"https://...-default-rtdb.firebaseio.com",...}'></textarea>
-          <button class="btn sm cyan" style="margin-top:6px;" onclick="RoomManager.saveConfigOverride(document.getElementById('fbCfgInput').value)">설정 적용</button>
+        <details style="margin-top:8px;">
+          <summary style="cursor:pointer;color:var(--fg-strong);font-weight:500;">브라우저에 임시로 firebaseConfig 붙여넣기</summary>
+          <textarea id="fbCfgInput" class="code-box" style="height:95px;margin-top:8px;" placeholder='{"apiKey":"...","databaseURL":"https://...-default-rtdb.firebaseio.com",...}'></textarea>
+          <button class="btn sm primary" style="margin-top:8px;" onclick="RoomManager.saveConfigOverride(document.getElementById('fbCfgInput').value)">설정 적용</button>
         </details>
       </div>` : ''}
 
       <div class="room-card">
-        <div class="room-card-title">
-          <span>내 닉네임</span>
-          <span class="glb-pill">내 개인 맵 빌더</span>
-        </div>
+        <div class="room-card-title"><span>내 닉네임</span></div>
         <div class="room-row">
-          <input class="room-input" id="roomNickInput" value="${esc(this.nickname)}" placeholder="3D/1인칭 캐릭터 위에 표시될 닉네임" maxlength="24" onchange="RoomManager.setNickname(this.value)" />
+          <input class="room-input" id="roomNickInput" value="${esc(this.nickname)}" placeholder="3D 및 1인칭 캐릭터 위에 표시될 닉네임" maxlength="24" onchange="RoomManager.setNickname(this.value)" />
         </div>
       </div>
 
       <div class="room-card">
         <div class="room-card-title">
           <span>열린 방 목록</span>
-          <span id="roomLobbyCount" style="font-size:11.5px;color:var(--muted);font-weight:500;">불러오는 중...</span>
+          <span id="roomLobbyCount" style="font-size:11.5px;color:var(--muted);font-weight:400;">불러오는 중...</span>
         </div>
         <div class="room-row">
           <input class="room-input" id="roomLobbySearch" value="${esc(this.lobbySearch)}" placeholder="방 이름, 방 ID, 방장 검색..." oninput="RoomManager.lobbySearch=this.value;RoomManager.renderLobbyListOnly()" />
@@ -5713,18 +5854,21 @@ const RoomManager = {
       </div>
 
       <div class="room-card">
-        <div class="room-card-title"><span>새 방 만들기</span><span style="font-size:11px;color:var(--muted);font-weight:400;">입장한 누구나 함께 건축 가능</span></div>
+        <div class="room-card-title">
+          <span>새 방 만들기</span>
+          <span style="font-size:11.5px;color:var(--muted);font-weight:400;">입장한 누구나 함께 건축 가능</span>
+        </div>
         <div class="room-row">
           <input class="room-input" id="roomCreateTitle" placeholder="방 이름 (예: 우리 래프트 2층 기지)" maxlength="60" onkeydown="if(event.key==='Enter'){RoomManager.setNickname(document.getElementById('roomNickInput').value);RoomManager.createRoom(this.value,'');}" />
-          <button class="btn sm cyan" ${configured ? '' : 'disabled style="opacity:0.5;cursor:not-allowed;"'} onclick="RoomManager.setNickname(document.getElementById('roomNickInput').value);RoomManager.createRoom(document.getElementById('roomCreateTitle').value,'')">방 만들기</button>
+          <button class="btn sm primary" ${configured ? '' : 'disabled style="opacity:0.5;cursor:not-allowed;"'} onclick="RoomManager.setNickname(document.getElementById('roomNickInput').value);RoomManager.createRoom(document.getElementById('roomCreateTitle').value,'')">방 만들기</button>
         </div>
       </div>
 
       <div class="room-card">
-        <div class="room-card-title"><span>방 ID / 링크로 직접 입장</span></div>
+        <div class="room-card-title"><span>방 ID 또는 링크로 입장</span></div>
         <div class="room-row">
           <input class="room-input" id="roomJoinInput" value="${esc(prefillRoomId)}" placeholder="방 ID (예: RAFT-7K2M) 또는 공유 링크 붙여넣기" onkeydown="if(event.key==='Enter')RoomManager.joinRoom(this.value)" />
-          <button class="btn sm active" ${configured ? '' : 'disabled style="opacity:0.5;cursor:not-allowed;"'} onclick="RoomManager.setNickname(document.getElementById('roomNickInput').value);RoomManager.joinRoom(document.getElementById('roomJoinInput').value)">입장</button>
+          <button class="btn sm" ${configured ? '' : 'disabled style="opacity:0.5;cursor:not-allowed;"'} onclick="RoomManager.setNickname(document.getElementById('roomNickInput').value);RoomManager.joinRoom(document.getElementById('roomJoinInput').value)">입장</button>
         </div>
       </div>
 
@@ -5734,7 +5878,7 @@ const RoomManager = {
         <div class="lobby-list">
           ${recents.map(r => `
             <div class="recent-room-row">
-              <div><strong style="color:var(--cyan);margin-right:8px;">${esc(r.id)}</strong><span style="color:var(--muted);">${esc(r.title)}</span></div>
+              <div><strong style="color:var(--fg-strong);font-weight:500;margin-right:8px;">${esc(r.id)}</strong><span style="color:var(--muted);">${esc(r.title)}</span></div>
               <button class="btn sm" ${configured ? '' : 'disabled'} onclick="RoomManager.joinRoom('${esc(r.id)}')">재접속</button>
             </div>
           `).join('')}
