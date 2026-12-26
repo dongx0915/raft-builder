@@ -1015,7 +1015,7 @@
       <button class="btn sm desk-only" onclick="openTestModal()">테스트</button>
       <button class="theme-toggle" id="btnTheme" title="다크 / 라이트 전환" onclick="toggleStudioTheme()"></button>
       <button class="btn sm cyan" id="btnRoomSave" onclick="RoomManager.saveRoomNow()" style="display:none;gap:5px;"><span class="room-dot" id="hdrSaveDot" style="display:none;"></span><span>저장</span></button>
-      <button class="btn sm" id="btnRoom" onclick="openRoomModal()" style="gap:5px;"><span class="room-dot" id="hdrRoomDot"></span><span id="hdrRoomLabel">방</span></button>
+      <button class="btn sm" id="btnRoom" onclick="openRoomModal()" style="gap:5px;"><span class="room-dot" id="hdrRoomDot"></span><span id="hdrRoomLabel">멀티플레이</span></button>
       <button class="btn icon-only mob-only" onclick="openModal('moreModal')" aria-label="더보기"><span class="ui-ico" data-ico="more"></span></button>
     </div>
   </header>
@@ -1295,7 +1295,7 @@
   <div class="modal-box" style="max-width:340px;">
     <div class="modal-hdr"><span>설정 및 도구</span><button class="btn sm ghost" onclick="closeModal('moreModal')">닫기</button></div>
     <div class="modal-body modal-body-stack">
-      <button class="btn primary" onclick="closeModal('moreModal');openRoomModal()">방 목록</button>
+      <button class="btn primary" onclick="closeModal('moreModal');openRoomModal()">멀티플레이</button>
       <button class="btn" onclick="closeModal('moreModal');openGlbModal()">3D 모델(GLB)</button>
       <button class="btn" onclick="closeModal('moreModal');openSpecModal()">규격표</button>
       <button class="btn" id="btnRuleMob" onclick="toggleRules()">배치 규칙: ON</button>
@@ -1355,7 +1355,7 @@
   <div class="modal-box" style="max-width:540px;">
     <div class="modal-hdr">
       <div class="modal-hdr-left">
-        <span id="roomModalTitle">방 목록</span>
+        <span id="roomModalTitle">멀티플레이</span>
         <span id="roomModalMeta" style="display:inline-flex;align-items:center;gap:6px;"></span>
       </div>
       <button class="btn sm ghost" onclick="closeModal('roomModal')">닫기</button>
@@ -5700,7 +5700,7 @@ const RoomManager = {
     if (!dot || !lbl) return;
     if (!this.roomId) {
       dot.className = 'room-dot';
-      lbl.textContent = '방';
+      lbl.textContent = '멀티플레이';
       if (saveBtn) saveBtn.style.display = 'none';
       return;
     }
@@ -5819,7 +5819,7 @@ const RoomManager = {
       return;
     }
 
-    titleEl.textContent = '방 목록';
+    titleEl.textContent = '멀티플레이';
     if (metaEl) metaEl.innerHTML = '';
     if (ftrEl) { ftrEl.style.display = 'none'; ftrEl.innerHTML = ''; }
     const configured = this.isConfigured();
