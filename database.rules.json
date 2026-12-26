@@ -16,6 +16,11 @@
           "$clientId": {
             ".validate": "!newData.exists() || (newData.hasChildren(['name', 'joinedAt']) && newData.child('name').isString() && newData.child('name').val().length <= 32)"
           }
+        },
+        "list": {
+          "$listedRoomId": {
+            ".validate": "!newData.exists() || (newData.hasChildren(['id', 'title', 'updatedAt']) && newData.child('title').isString() && newData.child('title').val().length <= 80)"
+          }
         }
       }
     }

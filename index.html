@@ -525,7 +525,22 @@
   .room-members { display: flex; flex-wrap: wrap; gap: 5px; }
   .room-member-chip { display: inline-flex; align-items: center; gap: 6px; font-size: 11.5px; padding: 4px 10px; border-radius: 9999px; background: var(--surface); box-shadow: var(--shadow-card); color: var(--text); }
   .room-warn-box { background: rgba(240,178,50,0.10); box-shadow: inset 0 0 0 1px rgba(240,178,50,0.32); border-radius: 14px; padding: 11px 13px; font-size: 11.5px; color: var(--amber); line-height: 1.5; }
-  .recent-room-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 7px 10px; border-radius: 12px; background: var(--surface); box-shadow: var(--shadow-card); font-size: 11.5px; }
+  .recent-room-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 11px; border-radius: 12px; background: var(--surface); box-shadow: var(--shadow-card); font-size: 11.5px; }
+  .lobby-list { display: flex; flex-direction: column; gap: 7px; max-height: 240px; overflow-y: auto; padding: 1px; }
+  .lobby-row {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    padding: 10px 12px; border-radius: 14px; background: var(--surface); box-shadow: var(--shadow-card);
+    transition: background 0.12s, box-shadow 0.12s;
+  }
+  .lobby-row:hover { background: var(--raised); box-shadow: var(--shadow-card-strong); }
+  .lobby-row-main { min-width: 0; flex: 1; display: flex; flex-direction: column; gap: 3px; }
+  .lobby-row-title { display: flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 600; color: var(--fg-strong); }
+  .lobby-row-title .t-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .lobby-row-meta { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 11px; color: var(--muted); }
+  .lobby-badge { font-size: 10px; font-weight: 500; padding: 1px 7px; border-radius: 9999px; background: rgba(128,128,136,0.16); color: var(--muted); flex-shrink: 0; }
+  .lobby-badge.live { background: rgba(34,197,94,0.16); color: #86efac; }
+  .lobby-badge.lock { background: rgba(245,158,11,0.16); color: var(--amber); }
+  .lobby-empty { text-align: center; padding: 18px 12px; font-size: 12px; color: var(--muted); background: var(--surface); border-radius: 12px; }
   .file-action-bar { display: flex; gap: 8px; flex-wrap: wrap; padding: 10px 12px; background: var(--subtle); box-shadow: var(--shadow-card); border-radius: 14px; align-items: center; justify-content: space-between; }
 
   /* First-Person Building Mode HUD */
@@ -859,7 +874,7 @@
       <button class="btn sm desk-only" onclick="openTestModal()">테스트</button>
       <button class="theme-toggle" id="btnTheme" title="다크 / 라이트 전환" onclick="toggleStudioTheme()"></button>
       <button class="btn sm cyan" id="btnRoomSave" onclick="RoomManager.saveRoomNow()" style="display:none;gap:5px;"><span class="room-dot" id="hdrSaveDot" style="display:none;"></span><span>방 저장</span></button>
-      <button class="btn sm" id="btnRoom" onclick="openRoomModal()" style="gap:5px;"><span class="room-dot" id="hdrRoomDot"></span><span id="hdrRoomLabel">협동 방</span></button>
+      <button class="btn sm" id="btnRoom" onclick="openRoomModal()" style="gap:5px;"><span class="room-dot" id="hdrRoomDot"></span><span id="hdrRoomLabel">멀티 방</span></button>
       <button class="btn icon-only mob-only" onclick="openModal('moreModal')" aria-label="더보기"><span class="ui-ico" data-ico="more"></span></button>
     </div>
   </header>
@@ -1120,7 +1135,7 @@
   <div class="modal-box" style="max-width:340px;">
     <div class="modal-hdr"><span>설정 및 도구</span><button class="btn sm" onclick="closeModal('moreModal')">닫기</button></div>
     <div class="modal-body">
-      <button class="btn cyan" onclick="closeModal('moreModal');openRoomModal()">협동 방 (멀티플레이 / 클라우드 저장)</button>
+      <button class="btn cyan" onclick="closeModal('moreModal');openRoomModal()">멀티 방 목록 (실시간 멀티플레이)</button>
       <button class="btn" onclick="closeModal('moreModal');openGlbModal()">3D 모델(GLB) 관리</button>
       <button class="btn" onclick="closeModal('moreModal');openSpecModal()">전체 아이템 규격표</button>
       <button class="btn" id="btnRuleMob" onclick="toggleRules()">래프트 배치 규칙: ON</button>
@@ -1177,9 +1192,9 @@
 
 <!-- Multiplayer Room Modal -->
 <div class="modal-bg" id="roomModal" onclick="if(event.target===this)closeModal('roomModal')">
-  <div class="modal-box" style="max-width:520px;">
+  <div class="modal-box" style="max-width:560px;">
     <div class="modal-hdr">
-      <span id="roomModalTitle">협동 건축 방 (실시간 멀티플레이)</span>
+      <span id="roomModalTitle">멀티 방 목록</span>
       <button class="btn sm" onclick="closeModal('roomModal')">닫기</button>
     </div>
     <div class="modal-body" id="roomModalBody"></div>
@@ -2248,8 +2263,8 @@ function renderFpInventory() {
 const Raft3D = {
   ready: false,
   scene: null, camera: null, renderer: null,
-  worldGroup: null, ghostGroup: null, selectBox: null, gridPlane: null, oceanMesh: null,
-  raycaster: null, anims: [],
+  worldGroup: null, ghostGroup: null, remotePlayersGroup: null, selectBox: null, gridPlane: null, oceanMesh: null,
+  raycaster: null, anims: [], remotePlayers: {}, _lastAnimTime: 0,
   orbit: { yaw: 0.65, pitch: 0.56, dist: 12.5, tx: 0, ty: 0.8, tz: 0 },
   fp: {
     x: 0, y: 0, z: 2.5, vy: 0, yaw: 0, pitch: -0.06, eyeH: 1.08,
@@ -2294,8 +2309,10 @@ const Raft3D = {
 
       this.worldGroup = new THREE.Group();
       this.ghostGroup = new THREE.Group();
+      this.remotePlayersGroup = new THREE.Group();
       this.scene.add(this.worldGroup);
       this.scene.add(this.ghostGroup);
+      this.scene.add(this.remotePlayersGroup);
 
       this.selectBox = new THREE.LineSegments(
         new THREE.EdgesGeometry(new THREE.BoxGeometry(1, 1, 1)),
@@ -4184,16 +4201,213 @@ const Raft3D = {
     });
     window.addEventListener('keyup', e => { if (this.fp.keys[e.code]) delete this.fp.keys[e.code]; });
   },
+  makeNameplateSprite(name, color, mode) {
+    const c = document.createElement('canvas');
+    c.width = 280; c.height = 68;
+    const ctx = c.getContext('2d');
+    const modeTag = mode === 'fp' ? '1인칭' : (mode === '3d' ? '3D' : '');
+    const label = String(name || '항해사').slice(0, 16) + (modeTag ? ` · ${modeTag}` : '');
+    ctx.font = '600 22px "Pretendard Variable", Pretendard, sans-serif';
+    const tw = Math.min(220, ctx.measureText(label).width);
+    const pw = Math.max(96, tw + 46);
+    const px = (c.width - pw) * 0.5, py = 12, ph = 44, r = 22;
+    ctx.fillStyle = 'rgba(15, 16, 20, 0.78)';
+    ctx.beginPath();
+    ctx.moveTo(px + r, py); ctx.arcTo(px + pw, py, px + pw, py + ph, r);
+    ctx.arcTo(px + pw, py + ph, px, py + ph, r); ctx.arcTo(px, py + ph, px, py, r);
+    ctx.arcTo(px, py, px + pw, py, r); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = 'rgba(255,255,255,0.22)'; ctx.lineWidth = 2; ctx.stroke();
+    ctx.fillStyle = color || '#38bdf8';
+    ctx.beginPath(); ctx.arc(px + 20, py + ph * 0.5, 6.5, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#f8fafc'; ctx.textBaseline = 'middle'; ctx.textAlign = 'left';
+    ctx.fillText(label, px + 34, py + ph * 0.5 + 1, pw - 44);
+    const tex = new THREE.CanvasTexture(c);
+    tex.encoding = THREE.sRGBEncoding;
+    const mat = new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: false });
+    const sp = new THREE.Sprite(mat);
+    sp.scale.set(1.42, 0.35, 1);
+    sp.position.set(0, 1.64, 0);
+    sp.renderOrder = 20;
+    return sp;
+  },
+
+  createRemotePlayerMesh(info) {
+    const colHex = info.color || '#38bdf8';
+    const shirtMat = new THREE.MeshStandardMaterial({ color: new THREE.Color(colHex), roughness: 0.72 });
+    const skinMat = new THREE.MeshStandardMaterial({ color: 0xf1c29b, roughness: 0.8 });
+    const pantsMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.88 });
+    const bootMat = new THREE.MeshStandardMaterial({ color: 0x5c3a21, roughness: 0.9 });
+    const packMat = new THREE.MeshStandardMaterial({ color: 0x8b5a2b, roughness: 0.85 });
+    const eyeMat = new THREE.MeshBasicMaterial({ color: 0x111827 });
+
+    const root = new THREE.Group();
+    const body = new THREE.Group();
+    root.add(body);
+
+    const mkBox = (mat, sx, sy, sz, x, y, z, parent = body) => {
+      const m = new THREE.Mesh(this.geos.box, mat);
+      m.scale.set(sx, sy, sz); m.position.set(x, y, z);
+      m.castShadow = true; m.receiveShadow = true;
+      parent.add(m);
+      return m;
+    };
+
+    // Articulated Legs (pivot at hip y = 0.50)
+    const legL = new THREE.Group(); legL.position.set(-0.10, 0.50, 0); body.add(legL);
+    mkBox(pantsMat, 0.14, 0.36, 0.15, 0, -0.18, 0, legL);
+    mkBox(bootMat, 0.15, 0.14, 0.19, 0, -0.43, -0.02, legL);
+    const legR = new THREE.Group(); legR.position.set(0.10, 0.50, 0); body.add(legR);
+    mkBox(pantsMat, 0.14, 0.36, 0.15, 0, -0.18, 0, legR);
+    mkBox(bootMat, 0.15, 0.14, 0.19, 0, -0.43, -0.02, legR);
+
+    // Torso + Raft survival backpack on +Z back (character faces -Z!)
+    mkBox(shirtMat, 0.38, 0.48, 0.22, 0, 0.74, 0);
+    mkBox(packMat, 0.28, 0.34, 0.13, 0, 0.75, 0.16);
+    mkBox(bootMat, 0.30, 0.06, 0.15, 0, 0.91, 0.16);
+
+    // Articulated Arms (pivot at shoulder y = 0.94); right hand holds mini Raft building hammer!
+    const armL = new THREE.Group(); armL.position.set(-0.26, 0.94, 0); body.add(armL);
+    mkBox(shirtMat, 0.12, 0.22, 0.13, 0, -0.11, 0, armL);
+    mkBox(skinMat, 0.10, 0.22, 0.11, 0, -0.32, 0, armL);
+    const armR = new THREE.Group(); armR.position.set(0.26, 0.94, 0); body.add(armR);
+    mkBox(shirtMat, 0.12, 0.22, 0.13, 0, -0.11, 0, armR);
+    mkBox(skinMat, 0.10, 0.22, 0.11, 0, -0.32, 0, armR);
+    // Mini wooden building hammer pointing forward (-Z)
+    const hammer = new THREE.Group(); hammer.position.set(0, -0.40, -0.06); hammer.rotation.x = -0.35; armR.add(hammer);
+    mkBox(packMat, 0.04, 0.04, 0.30, 0, 0, -0.12, hammer);
+    mkBox(this.mats.iron || pantsMat, 0.15, 0.07, 0.08, 0, 0.02, -0.26, hammer);
+
+    // Head + eyes + front-facing cap visor (-Z)
+    const head = new THREE.Group(); head.position.set(0, 0.99, 0); body.add(head);
+    mkBox(skinMat, 0.29, 0.29, 0.29, 0, 0.15, 0, head);
+    mkBox(eyeMat, 0.045, 0.045, 0.02, -0.065, 0.17, -0.148, head);
+    mkBox(eyeMat, 0.045, 0.045, 0.02, 0.065, 0.17, -0.148, head);
+    mkBox(shirtMat, 0.32, 0.10, 0.32, 0, 0.30, 0, head);
+    mkBox(shirtMat, 0.28, 0.035, 0.13, 0, 0.265, -0.19, head);
+
+    const labelSprite = this.makeNameplateSprite(info.name, colHex, info.mode);
+    root.add(labelSprite);
+
+    return { root, body, head, legL, legR, armL, armR, labelSprite, shirtMat };
+  },
+
+  syncRemotePlayers(members, selfClientId) {
+    if (!this.ready || !this.remotePlayersGroup) return;
+    const activeIds = new Set();
+    for (const [cid, m] of Object.entries(members || {})) {
+      if (!m || cid === selfClientId) continue;
+      activeIds.add(cid);
+      const tx = Number.isFinite(m.x) ? m.x : 0;
+      const ty = Number.isFinite(m.y) ? m.y : 0;
+      const tz = Number.isFinite(m.z) ? m.z : 0;
+      const tyaw = Number.isFinite(m.yaw) ? m.yaw : 0;
+      const tpitch = Number.isFinite(m.pitch) ? Math.max(-1.2, Math.min(1.2, m.pitch)) : 0;
+      const pName = m.name || '항해사';
+      const pColor = m.color || '#38bdf8';
+      const pMode = m.mode || '3d';
+
+      let rp = this.remotePlayers[cid];
+      if (!rp) {
+        const mesh = this.createRemotePlayerMesh({ name: pName, color: pColor, mode: pMode });
+        mesh.root.position.set(tx, ty, tz);
+        mesh.body.rotation.y = tyaw;
+        mesh.head.rotation.x = tpitch;
+        this.remotePlayersGroup.add(mesh.root);
+        rp = this.remotePlayers[cid] = {
+          ...mesh,
+          name: pName, color: pColor, mode: pMode,
+          curX: tx, curY: ty, curZ: tz, curYaw: tyaw, curPitch: tpitch,
+          targetX: tx, targetY: ty, targetZ: tz, targetYaw: tyaw, targetPitch: tpitch,
+          walkPhase: 0
+        };
+      } else {
+        rp.targetX = tx; rp.targetY = ty; rp.targetZ = tz;
+        rp.targetYaw = tyaw; rp.targetPitch = tpitch;
+        if (rp.name !== pName || rp.color !== pColor || rp.mode !== pMode) {
+          rp.name = pName; rp.color = pColor; rp.mode = pMode;
+          rp.shirtMat.color.set(pColor);
+          if (rp.labelSprite) {
+            rp.root.remove(rp.labelSprite);
+            rp.labelSprite.material?.map?.dispose();
+            rp.labelSprite.material?.dispose();
+          }
+          rp.labelSprite = this.makeNameplateSprite(pName, pColor, pMode);
+          rp.root.add(rp.labelSprite);
+        }
+      }
+    }
+    for (const cid of Object.keys(this.remotePlayers)) {
+      if (!activeIds.has(cid)) {
+        const rp = this.remotePlayers[cid];
+        this.remotePlayersGroup.remove(rp.root);
+        rp.labelSprite?.material?.map?.dispose();
+        rp.labelSprite?.material?.dispose();
+        delete this.remotePlayers[cid];
+      }
+    }
+  },
+
+  updateRemotePlayers(dt) {
+    if (!this.remotePlayersGroup) return;
+    const is3DOrFp = (state.viewMode === '3d' || state.viewMode === 'fp');
+    this.remotePlayersGroup.visible = is3DOrFp;
+    if (!is3DOrFp) return;
+    const alpha = 1 - Math.exp(-12 * dt);
+    const nowSec = performance.now() * 0.001;
+    for (const rp of Object.values(this.remotePlayers)) {
+      const prevX = rp.curX, prevZ = rp.curZ;
+      rp.curX += (rp.targetX - rp.curX) * alpha;
+      rp.curY += (rp.targetY - rp.curY) * alpha;
+      rp.curZ += (rp.targetZ - rp.curZ) * alpha;
+      // Shortest-angle yaw lerp
+      let dyaw = ((rp.targetYaw - rp.curYaw + Math.PI) % (Math.PI * 2)) - Math.PI;
+      if (dyaw < -Math.PI) dyaw += Math.PI * 2;
+      rp.curYaw += dyaw * alpha;
+      rp.curPitch += (rp.targetPitch - rp.curPitch) * alpha;
+
+      const speed = Math.hypot(rp.curX - prevX, rp.curZ - prevZ) / Math.max(dt, 0.001);
+      const moving = speed > 0.14;
+      if (moving) rp.walkPhase += dt * (7.5 + Math.min(speed, 7) * 1.4);
+      const swing = moving ? Math.sin(rp.walkPhase) * 0.55 : 0;
+      const idleBob = moving ? Math.abs(Math.cos(rp.walkPhase)) * 0.04 : Math.sin(nowSec * 2.4) * 0.015;
+      const swimming = rp.curY < -0.25;
+
+      rp.root.position.set(rp.curX, rp.curY + idleBob, rp.curZ);
+      rp.body.rotation.y = rp.curYaw;
+      rp.body.rotation.x = swimming ? -0.35 : 0;
+      rp.head.rotation.x = rp.curPitch;
+      rp.legL.rotation.x += (swing - rp.legL.rotation.x) * Math.min(1, dt * 14);
+      rp.legR.rotation.x += (-swing - rp.legR.rotation.x) * Math.min(1, dt * 14);
+      rp.armL.rotation.x += (-swing * 0.75 - rp.armL.rotation.x) * Math.min(1, dt * 14);
+      rp.armR.rotation.x += ((moving ? swing * 0.5 : 0.22) - rp.armR.rotation.x) * Math.min(1, dt * 14);
+    }
+  },
+
+  clearRemotePlayers() {
+    if (!this.remotePlayersGroup) return;
+    for (const cid of Object.keys(this.remotePlayers)) {
+      const rp = this.remotePlayers[cid];
+      this.remotePlayersGroup.remove(rp.root);
+      rp.labelSprite?.material?.map?.dispose();
+      rp.labelSprite?.material?.dispose();
+      delete this.remotePlayers[cid];
+    }
+  },
+
   animate() {
     requestAnimationFrame(() => this.animate());
     if (!this.ready || (state.viewMode !== '3d' && state.viewMode !== 'fp')) return;
     const now = performance.now();
     const t = now * 0.001;
+    const frameDt = Math.min(0.05, Math.max(0.001, (now - (this._lastAnimTime || now)) * 0.001));
+    this._lastAnimTime = now;
     if (state.viewMode === 'fp') {
       const dt = Math.min(0.05, Math.max(0.001, (now - (this.fp.lastTime || now)) * 0.001));
       this.fp.lastTime = now;
       if (!this.fp.menuOpen) this.fpStep(dt);
     }
+    this.updateRemotePlayers(frameDt);
+    if (typeof RoomManager !== 'undefined') RoomManager.maybeBroadcastPose(now);
     if (this.oceanMat) this.oceanMat.uniforms.uTime.value = t;
     if (this.skyMat) this.skyMat.uniforms.uTime.value = t;
     if (this.skyMesh && this.camera) this.skyMesh.position.set(this.camera.position.x, 0, this.camera.position.z);
@@ -4337,6 +4551,11 @@ function placeAt(f, x, y, item, rot) {
   }
   renderFloors();
   syncAllViews();
+  if (state.viewMode === '3d' && typeof RoomManager !== 'undefined' && RoomManager.roomId && Raft3D.fp) {
+    const wp = RaftCore.gridToWorld(x, y, f);
+    Raft3D.fp.yaw = Math.atan2(-(wp.wx - Raft3D.fp.x), -(wp.wz - Raft3D.fp.z));
+    RoomManager.maybeBroadcastPose(performance.now(), true);
+  }
   if (val.note) showToast(val.note);
   return true;
 }
@@ -4403,7 +4622,8 @@ function cloneSelected() {
   showToast(`${ITEM_MAP[cur.id].name} 복제 배치 모드`);
 }
 function syncAllViews() {
-  saveToStorage(); renderBOM();
+  if (typeof RoomManager === 'undefined' || !RoomManager.roomId) saveToStorage();
+  renderBOM();
   if (state.viewMode === '3d' || state.viewMode === 'fp') Raft3D.rebuildScene();
   else if (state.viewMode === '2d') render2D();
   else renderBlueprint();
@@ -4469,6 +4689,7 @@ function setViewMode(mode, opts = {}) {
   else if (mode === 'fp') { closeSheets(); clearSelection(); Raft3D.resize(); Raft3D.rebuildScene(); Raft3D.enterFirstPerson(opts.autoLock !== false); }
   else if (mode === '2d') render2D();
   else renderBlueprint();
+  if (typeof RoomManager !== 'undefined' && RoomManager.roomId) RoomManager.maybeBroadcastPose(performance.now(), true);
 }
 function setTool(t) { state.tool = t; ['pan', 'place', 'select', 'erase'].forEach(k => document.getElementById(`tool-${k}`).classList.toggle('active', k === t)); }
 function syncFpMobControls() {
@@ -4597,7 +4818,10 @@ function closeSheets() {
 }
 function toggleSheetExpand(pid, bid) { const exp = document.getElementById(pid).classList.toggle('expanded'); document.getElementById(bid).textContent = exp ? '기본 크기' : '크게 보기'; }
 function openModal(id) { document.getElementById(id).classList.add('show'); }
-function closeModal(id) { document.getElementById(id).classList.remove('show'); }
+function closeModal(id) {
+  document.getElementById(id).classList.remove('show');
+  if (id === 'roomModal' && typeof RoomManager !== 'undefined') RoomManager.stopLobbyWatch();
+}
 function exportPlanJSON() {
   return JSON.stringify({
     version: 1,
@@ -4672,10 +4896,14 @@ function clearAllFloors() { if (!RoomManager.requireEdit()) return; pushHistory(
 const ROOM_COLORS = ['#38bdf8', '#22c55e', '#f59e0b', '#f472b6', '#a78bfa', '#2dd4bf', '#fb7185', '#facc15'];
 
 const RoomManager = {
+  LOBBY_ID: 'RAFT-LOBBY',
   db: null,
   roomId: null,
   meta: null,
   members: {},
+  lobbyRooms: {},
+  lobbyLoaded: false,
+  lobbySearch: '',
   rev: 0,
   dirty: false,
   autoSave: true,
@@ -4686,6 +4914,12 @@ const RoomManager = {
   _applyingRemote: false,
   _pushTimer: null,
   _refs: [],
+  _lobbyRef: null,
+  _lobbyFn: null,
+  _joinedAt: 0,
+  _lastPoseSend: 0,
+  _lastPoseKey: '',
+  _lastRosterSig: '',
 
   initIdentity() {
     try {
@@ -4776,7 +5010,7 @@ const RoomManager = {
   },
   requireEdit() {
     if (this.canEdit()) return true;
-    showToast('구경 전용 모드입니다. 상단 [협동 방]에서 비밀번호로 편집 잠금을 해제하세요.', true);
+    showToast('구경 전용 모드입니다. 상단 [멀티 방]에서 비밀번호로 편집 잠금을 해제하세요.', true);
     return false;
   },
   setNickname(name) {
@@ -4824,6 +5058,129 @@ const RoomManager = {
     return String(s || '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   },
 
+  getSortedLobbyRooms(query = '') {
+    const q = String(query || '').trim().toLowerCase();
+    return Object.values(this.lobbyRooms || {})
+      .filter(r => r && r.id && r.id !== this.LOBBY_ID)
+      .filter(r => !q || String(r.title || '').toLowerCase().includes(q) || String(r.id || '').toLowerCase().includes(q) || String(r.hostName || '').toLowerCase().includes(q))
+      .sort((a, b) => {
+        const aLive = (a.memberCount || 0) > 0 ? 1 : 0;
+        const bLive = (b.memberCount || 0) > 0 ? 1 : 0;
+        if (bLive !== aLive) return bLive - aLive;
+        if ((b.memberCount || 0) !== (a.memberCount || 0)) return (b.memberCount || 0) - (a.memberCount || 0);
+        return (b.updatedAt || b.createdAt || 0) - (a.updatedAt || a.createdAt || 0);
+      });
+  },
+  upsertLobbyEntry(id, metaObj, memberCount = null) {
+    if (!id || id === this.LOBBY_ID || !this.db) return;
+    const now = Date.now();
+    const patch = {
+      id,
+      title: String(metaObj?.title || id).slice(0, 60),
+      hostName: String(metaObj?.updatedBy || metaObj?.savedBy || this.nickname || '항해사').slice(0, 24),
+      updatedAt: metaObj?.updatedAt || now,
+      createdAt: metaObj?.createdAt || now,
+      hasPassword: !!(metaObj && metaObj.passHash)
+    };
+    if (typeof memberCount === 'number') patch.memberCount = Math.max(0, memberCount);
+    this.db.ref(`rooms/${this.LOBBY_ID}/list/${id}`).update(patch).catch(() => {});
+  },
+  startLobbyWatch() {
+    if (!this.isConfigured()) return;
+    try {
+      const db = this.ensureFirebase();
+      if (this._lobbyRef) return;
+      const ref = db.ref(`rooms/${this.LOBBY_ID}/list`);
+      const fn = snap => {
+        this.lobbyRooms = snap.val() || {};
+        this.lobbyLoaded = true;
+        if (document.getElementById('roomModal')?.classList.contains('show')) this.renderLobbyListOnly();
+      };
+      ref.on('value', fn);
+      this._lobbyRef = ref;
+      this._lobbyFn = fn;
+    } catch (e) {}
+  },
+  stopLobbyWatch() {
+    if (this._lobbyRef && this._lobbyFn) {
+      this._lobbyRef.off('value', this._lobbyFn);
+    }
+    this._lobbyRef = null;
+    this._lobbyFn = null;
+  },
+  renderLobbyListOnly() {
+    const el = document.getElementById('roomLobbyListWrap');
+    if (!el) return;
+    const esc = s => this.escapeHtml(s);
+    const list = this.getSortedLobbyRooms(this.lobbySearch);
+    const countBadge = document.getElementById('roomLobbyCount');
+    const totalOnline = list.reduce((acc, r) => acc + (r.memberCount || 0), 0);
+    if (countBadge) countBadge.textContent = `방 ${list.length}개 · 접속 ${totalOnline}명`;
+    if (!this.lobbyLoaded) {
+      el.innerHTML = '<div class="lobby-empty">방 목록을 불러오는 중...</div>';
+      return;
+    }
+    if (!list.length) {
+      el.innerHTML = `<div class="lobby-empty">${this.lobbySearch ? '검색 조건에 맞는 방이 없습니다.' : '아직 열린 방이 없습니다. 아래에서 첫 번째 방을 만들어 보세요!'}</div>`;
+      return;
+    }
+    el.innerHTML = list.map(r => {
+      const online = r.memberCount || 0;
+      const isCur = this.roomId === r.id;
+      return `<div class="lobby-row">
+        <div class="lobby-row-main">
+          <div class="lobby-row-title">
+            <span class="room-dot ${online > 0 ? 'live' : ''}"></span>
+            <span class="t-name">${esc(r.title || r.id)}</span>
+            ${r.hasPassword ? '<span class="lobby-badge lock">잠금</span>' : '<span class="lobby-badge">자유 편집</span>'}
+          </div>
+          <div class="lobby-row-meta">
+            <strong style="color:var(--cyan);">${esc(r.id)}</strong>
+            <span>${online > 0 ? `접속 ${online}명` : '대기 중'}</span>
+            <span>${esc(r.hostName || '-')}</span>
+            <span>${this.formatTime(r.updatedAt || r.createdAt)}</span>
+          </div>
+        </div>
+        ${isCur
+          ? '<span class="lobby-badge live">현재 접속</span>'
+          : `<button class="btn sm ${online > 0 ? 'active' : ''}" onclick="RoomManager.setNickname(document.getElementById('roomNickInput')?.value||RoomManager.nickname);RoomManager.joinRoom('${esc(r.id)}')">입장</button>`}
+      </div>`;
+    }).join('');
+  },
+  getMyAvatarPose() {
+    const fp = Raft3D.fp || { x: 0, y: 0, z: 2.5, yaw: 0, pitch: 0 };
+    const isFp = state.viewMode === 'fp';
+    const yaw = isFp ? fp.yaw : (Number.isFinite(fp.yaw) ? fp.yaw : (Raft3D.orbit?.yaw || 0));
+    const pitch = isFp ? fp.pitch : -0.05;
+    return {
+      x: Math.round((fp.x || 0) * 100) / 100,
+      y: Math.round((fp.y || 0) * 100) / 100,
+      z: Math.round((fp.z || 0) * 100) / 100,
+      yaw: Math.round(yaw * 100) / 100,
+      pitch: Math.round(pitch * 100) / 100,
+      mode: state.viewMode || '3d'
+    };
+  },
+  maybeBroadcastPose(now = performance.now(), force = false) {
+    if (!this.roomId || !this.db) return;
+    const elapsed = now - this._lastPoseSend;
+    if (!force && elapsed < 110) return;
+    const p = this.getMyAvatarPose();
+    const key = `${p.x},${p.y},${p.z},${p.yaw},${p.pitch},${p.mode},${state.brushId}`;
+    if (!force && key === this._lastPoseKey && elapsed < 8000) return;
+    this._lastPoseSend = now;
+    this._lastPoseKey = key;
+    this.db.ref(`rooms/${this.roomId}/presence/${this.clientId}`).update({
+      name: this.nickname,
+      color: this.color,
+      role: this.canEdit() ? 'editor' : 'viewer',
+      joinedAt: this._joinedAt || (this._joinedAt = Date.now()),
+      ...p,
+      brushId: state.brushId,
+      ts: Date.now()
+    }).catch(() => {});
+  },
+
   async createRoom(title, password) {
     try {
       const db = this.ensureFirebase();
@@ -4831,16 +5188,17 @@ const RoomManager = {
       const passHash = await this.hashPassword(password);
       const now = Date.now();
       const roomTitle = String(title || '').trim().slice(0, 60) || `${this.nickname}의 래프트`;
+      const metaObj = {
+        title: roomTitle,
+        createdAt: now,
+        updatedAt: now,
+        updatedBy: this.nickname,
+        savedAt: now,
+        savedBy: this.nickname,
+        passHash
+      };
       await db.ref(`rooms/${id}`).set({
-        meta: {
-          title: roomTitle,
-          createdAt: now,
-          updatedAt: now,
-          updatedBy: this.nickname,
-          savedAt: now,
-          savedBy: this.nickname,
-          passHash
-        },
+        meta: metaObj,
         state: {
           rev: 1,
           by: this.clientId,
@@ -4850,9 +5208,11 @@ const RoomManager = {
           payload: JSON.stringify(state.floors)
         }
       });
+      this.upsertLobbyEntry(id, metaObj, 1);
       if (passHash) { try { sessionStorage.setItem(`raft_unlock_${id}`, passHash); } catch (e) {} }
       await this.attachRoom(id, true);
-      showToast(`협동 방 [${id}]이 생성되었습니다! 링크를 공유해 보세요.`);
+      closeModal('roomModal');
+      showToast(`방 [${id}]이 생성되었습니다! 방 목록에 등록되어 함께 건축할 수 있습니다.`);
     } catch (e) {
       showToast('방 생성 실패: ' + e.message, true);
     }
@@ -4860,15 +5220,16 @@ const RoomManager = {
 
   async joinRoom(rawInput) {
     const id = this.normalizeRoomId(rawInput);
-    if (!id || id.length < 4) return showToast('올바른 방 ID(4자 이상) 또는 방 링크를 입력하세요.', true);
+    if (!id || id.length < 4 || id === this.LOBBY_ID) return showToast('올바른 방 ID(4자 이상) 또는 방 링크를 입력하세요.', true);
     try {
       const db = this.ensureFirebase();
       const snap = await db.ref(`rooms/${id}/meta`).once('value');
       if (!snap.exists()) return showToast(`방 [${id}]을(를) 찾을 수 없습니다.`, true);
       await this.attachRoom(id, false);
-      showToast(`방 [${id}]에 접속했습니다.`);
+      closeModal('roomModal');
+      showToast(`방 [${id}]에 입장했습니다.`);
     } catch (e) {
-      showToast('방 접속 실패: ' + e.message, true);
+      showToast('방 입장 실패: ' + e.message, true);
     }
   },
 
@@ -4878,6 +5239,9 @@ const RoomManager = {
     this.roomId = id;
     this.dirty = false;
     this.members = {};
+    this._lastRosterSig = '';
+    this._lastPoseKey = '';
+    this._joinedAt = Date.now();
     this.setUrlRoomParam(id);
 
     const metaRef = db.ref(`rooms/${id}/meta`);
@@ -4898,6 +5262,7 @@ const RoomManager = {
       const curUnlock = (() => { try { return sessionStorage.getItem(`raft_unlock_${id}`) || ''; } catch (e) { return ''; } })();
       this.unlocked = !m.passHash || (curUnlock === m.passHash);
       this.recordRecentRoom(id, m.title);
+      this.upsertLobbyEntry(id, m, Object.keys(this.members).length || 1);
       this.updatePresence();
       this.updateHeaderUI();
       if (document.getElementById('roomModal').classList.contains('show')) this.renderModal();
@@ -4911,6 +5276,7 @@ const RoomManager = {
       if (!v || !v.payload) return;
       this.rev = v.rev || 0;
       if (!firstLoad && v.by === this.clientId) return;
+      const wasFirst = firstLoad;
       firstLoad = false;
       try {
         const parsed = JSON.parse(v.payload);
@@ -4929,6 +5295,10 @@ const RoomManager = {
         state.nextUid = v.nextUid || 100;
         clearSelection();
         syncAllViews();
+        if (wasFirst && state.viewMode !== 'fp' && Raft3D.ready) {
+          Raft3D.spawnFpOnRaft();
+          this.maybeBroadcastPose(performance.now(), true);
+        }
         if (v.by && v.by !== this.clientId) showToast(`${v.byName || '팀원'}님이 설계도를 업데이트했습니다.`);
       } catch (e) {
       } finally {
@@ -4942,12 +5312,21 @@ const RoomManager = {
 
     const onPres = snap => {
       this.members = snap.val() || {};
-      this.updateHeaderUI();
-      if (document.getElementById('roomModal').classList.contains('show')) this.renderModal();
+      Raft3D.syncRemotePlayers(this.members, this.clientId);
+      const rosterSig = Object.entries(this.members)
+        .map(([k, m]) => `${k}:${m?.name || ''}:${m?.color || ''}:${m?.role || ''}:${m?.mode || ''}`)
+        .sort().join('|');
+      if (rosterSig !== this._lastRosterSig) {
+        this._lastRosterSig = rosterSig;
+        this.upsertLobbyEntry(id, this.meta, Object.keys(this.members).length);
+        this.updateHeaderUI();
+        if (document.getElementById('roomModal').classList.contains('show')) this.renderModal();
+      }
     };
     presListRef.on('value', onPres);
     this._refs.push([presListRef, 'value', onPres]);
 
+    if (Raft3D.ready && state.viewMode !== 'fp') Raft3D.spawnFpOnRaft();
     myPresRef.onDisconnect().remove();
     this.updatePresence();
     this.updateHeaderUI();
@@ -4956,21 +5335,30 @@ const RoomManager = {
 
   updatePresence() {
     if (!this.roomId || !this.db) return;
+    const p = this.getMyAvatarPose();
+    this._lastPoseSend = performance.now();
+    this._lastPoseKey = `${p.x},${p.y},${p.z},${p.yaw},${p.pitch},${p.mode},${state.brushId}`;
     this.db.ref(`rooms/${this.roomId}/presence/${this.clientId}`).set({
       name: this.nickname,
       color: this.color,
       role: this.canEdit() ? 'editor' : 'viewer',
-      joinedAt: Date.now()
+      joinedAt: this._joinedAt || (this._joinedAt = Date.now()),
+      ...p,
+      brushId: state.brushId,
+      ts: Date.now()
     }).catch(() => {});
   },
 
   detachListeners() {
     clearTimeout(this._pushTimer);
     if (this.roomId && this.db) {
+      const remCount = Math.max(0, Object.keys(this.members).filter(k => k !== this.clientId).length);
+      this.upsertLobbyEntry(this.roomId, this.meta, remCount);
       this.db.ref(`rooms/${this.roomId}/presence/${this.clientId}`).remove().catch(() => {});
     }
     for (const [ref, ev, fn] of this._refs) ref.off(ev, fn);
     this._refs = [];
+    Raft3D.clearRemotePlayers();
   },
 
   leaveRoom() {
@@ -4980,10 +5368,22 @@ const RoomManager = {
     this.members = {};
     this.dirty = false;
     this.unlocked = true;
+    this._lastRosterSig = '';
     this.setUrlRoomParam(null);
+    // Restore user's personal local raft builder cleanly
+    if (!loadFromStorage()) {
+      const sample = RaftCore.buildSampleFloors();
+      state.floors = sample.floors; state.nextUid = sample.nextUid;
+    }
+    clearSelection();
+    renderBOM();
+    if (state.viewMode === '3d' || state.viewMode === 'fp') { Raft3D.rebuildScene(); Raft3D.centerOnRaft(); }
+    else if (state.viewMode === '2d') render2D();
+    else renderBlueprint();
     this.updateHeaderUI();
+    this.startLobbyWatch();
     this.renderModal();
-    showToast('협동 방에서 나왔습니다. (현재 뗏목은 로컬에 유지됩니다)');
+    showToast('방에서 나와 내 개인 맵 빌더로 돌아왔습니다.');
   },
 
   onLocalChange() {
@@ -5021,6 +5421,7 @@ const RoomManager = {
     try {
       await this.db.ref().update(updates);
       this.dirty = false;
+      this.upsertLobbyEntry(this.roomId, { ...this.meta, updatedAt: now, updatedBy: this.nickname }, Object.keys(this.members).length || 1);
       this.updateHeaderUI();
       if (isManualSave) showToast(`방 [${this.roomId}]에 저장되었습니다!`);
     } catch (e) {
@@ -5071,7 +5472,7 @@ const RoomManager = {
     if (!dot || !lbl) return;
     if (!this.roomId) {
       dot.className = 'room-dot';
-      lbl.textContent = '협동 방';
+      lbl.textContent = '멀티 방';
       if (saveBtn) saveBtn.style.display = 'none';
       return;
     }
@@ -5097,12 +5498,12 @@ const RoomManager = {
     if (this.roomId && this.meta) {
       const editable = this.canEdit();
       const memberList = Object.entries(this.members);
-      titleEl.textContent = `협동 방 · ${this.roomId}`;
+      titleEl.textContent = `멀티 방 · ${this.roomId}`;
       body.innerHTML = `
         <div class="room-card">
           <div class="room-card-title">
             <span>${esc(this.meta.title || this.roomId)}</span>
-            <span class="glb-pill ${editable ? 'loaded' : ''}" style="${editable ? '' : 'background:rgba(245,158,11,0.18);color:#fde68a;border:1px solid rgba(245,158,11,0.45);'}">${editable ? '편집 가능' : '구경 전용 (잠금)'}</span>
+            <span class="glb-pill ${editable ? 'loaded' : ''}" style="${editable ? '' : 'background:rgba(245,158,11,0.18);color:#fde68a;border:1px solid rgba(245,158,11,0.45);'}">${editable ? '동시 편집 중' : '구경 전용 (잠금)'}</span>
           </div>
           <div class="room-row">
             <input class="room-input" readonly value="${esc(this.getShareUrl())}" onclick="this.select()" />
@@ -5110,18 +5511,18 @@ const RoomManager = {
             <button class="btn sm" onclick="copyTextFallback(RoomManager.roomId,'방 ID가 복사되었습니다!')">ID 복사</button>
           </div>
           <div style="font-size:11px;color:var(--muted);">
-            마지막 저장: <strong style="color:var(--text);">${this.formatTime(this.meta.savedAt || this.meta.updatedAt)}</strong> (${esc(this.meta.savedBy || this.meta.updatedBy || '-')})
+            마지막 저장: <strong style="color:var(--text);">${this.formatTime(this.meta.savedAt || this.meta.updatedAt)}</strong> (${esc(this.meta.savedBy || this.meta.updatedBy || '-')}) · 3D/1인칭 뷰에서 다른 참가자 캐릭터가 실시간으로 표시됩니다.
           </div>
         </div>
 
         <div class="room-card">
-          <div class="room-card-title"><span>접속 중인 멤버 (${memberList.length || 1}명)</span></div>
+          <div class="room-card-title"><span>접속 중인 참가자 (${memberList.length || 1}명)</span></div>
           <div class="room-members">
-            ${(memberList.length ? memberList : [[this.clientId, { name: this.nickname, color: this.color, role: editable ? 'editor' : 'viewer' }]]).map(([cid, m]) => `
+            ${(memberList.length ? memberList : [[this.clientId, { name: this.nickname, color: this.color, role: editable ? 'editor' : 'viewer', mode: state.viewMode }]]).map(([cid, m]) => `
               <span class="room-member-chip">
                 <span class="room-dot" style="background:${esc(m.color || '#38bdf8')};"></span>
                 <span>${esc(m.name || '항해사')}${cid === this.clientId ? ' (나)' : ''}</span>
-                <span style="font-size:10px;color:${m.role === 'viewer' ? 'var(--amber)' : 'var(--muted)'};">${m.role === 'viewer' ? '구경' : '편집'}</span>
+                <span style="font-size:10px;color:${m.role === 'viewer' ? 'var(--amber)' : 'var(--muted)'};">${m.mode === 'fp' ? '1인칭' : (m.mode === '3d' ? '3D' : '')}${m.role === 'viewer' ? ' · 구경' : ''}</span>
               </span>
             `).join('')}
           </div>
@@ -5134,7 +5535,7 @@ const RoomManager = {
         ${!editable ? `
         <div class="room-card" style="border-color:rgba(245,158,11,0.5);">
           <div class="room-card-title" style="color:var(--amber);"><span>편집 잠금 해제 (방 비밀번호 입력)</span></div>
-          <div style="font-size:11px;color:var(--muted);">현재 구경 전용 모드입니다. 비밀번호를 입력하면 친구들과 함께 편집할 수 있습니다.</div>
+          <div style="font-size:11px;color:var(--muted);">현재 구경 전용 모드입니다. 비밀번호를 입력하면 함께 수정할 수 있습니다.</div>
           <div class="room-row">
             <input class="room-input" id="roomUnlockPw" type="password" placeholder="방 비밀번호 입력" onkeydown="if(event.key==='Enter')RoomManager.unlockWithPassword(this.value)" />
             <button class="btn sm active" onclick="RoomManager.unlockWithPassword(document.getElementById('roomUnlockPw').value)">잠금 해제</button>
@@ -5158,14 +5559,20 @@ const RoomManager = {
           </div>
         </div>`}
 
+        <div class="room-card">
+          <div class="room-card-title"><span>다른 방으로 이동</span><span id="roomLobbyCount" style="font-size:11px;color:var(--muted);"></span></div>
+          <div class="lobby-list" id="roomLobbyListWrap"></div>
+        </div>
+
         <div class="room-row" style="justify-content:flex-end;">
-          <button class="btn sm danger" onclick="RoomManager.leaveRoom()">방 나가기 (혼자 모드로)</button>
+          <button class="btn sm danger" onclick="RoomManager.leaveRoom()">방 나가기 (내 개인 맵으로)</button>
         </div>
       `;
+      this.renderLobbyListOnly();
       return;
     }
 
-    titleEl.textContent = '협동 건축 방 (실시간 멀티플레이)';
+    titleEl.textContent = '멀티 방 목록';
     const configured = this.isConfigured();
     const recents = this.getRecentRooms();
     body.innerHTML = `
@@ -5182,14 +5589,28 @@ const RoomManager = {
       </div>` : ''}
 
       <div class="room-card">
-        <div class="room-card-title"><span>내 닉네임</span></div>
+        <div class="room-card-title">
+          <span>내 닉네임</span>
+          <span class="glb-pill">현재: 내 개인 맵 빌더</span>
+        </div>
         <div class="room-row">
-          <input class="room-input" id="roomNickInput" value="${esc(this.nickname)}" placeholder="친구들에게 표시될 닉네임" maxlength="24" onchange="RoomManager.setNickname(this.value)" />
+          <input class="room-input" id="roomNickInput" value="${esc(this.nickname)}" placeholder="3D/1인칭 캐릭터 위에 표시될 닉네임" maxlength="24" onchange="RoomManager.setNickname(this.value)" />
         </div>
       </div>
 
       <div class="room-card">
-        <div class="room-card-title"><span>새 협동 방 만들기</span><span style="font-size:10px;color:var(--muted);">현재 뗏목 그대로 시작</span></div>
+        <div class="room-card-title">
+          <span>열린 방 목록</span>
+          <span id="roomLobbyCount" style="font-size:11px;color:var(--muted);">불러오는 중...</span>
+        </div>
+        <div class="room-row">
+          <input class="room-input" id="roomLobbySearch" value="${esc(this.lobbySearch)}" placeholder="방 이름, 방 ID, 방장 검색..." oninput="RoomManager.lobbySearch=this.value;RoomManager.renderLobbyListOnly()" />
+        </div>
+        <div class="lobby-list" id="roomLobbyListWrap"></div>
+      </div>
+
+      <div class="room-card">
+        <div class="room-card-title"><span>새 방 만들기</span><span style="font-size:10px;color:var(--muted);">현재 내 뗏목을 복사해 방 생성</span></div>
         <div class="room-row">
           <input class="room-input" id="roomCreateTitle" placeholder="방 이름 (예: 우리 래프트 2층 기지)" maxlength="60" />
         </div>
@@ -5200,10 +5621,10 @@ const RoomManager = {
       </div>
 
       <div class="room-card">
-        <div class="room-card-title"><span>방 ID / 링크로 참여하기</span></div>
+        <div class="room-card-title"><span>방 ID / 링크로 직접 입장</span></div>
         <div class="room-row">
           <input class="room-input" id="roomJoinInput" value="${esc(prefillRoomId)}" placeholder="방 ID (예: RAFT-7K2M) 또는 공유 링크 붙여넣기" onkeydown="if(event.key==='Enter')RoomManager.joinRoom(this.value)" />
-          <button class="btn sm active" ${configured ? '' : 'disabled style="opacity:0.5;cursor:not-allowed;"'} onclick="RoomManager.setNickname(document.getElementById('roomNickInput').value);RoomManager.joinRoom(document.getElementById('roomJoinInput').value)">참여</button>
+          <button class="btn sm active" ${configured ? '' : 'disabled style="opacity:0.5;cursor:not-allowed;"'} onclick="RoomManager.setNickname(document.getElementById('roomNickInput').value);RoomManager.joinRoom(document.getElementById('roomJoinInput').value)">입장</button>
         </div>
       </div>
 
@@ -5218,10 +5639,11 @@ const RoomManager = {
         `).join('')}
       </div>` : ''}
     `;
+    this.renderLobbyListOnly();
   }
 };
 
-function openRoomModal(prefill = '') { RoomManager.renderModal(prefill); openModal('roomModal'); }
+function openRoomModal(prefill = '') { RoomManager.startLobbyWatch(); RoomManager.renderModal(prefill); openModal('roomModal'); }
 function saveToStorage() { try { localStorage.setItem('raft_architect_v4', JSON.stringify({ floors: state.floors, nextUid: state.nextUid })); } catch(e){} }
 function loadFromStorage() {
   try {
@@ -5462,10 +5884,44 @@ window.RaftArchitectTests = {
       assert('3D 자동 적층 리졸버(resolvePlacement3D) 활성', typeof Raft3D.resolvePlacement3D === 'function');
     });
 
-    run('7. 협동 방(멀티플레이/잠금) & JSON 파일 기능 검증', assert => {
+    run('7. 멀티 방(방 목록/동시편집/3D 아바타) & JSON 파일 기능 검증', assert => {
+      assert('상단 UI 버튼 자연스러운 표기(멀티 방)', document.getElementById('hdrRoomLabel')?.textContent !== '협동 방');
       assert('방 ID URL 파싱 및 대문자 정규화', RoomManager.normalizeRoomId('https://dongx0915.github.io/raft-builder/?room=raft-7k2m') === 'RAFT-7K2M');
       assert('방 ID 직접 입력 정규화', RoomManager.normalizeRoomId(' raft_ab12 ') === 'RAFT_AB12');
       assert('랜덤 방 ID 형식(RAFT-XXXX)', /^RAFT-[A-Z0-9]{4}$/.test(RoomManager.generateRoomId()));
+      // Lobby directory sorting & search filtering
+      const prevLobby = RoomManager.lobbyRooms;
+      RoomManager.lobbyRooms = {
+        'RAFT-A001': { id: 'RAFT-A001', title: '오래된 빈방', memberCount: 0, updatedAt: 100 },
+        'RAFT-B002': { id: 'RAFT-B002', title: '신규 빈방', memberCount: 0, updatedAt: 500 },
+        'RAFT-C003': { id: 'RAFT-C003', title: '친구들 기지', memberCount: 3, updatedAt: 200 }
+      };
+      const sorted = RoomManager.getSortedLobbyRooms('');
+      const searched = RoomManager.getSortedLobbyRooms('친구들');
+      RoomManager.lobbyRooms = prevLobby;
+      assert('방 목록 정렬 (접속 중인 방 우선, 그다음 최신순) 및 검색 필터', sorted[0]?.id === 'RAFT-C003' && sorted[1]?.id === 'RAFT-B002' && searched.length === 1 && searched[0].id === 'RAFT-C003');
+
+      // 3D Remote Player Avatar creation, interpolation & cleanup (visible in 3D/FP, excludes self)
+      if (Raft3D.ready) {
+        Raft3D.syncRemotePlayers({
+          [RoomManager.clientId]: { name: '나', color: '#38bdf8', x: 0, y: 0, z: 0, yaw: 0, pitch: 0, mode: 'fp' },
+          'peer_1': { name: '친구A', color: '#22c55e', x: 1.5, y: 0, z: 1.0, yaw: 0.8, pitch: -0.1, mode: 'fp' },
+          'peer_2': { name: '친구B', color: '#f59e0b', x: -1.0, y: FLOOR_H, z: 0.5, yaw: -0.5, pitch: 0, mode: '3d' }
+        }, RoomManager.clientId);
+        const spawnedCnt = Object.keys(Raft3D.remotePlayers).length;
+        const hasSelf = !!Raft3D.remotePlayers[RoomManager.clientId];
+        Raft3D.syncRemotePlayers({
+          'peer_1': { name: '친구A', color: '#22c55e', x: 3.5, y: 0, z: 1.0, yaw: 1.2, pitch: 0.1, mode: 'fp' }
+        }, RoomManager.clientId);
+        Raft3D.updateRemotePlayers(0.05);
+        const movedTowardTarget = Raft3D.remotePlayers['peer_1'] && Raft3D.remotePlayers['peer_1'].curX > 1.5;
+        const removedPeer2 = !Raft3D.remotePlayers['peer_2'];
+        Raft3D.clearRemotePlayers();
+        assert('3D/1인칭 원격 플레이어 캐릭터 생성(본인 제외), 보간 이동 및 퇴장 정리', spawnedCnt === 2 && !hasSelf && movedTowardTarget && removedPeer2 && Object.keys(Raft3D.remotePlayers).length === 0);
+      } else {
+        assert('3D 원격 플레이어 아바타 함수 정의됨', typeof Raft3D.syncRemotePlayers === 'function' && typeof Raft3D.clearRemotePlayers === 'function');
+      }
+
       const prevRoom = RoomManager.roomId, prevMeta = RoomManager.meta, prevUnl = RoomManager.unlocked;
       const prevFloorsSnap = JSON.stringify(state.floors);
       RoomManager.roomId = 'TEST-LOCK'; RoomManager.meta = { passHash: 'abc123' }; RoomManager.unlocked = false;
