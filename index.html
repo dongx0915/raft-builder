@@ -98,7 +98,7 @@
 
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body {
-    margin: 0; padding: 0; width: 100%; height: 100dvh; overflow: hidden;
+    margin: 0; padding: 0; width: 100%; height: var(--app-h, 100dvh); overflow: hidden;
     background: var(--site-bg); color: var(--text);
     font-family: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
     font-size: 13px; letter-spacing: -0.01em; user-select: none;
@@ -120,7 +120,7 @@
   }
   .ui-ico svg, button svg, .brand-badge svg { display: block; flex-shrink: 0; }
 
-  #app { display: flex; flex-direction: column; width: 100%; height: 100dvh; padding-top: var(--safe-top); background: var(--site-bg); }
+  #app { display: flex; flex-direction: column; width: 100%; height: var(--app-h, 100dvh); padding-top: var(--safe-top); background: var(--site-bg); }
 
   /* Sticky Minimal Header */
   header {
@@ -653,16 +653,32 @@
     box-shadow: inset 0 0 0 1.2px rgba(255, 255, 255, 0.25), 0 8px 20px rgba(0, 0, 0, 0.42);
   }
   .fp-pad-down.show { display: flex; }
-  @media (max-width: 900px) {
+  @media (max-width: 900px), (max-height: 540px) and (max-width: 1024px) {
     .fp-hotbar { bottom: calc(10px + var(--safe-bot)); padding: 5px; gap: 4px; }
     .fp-slot { width: 42px; height: 42px; flex: 0 0 42px; border-radius: 12px; }
     .fp-slot img { width: 30px; height: 30px; }
   }
-  @media (max-height: 520px) and (max-width: 960px) {
-    .fp-hotbar { bottom: 8px; padding: 4px; }
-    .fp-slot { width: 38px; height: 38px; flex: 0 0 38px; }
-    .fp-joy-zone { top: 48px; bottom: 60px; }
-    .fp-mob-pad { bottom: 64px; right: 12px; transform: scale(0.9); transform-origin: bottom right; }
+  @media (max-height: 540px) and (max-width: 1024px) {
+    body.fp-fullscreen .top-bar { top: calc(6px + var(--safe-top)); padding: 2px 5px; }
+    body.fp-fullscreen .top-bar .btn.sm { height: 24px; padding: 0 8px; font-size: 11px; }
+    .fp-hotbar { bottom: calc(6px + var(--safe-bot)); padding: 3px 5px; gap: 3px; border-radius: 15px; }
+    .fp-slot { width: 34px; height: 34px; flex: 0 0 34px; border-radius: 10px; }
+    .fp-slot img { width: 24px; height: 24px; }
+    .fp-hotbar .btn.sm { height: 26px !important; padding: 0 7px !important; font-size: 11px !important; }
+    .fp-joy-zone { top: calc(36px + var(--safe-top)); bottom: calc(46px + var(--safe-bot)); }
+    .fp-joy { width: 96px; height: 96px; left: 16px; bottom: 12px; }
+    .fp-joy-knob { width: 40px; height: 40px; left: 28px; top: 28px; }
+    .fp-joy-hint { display: none; }
+    .fp-mob-pad { bottom: calc(48px + var(--safe-bot)); right: calc(10px + var(--safe-right)); transform: scale(0.8); transform-origin: bottom right; }
+    .fp-menu-bg { padding: 8px; }
+    .fp-menu-card { max-height: calc(var(--app-h, 100dvh) - 16px); border-radius: 18px; }
+    .fp-menu-hdr { padding: 10px 14px; }
+    .fp-menu-body { padding: 10px 14px 12px; gap: 10px; }
+    .fp-inv-slots { grid-template-columns: repeat(9, minmax(0, 1fr)) !important; gap: 4px; }
+    .fp-inv-slot img { width: 24px; height: 24px; }
+    .fp-inv-slot-name { display: none; }
+    .fp-inv-grid { max-height: 28dvh; }
+    .status-toast { top: calc(38px + var(--safe-top)); font-size: 11px; padding: 5px 11px; }
   }
 
   /* Fullscreen First-Person Shell (hides sidebars & header for true Raft immersion) */
@@ -671,7 +687,7 @@
   body.fp-fullscreen .panel-right,
   body.fp-fullscreen .mob-nav { display: none !important; }
   body.fp-fullscreen .viewport {
-    position: fixed; inset: 0; width: 100%; height: 100dvh; margin: 0; border-radius: 0; box-shadow: none; z-index: 45;
+    position: fixed; inset: 0; width: 100%; height: var(--app-h, 100dvh); margin: 0; border-radius: 0; box-shadow: none; z-index: 45;
   }
   body.fp-fullscreen .top-bar { top: calc(12px + var(--safe-top)); }
 
@@ -736,22 +752,34 @@
     .panel-left, .panel-right { width: 280px; flex: 0 0 280px; }
   }
 
-  @media (max-width: 900px) {
+  @media (max-width: 900px), (max-height: 540px) and (max-width: 1024px) {
     .desk-only { display: none !important; }
     .mob-only { display: inline-flex !important; }
-    header { height: 48px; flex: 0 0 48px; padding: 0 10px; }
+    header {
+      height: 46px; flex: 0 0 46px; gap: 6px;
+      padding: 0 calc(8px + var(--safe-right)) 0 calc(8px + var(--safe-left));
+    }
     .brand span { display: none; }
-    .seg-tabs { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); }
-    .seg-btn { padding: 0 10px; font-size: 11.5px; }
+    .seg-tabs {
+      position: static; transform: none; flex: 0 1 auto; min-width: 0;
+      overflow-x: auto; scrollbar-width: none; padding: 2px;
+    }
+    .seg-tabs::-webkit-scrollbar { display: none; }
+    .seg-btn { padding: 0 9px; gap: 4px; height: 26px; font-size: 11px; flex-shrink: 0; }
+    .hdr-actions { flex-shrink: 0; gap: 3px; }
+    .hdr-actions .btn.sm { height: 28px; padding: 0 9px; font-size: 11px; }
     .viewport { margin: 0; border-radius: 0; box-shadow: none; }
+    .top-bar { top: 8px; padding: 3px 5px; max-width: calc(100% - 16px); }
+    .top-bar .btn.sm { height: 26px; padding: 0 8px; font-size: 11px; }
     .panel-left, .panel-right {
       position: fixed; left: 0; right: 0; bottom: 0; width: 100%; flex: none;
       height: 68dvh; max-height: 82dvh; box-shadow: var(--shadow-overlay);
       border-radius: 24px 24px 0 0; background: var(--site-card);
-      transform: translateY(110%); transition: transform 0.22s ease, height 0.2s ease;
+      transform: translateY(110%); visibility: hidden; pointer-events: none;
+      transition: transform 0.22s ease, height 0.2s ease, visibility 0.22s ease;
       z-index: 40; padding-bottom: var(--safe-bot);
     }
-    .panel-left.open, .panel-right.open { transform: translateY(0); }
+    .panel-left.open, .panel-right.open { transform: translateY(0); visibility: visible; pointer-events: auto; }
     .panel-left.expanded, .panel-right.expanded { height: 82dvh; }
     .sheet-head { display: flex; }
     .panel-left .panel-head { display: none; }
@@ -759,12 +787,51 @@
     .item-thumb { width: 38px; height: 38px; }
     .item-name { font-size: 10.5px; }
     .mob-nav { display: flex; }
-    .mob-sel-pill { display: flex; }
-    .tool-bar { bottom: 10px; padding: 4px 5px; gap: 2px; }
+    .mob-sel-pill { display: flex; bottom: 56px; right: 10px; }
+    .tool-bar { bottom: 8px; padding: 4px 5px; gap: 2px; }
     .tool-bar.hidden { display: none; }
-  .tool-btn { padding: 0 9px; font-size: 11px; }
+    .tool-btn { padding: 0 9px; height: 30px; font-size: 11px; }
     .tool-btn span.lbl { display: none; }
-    .sel-popover { width: 220px; top: 54px; left: 8px; }
+    .sel-popover { width: 215px; top: 46px; left: 8px; }
+    .status-toast { top: 46px; font-size: 11.5px; }
+  }
+
+  @media (max-width: 540px) {
+    .brand { display: none; }
+    .seg-btn .ui-ico { display: none; }
+    .seg-btn { padding: 0 8px; font-size: 11px; }
+    #btnTheme { width: 26px; height: 26px; }
+  }
+
+  /* Mobile Landscape Cinema Layout: reclaim 100% of vertical space (side rail nav + slim chrome) */
+  @media (max-height: 540px) and (max-width: 1024px) {
+    header { height: 38px; flex: 0 0 38px; }
+    .brand { display: none; }
+    .seg-btn { height: 24px; padding: 0 9px; font-size: 11px; }
+    .mob-nav {
+      position: fixed; left: calc(8px + var(--safe-left)); top: 50%; transform: translateY(-50%);
+      flex-direction: column; width: 44px; padding: 5px 4px; gap: 4px;
+      border-radius: 22px; background: var(--glass-bar);
+      backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+      box-shadow: var(--shadow-overlay); z-index: 25;
+    }
+    .mob-tab { padding: 7px 4px; gap: 2px; font-size: 9px; width: 36px; border-radius: 16px; }
+    .top-bar { top: 6px; padding: 2px 5px; max-width: calc(100% - 116px); }
+    .top-bar .btn.sm { height: 24px; padding: 0 7px; font-size: 11px; }
+    .tool-bar { bottom: calc(6px + var(--safe-bot)); padding: 3px 5px; }
+    .tool-btn { height: 28px; padding: 0 8px; }
+    .mob-sel-pill { bottom: calc(6px + var(--safe-bot)); right: calc(8px + var(--safe-right)); padding: 3px 9px 3px 4px; }
+    .mob-sel-pill img { width: 22px; height: 22px; }
+    .sel-popover { top: 40px; left: calc(60px + var(--safe-left)); }
+    .panel-left, .panel-right {
+      top: 0; bottom: 0; left: 0; right: auto; width: min(360px, 76vw);
+      height: var(--app-h, 100dvh); max-height: var(--app-h, 100dvh);
+      border-radius: 0 20px 20px 0; transform: translateX(-110%);
+      visibility: hidden; pointer-events: none;
+      padding-left: var(--safe-left);
+    }
+    .panel-left.open, .panel-right.open { transform: translateX(0); visibility: visible; pointer-events: auto; }
+    .panel-left.expanded, .panel-right.expanded { width: min(460px, 88vw); height: var(--app-h, 100dvh); }
   }
 </style>
 </head>
@@ -3249,7 +3316,7 @@ const Raft3D = {
     if (/[?&]selftest\b/.test(location.search)) return;
     // Chromium rule: requestFullscreen() consumes transient user activation,
     // whereas requestPointerLock() does not. Call requestPointerLock FIRST, then requestFullscreen.
-    const wantLock = window.innerWidth > 900;
+    const wantLock = !isMobileLayout();
     if (wantLock) {
       this.fp._enteringFs = true;
       this.requestFpLock();
@@ -3353,7 +3420,7 @@ const Raft3D = {
       lockBtn.textContent = this.fp.locked ? '마우스 시점 활성 (ESC 메뉴)' : '클릭해 전체화면 · 마우스 잠금';
       lockBtn.classList.toggle('active', !this.fp.locked);
     }
-    const isMob = window.innerWidth <= 900;
+    const isMob = isMobileLayout();
     const flyText = this.fp.fly ? (isMob ? '비행 ON' : '비행 ON (F)') : (isMob ? '걷기' : '걷기 (F)');
     const flyBtn = document.getElementById('btnFpFly');
     if (flyBtn) { flyBtn.textContent = flyText; flyBtn.classList.toggle('active', this.fp.fly); }
@@ -3989,7 +4056,7 @@ const Raft3D = {
       this.resize();
       if (inFs) {
         this.lockFpEscapeKey();
-        if (!this.fp.menuOpen && !this.fp.locked && window.innerWidth > 900) {
+        if (!this.fp.menuOpen && !this.fp.locked && !isMobileLayout()) {
           this.requestFpLock();
         }
       } else if (this.fp.menuOpen) {
@@ -4342,11 +4409,18 @@ function syncAllViews() {
   else renderBlueprint();
   if (typeof RoomManager !== 'undefined') RoomManager.onLocalChange();
 }
+function isMobileLayout() {
+  return window.innerWidth <= 900 || (window.innerHeight <= 540 && window.innerWidth <= 1024);
+}
+function syncAppViewportHeight() {
+  const h = window.visualViewport ? Math.round(window.visualViewport.height) : window.innerHeight;
+  if (h > 100) document.documentElement.style.setProperty('--app-h', `${h}px`);
+}
 function syncFloorPanelVisibility() {
   const sec = document.getElementById('secFloors');
   if (!sec) return;
   // In 3D & First-Person view, Raft-style auto-stacking removes the need to manually pick a floor!
-  if (window.innerWidth > 900) {
+  if (!isMobileLayout()) {
     sec.style.display = (state.viewMode === '3d' || state.viewMode === 'fp') ? 'none' : 'block';
   }
 }
@@ -4398,7 +4472,7 @@ function setViewMode(mode, opts = {}) {
 }
 function setTool(t) { state.tool = t; ['pan', 'place', 'select', 'erase'].forEach(k => document.getElementById(`tool-${k}`).classList.toggle('active', k === t)); }
 function syncFpMobControls() {
-  const showMob = state.viewMode === 'fp' && (window.innerWidth <= 900 || 'ontouchstart' in window || (navigator.maxTouchPoints || 0) > 0);
+  const showMob = state.viewMode === 'fp' && (isMobileLayout() || 'ontouchstart' in window || (navigator.maxTouchPoints || 0) > 0);
   document.getElementById('fpMobControls')?.classList.toggle('show', showMob);
 }
 function rotateBrush() {
@@ -4439,7 +4513,7 @@ function renderCatalog() {
 function pickBrush(id) {
   state.brushId = id; setTool('place'); renderCatalog(); renderMobileSelectedBadge();
   if (state.viewMode === 'fp') { renderFpHotbar(); Raft3D.updateFpCrosshair(true); }
-  if (window.innerWidth <= 900) closeSheets();
+  if (isMobileLayout()) closeSheets();
 }
 function renderMobileSelectedBadge() {
   const it = ITEM_MAP[state.brushId];
@@ -4515,7 +4589,7 @@ function closeSheets() {
   document.getElementById('panelCatalog').classList.remove('open');
   document.getElementById('panelRight').classList.remove('open');
   document.querySelectorAll('.mob-tab').forEach(t => t.classList.remove('active'));
-  if (window.innerWidth > 900) {
+  if (!isMobileLayout()) {
     syncFloorPanelVisibility();
     document.getElementById('secInspector').style.display = 'block';
     document.getElementById('secBOM').style.display = 'flex';
@@ -5568,6 +5642,7 @@ window.onload = function () {
     state.floors = sample.floors; state.nextUid = sample.nextUid;
   }
 
+  syncAppViewportHeight();
   loadFpHotbar();
   Raft3D.loadFpPrefs();
   RoomManager.initIdentity();
@@ -5609,21 +5684,21 @@ window.onload = function () {
     document.title = `SELFTEST ${rep.failed ? 'FAIL' : 'PASS'} ${rep.passed}/${rep.total}`;
   })();
 
+  const onViewportChange = () => {
+    syncAppViewportHeight();
+    syncFloorPanelVisibility();
+    syncFpMobControls();
+    if (state.viewMode === '3d' || state.viewMode === 'fp') { Raft3D.resize(); if (state.viewMode === 'fp') Raft3D.updateFpBarUI(); }
+    else if (state.viewMode === '2d') render2D();
+    else renderBlueprint();
+  };
   if (typeof ResizeObserver !== 'undefined') {
-    new ResizeObserver(() => {
-      syncFloorPanelVisibility();
-      syncFpMobControls();
-      if (state.viewMode === '3d' || state.viewMode === 'fp') { Raft3D.resize(); if (state.viewMode === 'fp') Raft3D.updateFpBarUI(); }
-      else if (state.viewMode === '2d') render2D();
-      else renderBlueprint();
-    }).observe(document.getElementById('viewport'));
+    new ResizeObserver(onViewportChange).observe(document.getElementById('viewport'));
   }
+  window.addEventListener('resize', onViewportChange);
+  window.addEventListener('orientationchange', () => setTimeout(() => { closeSheets(); onViewportChange(); }, 150));
   if (window.visualViewport) {
-    window.visualViewport.addEventListener('resize', () => {
-      if (state.viewMode === '3d' || state.viewMode === 'fp') Raft3D.resize();
-      else if (state.viewMode === '2d') render2D();
-      else renderBlueprint();
-    });
+    window.visualViewport.addEventListener('resize', onViewportChange);
   }
 };
 function renderThemeIcon() {
