@@ -2682,9 +2682,11 @@ const Raft3D = {
     if (typeof THREE === 'undefined') { document.getElementById('webglWarn').classList.add('show'); return false; }
     try {
       const canvas = document.getElementById('canvas3D');
-      this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
-      this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+      this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
       this.renderer.shadowMap.enabled = true;
+      this.renderer.shadowMap.autoUpdate = false;
+      this.renderer.shadowMap.needsUpdate = true;
       this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
       this.renderer.outputEncoding = THREE.sRGBEncoding;
 
@@ -2915,7 +2917,7 @@ const Raft3D = {
         }
         float fbm(vec2 p) {
           float s = 0.0, a = 0.52;
-          for (int i = 0; i < 4; i++) {
+          for (int i = 0; i < 3; i++) {
             s += a * vnoise(p);
             p = p * 2.07 + vec2(13.7, 7.3);
             a *= 0.48;
@@ -3148,7 +3150,7 @@ const Raft3D = {
         }
       `
     });
-    this.oceanMesh = new THREE.Mesh(new THREE.PlaneGeometry(340, 340, 150, 150), this.oceanMat);
+    this.oceanMesh = new THREE.Mesh(new THREE.PlaneGeometry(340, 340, 96, 96), this.oceanMat);
     this.oceanMesh.rotation.x = -Math.PI / 2;
     this.oceanMesh.position.y = -0.15;
     this.scene.add(this.oceanMesh);
@@ -3370,54 +3372,169 @@ const Raft3D = {
     return g;
   },
 
+  pickEntries: [],
+  _tmpPickMesh: null,
+  raycastWorldFast(maxDist = 160) {
+    if (!this.pickEntries || !this.pickEntries.length) return [];
+    const ray = this.raycaster.ray;
+    const ox = ray.origin.x, oy = ray.origin.y, oz = ray.origin.z;
+    const dx = ray.direction.x, dy = ray.direction.y, dz = ray.direction.z;
+    const hits = [];
+    const objCandidates = [];
+
+    for (let i = 0; i < this.pickEntries.length; i++) {
+      const e = this.pickEntries[i];
+      const vx = e.cx - ox, vy = e.cy - oy, vz = e.cz - oz;
+      const proj = vx * dx + vy * dy + vz * dz;
+      if (proj < -e.r || proj > maxDist + e.r) continue;
+      const dSq = (vx * vx + vy * vy + vz * vz) - proj * proj;
+      if (dSq > e.r * e.r) continue;
+      if (e.instanced) {
+        if (!this._tmpPickMesh) {
+          this._tmpPickMesh = new THREE.Mesh();
+          this._tmpPickMesh.matrixAutoUpdate = false;
+        }
+        const tm = this._tmpPickMesh;
+        tm.geometry = e.geo;
+        tm.material = e.mat;
+        tm.matrixWorld.copy(e.matrix);
+        const ih = this.raycaster.intersectObject(tm, false);
+        if (ih.length) {
+          const h = ih[0];
+          if (h.distance <= maxDist) {
+            hits.push({ distance: h.distance, point: h.point, face: h.face, object: { userData: { pick: e.pick } } });
+          }
+        }
+      } else {
+        objCandidates.push(e.obj);
+      }
+    }
+    if (objCandidates.length) {
+      const oh = this.raycaster.intersectObjects(objCandidates, true);
+      for (let i = 0; i < oh.length; i++) {
+        const h = oh[i];
+        if (h.distance <= maxDist && h.object && h.object.userData && h.object.userData.pick) hits.push(h);
+      }
+    }
+    hits.sort((a, b) => a.distance - b.distance);
+    return hits;
+  },
+
   rebuildScene() {
     if (!this.ready) return;
     while (this.worldGroup.children.length) this.worldGroup.remove(this.worldGroup.children[0]);
     this.anims = [];
+    this.pickEntries = [];
+
+    // Group eligible repeated single-mesh static GLBs (base/edge/pillar) into InstancedMesh to cut draw calls 10-20x
+    const instanceBuckets = new Map();
+    const canInstanceItem = (item) => {
+      if (!item || (item.layer !== 'base' && item.layer !== 'edge' && item.layer !== 'pillar')) return null;
+      const rec = GlbManager.loaded[item.id];
+      if (!rec || !rec.proto) return null;
+      if (rec._singleMeshCheck === undefined) {
+        const meshes = [];
+        rec.proto.traverse(ch => { if (ch.isMesh) meshes.push(ch); });
+        rec._singleMeshCheck = meshes.length === 1 ? meshes[0] : null;
+      }
+      return rec._singleMeshCheck;
+    };
+
+    const queueOrPlace = (item, x, y, rot, meta, yBase, extraY = 0, exactPos = null, decorKey = null) => {
+      if (!item) return;
+      const { rw, rh } = RaftCore.getDims(item, rot);
+      const wp = RaftCore.gridToWorld(x, y, meta.f);
+      const wx = exactPos ? (exactPos.fx - GRID_ORIGIN) : (wp.wx + (rw - 1) * 0.5);
+      const wz = exactPos ? (exactPos.fz - GRID_ORIGIN) : (wp.wz + (rh - 1) * 0.5);
+      const wy = yBase + extraY;
+      const hEst = item.layer === 'base' ? 0.35 : (item.layer === 'object' ? 1.45 : FLOOR_H);
+      const rad = Math.hypot(rw * 0.65, hEst * 0.65, rh * 0.65) + 0.35;
+
+      const singleMesh = !decorKey ? canInstanceItem(item) : null;
+      if (singleMesh) {
+        let bucket = instanceBuckets.get(item.id);
+        if (!bucket) { bucket = { item, list: [] }; instanceBuckets.set(item.id, bucket); }
+        bucket.list.push({ wx, wy, wz, rot, meta, cy: wy + hEst * 0.45, rad });
+        return;
+      }
+
+      const mesh = this.createItemMesh3D(item, rot, null, decorKey);
+      mesh.position.set(wx, wy, wz);
+      const noCast = (item.layer === 'base' && meta.f === 0) || item.id === 'decor_prop';
+      mesh.userData.pick = meta;
+      mesh.traverse(ch => {
+        if (ch.isMesh) {
+          ch.userData.pick = meta;
+          if (noCast) ch.castShadow = false;
+        }
+      });
+      this.worldGroup.add(mesh);
+      this.pickEntries.push({ instanced: false, obj: mesh, cx: wx, cy: wy + hEst * 0.45, cz: wz, r: rad, pick: meta });
+    };
 
     for (let f = 0; f < Math.min(state.maxVisFloor, MAX_FLOORS); f++) {
       const fl = state.floors[f];
       const yBase = f * FLOOR_H;
 
-      const placeMesh = (item, x, y, rot, meta, extraY = 0, exactPos = null, decorKey = null) => {
-        if (!item) return;
-        const mesh = this.createItemMesh3D(item, rot, null, decorKey);
-        const { rw, rh } = RaftCore.getDims(item, rot);
-        const wp = RaftCore.gridToWorld(x, y, f);
-        const wx = exactPos ? (exactPos.fx - GRID_ORIGIN) : (wp.wx + (rw - 1) * 0.5);
-        const wz = exactPos ? (exactPos.fz - GRID_ORIGIN) : (wp.wz + (rh - 1) * 0.5);
-        mesh.position.set(wx, yBase + extraY, wz);
-        mesh.userData.pick = meta;
-        mesh.traverse(ch => { if (ch.isMesh) ch.userData.pick = meta; });
-        this.worldGroup.add(mesh);
-      };
-
       for (const [k, v] of Object.entries(fl.base)) {
         const [x, y] = k.split(',').map(Number);
-        placeMesh(ITEM_MAP[v.id], x, y, v.rot, { f, x, y, kind: 'base', key: k }, v.halfHeight ? -FLOOR_H * 0.5 : 0);
+        queueOrPlace(ITEM_MAP[v.id], x, y, v.rot, { f, x, y, kind: 'base', key: k }, yBase, v.halfHeight ? -FLOOR_H * 0.5 : 0);
       }
       for (const [k, v] of Object.entries(fl.edge)) {
         const [x, y, r] = k.split(',').map(Number);
-        placeMesh(ITEM_MAP[v.id], x, y, r, { f, x, y, kind: 'edge', key: k }, v.upperHalf ? FLOOR_H * 0.5 : 0);
+        queueOrPlace(ITEM_MAP[v.id], x, y, r, { f, x, y, kind: 'edge', key: k }, yBase, v.upperHalf ? FLOOR_H * 0.5 : 0);
       }
-      for (const [k, v] of Object.entries(fl.attach)) { const [x, y, r] = k.split(',').map(Number); placeMesh(ITEM_MAP[v.id], x, y, r, { f, x, y, kind: 'attach', key: k }); }
+      for (const [k, v] of Object.entries(fl.attach)) {
+        const [x, y, r] = k.split(',').map(Number);
+        queueOrPlace(ITEM_MAP[v.id], x, y, r, { f, x, y, kind: 'attach', key: k }, yBase);
+      }
       for (const [k, v] of Object.entries(fl.pillar)) {
         const [x, y] = k.split(',').map(Number);
         const ep = (v.fx !== undefined && v.fz !== undefined) ? { fx: v.fx, fz: v.fz } : null;
-        placeMesh(ITEM_MAP[v.id], x, y, v.rot, { f, x, y, kind: 'pillar', key: k }, 0, ep);
+        queueOrPlace(ITEM_MAP[v.id], x, y, v.rot, { f, x, y, kind: 'pillar', key: k }, yBase, 0, ep);
       }
       for (const obj of fl.objects) {
         const baseCell = fl.base[`${obj.x},${obj.y}`];
         const onHalfFloor = f >= 1 && (baseCell?.id === 'half_floor' || baseCell?.halfHeight);
         const extraY = (obj.fy !== undefined) ? obj.fy : (onHalfFloor ? -FLOOR_H * 0.5 : 0);
         const ep = (obj.fx !== undefined && obj.fz !== undefined) ? { fx: obj.fx, fz: obj.fz } : null;
-        placeMesh(ITEM_MAP[obj.id], obj.x, obj.y, obj.rot, { f, x: obj.x, y: obj.y, kind: 'object', uid: obj.uid }, extraY, ep, obj.decorKey || null);
+        queueOrPlace(ITEM_MAP[obj.id], obj.x, obj.y, obj.rot, { f, x: obj.x, y: obj.y, kind: 'object', uid: obj.uid }, yBase, extraY, ep, obj.decorKey || null);
       }
     }
+
+    // Flush instanced structural batches (1 WebGL draw call per block type!)
+    for (const [, bucket] of instanceBuckets) {
+      const { item, list } = bucket;
+      const sample = GlbManager.buildCalibratedInstance(item, 0, null);
+      if (!sample) continue;
+      let sampleMesh = null;
+      sample.traverse(ch => { if (ch.isMesh && !sampleMesh) sampleMesh = ch; });
+      if (!sampleMesh) continue;
+      const im = new THREE.InstancedMesh(sampleMesh.geometry, sampleMesh.material, list.length);
+      im.frustumCulled = false;
+      im.castShadow = !(item.layer === 'base' && item.placeRule === 'water_level');
+      im.receiveShadow = true;
+      for (let i = 0; i < list.length; i++) {
+        const itm = list[i];
+        sample.rotation.y = -itm.rot * (Math.PI / 2);
+        sample.position.set(itm.wx, itm.wy, itm.wz);
+        sample.updateMatrixWorld(true);
+        const mWorld = sampleMesh.matrixWorld.clone();
+        im.setMatrixAt(i, mWorld);
+        this.pickEntries.push({
+          instanced: true, geo: sampleMesh.geometry, mat: sampleMesh.material, matrix: mWorld,
+          cx: itm.wx, cy: itm.cy, cz: itm.wz, r: itm.rad, pick: itm.meta
+        });
+      }
+      im.instanceMatrix.needsUpdate = true;
+      this.worldGroup.add(im);
+    }
+
     this.gridPlane.position.y = 0.02;
     this.gridPlane.visible = (state.viewMode !== 'fp');
     this.updateRaftFoamMask();
     this.updateSelectionWireframe();
+    if (this.renderer) this.renderer.shadowMap.needsUpdate = true;
     if (this.fp) this.fp.ghostDirty = true;
   },
 
@@ -4099,9 +4216,10 @@ const Raft3D = {
   },
   updateFpCrosshair(force = false) {
     if (!this.ready || state.viewMode !== 'fp') return;
+    const now = performance.now();
+    if (!force && now - (this.fp._lastRayTime || 0) < 45) return;
+    this.fp._lastRayTime = now;
     this.fp.ghostDirty = false;
-    const rect = this.renderer.domElement.getBoundingClientRect();
-    const cx = rect.left + rect.width * 0.5, cy = rect.top + rect.height * 0.5;
     const item = ITEM_MAP[state.brushId];
     const chEl = document.getElementById('fpCrosshair');
     const pill = document.getElementById('fpAimPill');
@@ -4114,7 +4232,7 @@ const Raft3D = {
       return;
     }
 
-    const target = this.resolvePlacement3D(cx, cy, item);
+    const target = this.resolvePlacement3D(0, 0, item, true);
     if (!target) {
       while (this.ghostGroup.children.length) this.ghostGroup.remove(this.ghostGroup.children[0]);
       this.fp.target = null;
@@ -4169,7 +4287,7 @@ const Raft3D = {
   fpDeleteAtCrosshair() {
     if (!this.ready) return;
     this.raycaster.setFromCamera({ x: 0, y: 0 }, this.camera);
-    const hits = this.raycaster.intersectObjects(this.worldGroup.children, true).filter(h => h.object?.userData?.pick);
+    const hits = this.raycastWorldFast(12);
     if (!hits.length || hits[0].distance > 11.5) return showToast('삭제할 구조물을 가까이 조준하세요.', true);
     deleteItemMeta(hits[0].object.userData.pick);
     this.fp.lastTargetKey = '';
@@ -4189,6 +4307,7 @@ const Raft3D = {
     const vp = document.getElementById('viewport');
     const w = vp.clientWidth || 300, h = vp.clientHeight || 300;
     this.camera.aspect = w / h; this.camera.updateProjectionMatrix();
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, state.viewMode === 'fp' ? 1.25 : 1.5));
     this.renderer.setSize(w, h, false);
   },
   lastPointer: null,
@@ -4204,14 +4323,17 @@ const Raft3D = {
     return { gx: g.gx, gz: g.gz, fx: (hit.x + GRID_ORIGIN) - g.gx, fz: (hit.z + GRID_ORIGIN) - g.gz, point: hit };
   },
   // Real Raft-style 3D auto-stacking resolver: detects exact floor/edge/pillar/roof from what the cursor aims at
-  resolvePlacement3D(clientX, clientY, item = ITEM_MAP[state.brushId]) {
+  resolvePlacement3D(clientX, clientY, item = ITEM_MAP[state.brushId], useCenterNdc = false) {
     if (!this.ready || !item) return null;
-    const rect = this.renderer.domElement.getBoundingClientRect();
-    const nx = ((clientX - rect.left) / rect.width) * 2 - 1;
-    const ny = -((clientY - rect.top) / rect.height) * 2 + 1;
-    this.raycaster.setFromCamera({ x: nx, y: ny }, this.camera);
+    if (useCenterNdc) {
+      this.raycaster.setFromCamera({ x: 0, y: 0 }, this.camera);
+    } else {
+      const rect = this.renderer.domElement.getBoundingClientRect();
+      const nx = ((clientX - rect.left) / rect.width) * 2 - 1;
+      const ny = -((clientY - rect.top) / rect.height) * 2 + 1;
+      this.raycaster.setFromCamera({ x: nx, y: ny }, this.camera);
+    }
 
-    const hits = this.raycaster.intersectObjects(this.worldGroup.children, true).filter(h => h.object && h.object.userData && h.object.userData.pick);
     const dirOffsets = [[0, -1], [1, 0], [0, 1], [-1, 0]];
     const clamp01 = v => Math.max(0, Math.min(1, v));
     const visTop = Math.min(state.maxVisFloor, MAX_FLOORS - 1);
@@ -4244,7 +4366,7 @@ const Raft3D = {
 
     const rule = item.placeRule;
 
-    // 1. Ocean surface items (always Floor 0; water_level extends off aimed foundation edge)
+    // 1. Ocean surface items (always Floor 0 — skip mesh raycasting completely!)
     if (rule === 'water_level') {
       const ph = planeAt(0);
       if (!ph) return null;
@@ -4260,6 +4382,8 @@ const Raft3D = {
       const ph = planeAt(0);
       return ph ? { f: 0, gx: ph.gx, gz: ph.gz, rot: state.brushRot } : null;
     }
+
+    const hits = this.raycastWorldFast(useCenterNdc ? 13 : 160);
 
     // 2. Wall attachments: snap directly to aimed wall on any floor
     if (rule === 'wall_attach') {
@@ -4472,7 +4596,7 @@ const Raft3D = {
     this.raycaster.setFromCamera({ x: nx, y: ny }, this.camera);
 
     if (isRightClick || state.tool === 'select' || state.tool === 'erase') {
-      const hits = this.raycaster.intersectObjects(this.worldGroup.children, true);
+      const hits = this.raycastWorldFast(200);
       if (hits.length && hits[0].object.userData.pick) {
         const meta = hits[0].object.userData.pick;
         if (state.tool === 'erase' && !isRightClick) deleteItemMeta(meta);
@@ -4609,7 +4733,15 @@ const Raft3D = {
       }
       if (state.viewMode !== '3d') return;
       if (pointers.size === 0) {
-        if (e.pointerType !== 'touch') this.updateGhost(e.clientX, e.clientY);
+        if (e.pointerType !== 'touch') {
+          this._pendingGhostPt = { x: e.clientX, y: e.clientY };
+          if (!this._ghostRaf) {
+            this._ghostRaf = requestAnimationFrame(() => {
+              this._ghostRaf = 0;
+              if (this._pendingGhostPt && state.viewMode === '3d') this.updateGhost(this._pendingGhostPt.x, this._pendingGhostPt.y);
+            });
+          }
+        }
         return;
       }
       if (!pointers.has(e.pointerId)) return;
@@ -8171,6 +8303,7 @@ window.RaftArchitectTests = {
 
     run('8. 3D 엔진, GLB 보정 & 인게임 아이콘 경로 검증', assert => {
       assert('Three.js, GLTFLoader 및 DRACOLoader 로드됨', typeof THREE !== 'undefined' && !!THREE.GLTFLoader && !!THREE.DRACOLoader);
+      assert('1인칭/3D 최적화 활성 (수동 그림자 갱신 + 공간 프리필터 레이캐스트)', typeof Raft3D.raycastWorldFast === 'function' && (!Raft3D.renderer || Raft3D.renderer.shadowMap.autoUpdate === false));
       assert('Raft 네이티브 층고 비율 (FLOOR_H === 1.6)', FLOOR_H === 1.6);
       assert('GLB 파일명 별칭 매핑 동작', GlbManager.matchFilenameToItemId('engine.glb') === 'engine' && GlbManager.matchFilenameToItemId('electric_purifier.glb') === 'purifier_elec' && GlbManager.matchFilenameToItemId('stationary_anchor.glb') === 'anchor');
       assert('아이템 썸네일 인게임 아이콘 경로 반환', getThumbURL('engine') === './icons/engine.png' && getThumbURL('anchor') === './icons/anchor.png');
