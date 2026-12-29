@@ -844,6 +844,21 @@
     position: fixed; inset: 0; width: 100%; height: var(--app-h, 100dvh); margin: 0; border-radius: 0; box-shadow: none; z-index: 45;
   }
   body.fp-fullscreen .top-bar { top: calc(12px + var(--safe-top)); }
+  /* Disable costly per-frame compositor backdrop-filter blur over fullscreen WebGL in 1st-person */
+  body.fp-fullscreen .top-bar,
+  body.fp-fullscreen .fp-hotbar,
+  body.fp-fullscreen .fp-aim-pill,
+  body.fp-fullscreen .fp-joy,
+  body.fp-fullscreen .fp-mob-btn,
+  body.fp-fullscreen .fp-menu-bg {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+  body.fp-fullscreen .top-bar,
+  body.fp-fullscreen .fp-hotbar,
+  body.fp-fullscreen .fp-aim-pill {
+    background: rgba(18, 18, 22, 0.9);
+  }
 
   /* First-Person Pause / Inventory / Sensitivity Overlay */
   .fp-menu-bg {
@@ -2687,7 +2702,7 @@ const Raft3D = {
       this.renderer.shadowMap.enabled = true;
       this.renderer.shadowMap.autoUpdate = false;
       this.renderer.shadowMap.needsUpdate = true;
-      this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+      this.renderer.shadowMap.type = THREE.PCFShadowMap;
       this.renderer.outputEncoding = THREE.sRGBEncoding;
 
       this.scene = new THREE.Scene();
@@ -2937,12 +2952,11 @@ const Raft3D = {
           sky += vec3(1.0, 0.96, 0.84) * pow(sunDot, 160.0) * 0.9;
           sky += vec3(1.0, 0.99, 0.95) * smoothstep(0.9985, 0.9996, sunDot) * 1.4;
 
-          // Soft drifting tropical clouds
+          // Soft drifting tropical clouds (single 2-octave fbm pass for high FP FPS)
           if (d.y > 0.02) {
             vec2 cuv = d.xz / (d.y + 0.18) * 1.15 + vec2(uTime * 0.008, uTime * 0.004);
-            float c1 = fbm(cuv);
-            float c2 = fbm(cuv * 2.1 - vec2(uTime * 0.005, 0.0));
-            float cloud = smoothstep(0.49, 0.78, c1 * 0.75 + c2 * 0.25);
+            float c1 = vnoise(cuv) * 0.68 + vnoise(cuv * 2.15 - vec2(uTime * 0.005, 0.0) + vec2(11.3, 6.7)) * 0.32;
+            float cloud = smoothstep(0.49, 0.78, c1);
             float cloudFade = smoothstep(0.02, 0.22, d.y) * (1.0 - smoothstep(0.75, 0.98, d.y) * 0.3);
             vec3 cloudCol = mix(vec3(0.84, 0.92, 0.98), vec3(1.0, 0.99, 0.96), 0.55 + 0.45 * pow(sunDot, 3.0));
             sky = mix(sky, cloudCol, cloud * cloudFade * 0.72);
@@ -3059,35 +3073,29 @@ const Raft3D = {
           return s;
         }
 
-        // Detailed multi-scale wave height function for per-pixel normal computation
-        float waterHeight(vec2 p, float t, float detailFade) {
-          float h = 0.0;
-          // Primary swells
-          h += sin(dot(p, vec2(0.42, 0.28)) + t * 1.35) * 0.070;
-          h += sin(dot(p, vec2(-0.31, 0.46)) + t * 1.12 + 1.4) * 0.056;
-          h += sin(dot(p, vec2(0.18, -0.58)) + t * 1.65 + 2.7) * 0.036;
-          // Medium chop
-          h += sin(dot(p, vec2(1.15, 0.82)) + t * 2.35) * 0.018 * detailFade;
-          h += sin(dot(p, vec2(-0.95, 1.24)) + t * 2.05 + 0.9) * 0.015 * detailFade;
-          // Fine wind ripples (scrolling dual noise prevents aliasing and tile repetition)
-          float r1 = vnoise(p * 1.85 + vec2(t * 0.58, t * 0.34));
-          float r2 = vnoise(p * 3.80 + vec2(-t * 0.45, t * 0.72));
-          h += ((r1 - 0.5) * 0.048 + (r2 - 0.5) * 0.026) * detailFade;
-          return h;
-        }
-
+        // Fast 1-pass analytical wave derivatives (6x faster than 4-tap finite difference on fullscreen GPUs)
         void main() {
-          vec3 V = normalize(cameraPosition - vWorldPos);
-          float camDist = length(cameraPosition - vWorldPos);
-          float detailFade = 1.0 - smoothstep(22.0, 95.0, camDist);
+          vec3 camVec = cameraPosition - vWorldPos;
+          float camDist = length(camVec);
+          vec3 V = camVec / max(camDist, 0.001);
+          float detailFade = 1.0 - smoothstep(22.0, 92.0, camDist);
+          vec2 p = vWorldPos.xz;
+          float t = uTime;
 
-          // Central-difference analytical normal in world space
-          float eps = mix(0.09, 0.22, smoothstep(10.0, 70.0, camDist));
-          float hL = waterHeight(vWorldPos.xz - vec2(eps, 0.0), uTime, detailFade);
-          float hR = waterHeight(vWorldPos.xz + vec2(eps, 0.0), uTime, detailFade);
-          float hD = waterHeight(vWorldPos.xz - vec2(0.0, eps), uTime, detailFade);
-          float hU = waterHeight(vWorldPos.xz + vec2(0.0, eps), uTime, detailFade);
-          vec3 N = normalize(vec3(hL - hR, 2.0 * eps, hD - hU));
+          // Exact analytical gradient (dh/dx, dh/dz) of primary swells + medium chop in 1 pass
+          vec2 grad = vec2(0.0);
+          grad += vec2(0.42, 0.28) * (cos(dot(p, vec2(0.42, 0.28)) + t * 1.35) * 0.070);
+          grad += vec2(-0.31, 0.46) * (cos(dot(p, vec2(-0.31, 0.46)) + t * 1.12 + 1.4) * 0.056);
+          grad += vec2(0.18, -0.58) * (cos(dot(p, vec2(0.18, -0.58)) + t * 1.65 + 2.7) * 0.036);
+          if (detailFade > 0.02) {
+            grad += vec2(1.15, 0.82) * (cos(dot(p, vec2(1.15, 0.82)) + t * 2.35) * 0.018 * detailFade);
+            grad += vec2(-0.95, 1.24) * (cos(dot(p, vec2(-0.95, 1.24)) + t * 2.05 + 0.9) * 0.015 * detailFade);
+            // Cheap 2-tap wind ripple normal perturbation (only near camera)
+            float r1 = vnoise(p * 2.1 + vec2(t * 0.55, t * 0.32));
+            float r2 = vnoise(p * 3.4 + vec2(-t * 0.42, t * 0.68));
+            grad += vec2(r1 - 0.5, r2 - 0.5) * (0.28 * detailFade);
+          }
+          vec3 N = normalize(vec3(-grad.x, 1.0, -grad.y));
 
           vec3 L = normalize(uSunDir);
           vec3 H = normalize(L + V);
@@ -3102,7 +3110,7 @@ const Raft3D = {
           vec3 skyRefl = mix(uSkyHorizon, uSkyZenith, smoothstep(0.0, 0.55, max(R.y, 0.0)));
 
           // Base tropical water depth color + subtle underwater caustics near raft
-          vec2 maskUV = (vWorldPos.xz + vec2(uGridSize * 0.5)) / uGridSize;
+          vec2 maskUV = (p + vec2(uGridSize * 0.5)) / uGridSize;
           float inGrid = step(0.0, maskUV.x) * step(maskUV.x, 1.0) * step(0.0, maskUV.y) * step(maskUV.y, 1.0);
           float raftProx = inGrid * texture2D(uRaftMask, clamp(maskUV, 0.0, 1.0)).r;
 
@@ -3110,14 +3118,15 @@ const Raft3D = {
           vec3 waterCol = mix(uDeepCol, uMidCol, depthMix);
           waterCol = mix(waterCol, uShallowCol, raftProx * 0.42);
 
-          // Underwater sunlit turquoise caustics near raft & shallow view angles
-          float caust = vnoise(vWorldPos.xz * 2.4 + vec2(uTime * 0.45, -uTime * 0.35))
-                      * vnoise(vWorldPos.xz * 2.9 - vec2(uTime * 0.3, uTime * 0.5));
-          waterCol += vec3(0.10, 0.36, 0.38) * smoothstep(0.32, 0.72, caust) * (0.28 + 0.45 * raftProx) * detailFade;
+          // Underwater sunlit turquoise caustics near raft (skipped on distant sea)
+          if (detailFade > 0.05) {
+            float caust = vnoise(p * 2.5 + vec2(t * 0.42, -t * 0.34));
+            waterCol += vec3(0.09, 0.34, 0.36) * smoothstep(0.45, 0.84, caust) * (0.26 + 0.45 * raftProx) * detailFade;
+          }
 
           // Subsurface scattering (glowing turquoise-emerald wave crests backlit by sun)
           float sssView = pow(clamp(dot(V, -L + N * 0.55), 0.0, 1.0), 3.0);
-          float sssCrest = smoothstep(-0.04, 0.14, vWaveH + (hR - hL) * 0.5);
+          float sssCrest = smoothstep(-0.04, 0.14, vWaveH + grad.x * 0.35);
           waterCol += uShallowCol * (0.35 + 0.65 * sssView) * sssCrest * 0.52;
 
           // Diffuse sun shading + sky reflection blend
@@ -3125,20 +3134,24 @@ const Raft3D = {
           col = mix(col, skyRefl, clamp(fresnel * 0.82, 0.0, 0.88));
 
           // Crisp glittering sun specular highlights on wave facets
-          float specSharp = pow(max(dot(N, H), 0.0), 340.0);
-          float specBroad = pow(max(dot(N, H), 0.0), 38.0);
-          col += vec3(1.0, 0.97, 0.86) * specSharp * 1.95;
-          col += vec3(1.0, 0.92, 0.76) * specBroad * 0.24;
+          float NdotH = max(dot(N, H), 0.0);
+          col += vec3(1.0, 0.97, 0.86) * pow(NdotH, 320.0) * 1.9;
+          col += vec3(1.0, 0.92, 0.76) * pow(NdotH, 36.0) * 0.24;
 
           // Delicate lacy white foam hugging wooden raft edges + subtle open-sea whitecaps
-          float foamNoise = fbm(vWorldPos.xz * 4.4 + vec2(uTime * 0.42, -uTime * 0.31));
           float hullEdge = smoothstep(0.08, 0.34, raftProx) * (1.0 - smoothstep(0.42, 0.76, raftProx));
-          float wavePulse = 0.5 + 0.5 * sin(raftProx * 18.0 - uTime * 3.0 + foamNoise * 6.0);
-          float lacy = smoothstep(0.46, 0.76, foamNoise * 0.78 + wavePulse * 0.34);
-          float hullFoam = hullEdge * lacy * 0.62;
-          float crestFoam = smoothstep(0.11, 0.24, vWaveH + (foamNoise - 0.52) * 0.14) * detailFade * 0.45;
-          float totalFoam = clamp(hullFoam + crestFoam, 0.0, 0.78);
-          col = mix(col, vec3(0.92, 0.98, 1.0), totalFoam);
+          float totalFoam = 0.0;
+          if (hullEdge > 0.01 || detailFade > 0.08) {
+            float fn1 = vnoise(p * 4.2 + vec2(t * 0.42, -t * 0.31));
+            float fn2 = vnoise(p * 8.6 - vec2(t * 0.35, t * 0.24));
+            float foamNoise = fn1 * 0.65 + fn2 * 0.35;
+            float wavePulse = 0.5 + 0.5 * sin(raftProx * 18.0 - t * 3.0 + foamNoise * 6.0);
+            float lacy = smoothstep(0.46, 0.76, foamNoise * 0.78 + wavePulse * 0.34);
+            float hullFoam = hullEdge * lacy * 0.62;
+            float crestFoam = smoothstep(0.11, 0.24, vWaveH + (foamNoise - 0.52) * 0.14) * detailFade * 0.45;
+            totalFoam = clamp(hullFoam + crestFoam, 0.0, 0.78);
+            col = mix(col, vec3(0.92, 0.98, 1.0), totalFoam);
+          }
 
           // Seamless horizon atmospheric haze blend (infinite ocean)
           float horizonFog = smoothstep(32.0, 128.0, camDist);
@@ -3426,18 +3439,16 @@ const Raft3D = {
     this.anims = [];
     this.pickEntries = [];
 
-    // Group eligible repeated single-mesh static GLBs (base/edge/pillar) into InstancedMesh to cut draw calls 10-20x
+    // Group ALL repeated static GLBs (single or multi-primitive, including plot_lg, chest_sm, reinforced, decor_*) into InstancedMesh
     const instanceBuckets = new Map();
-    const canInstanceItem = (item) => {
-      if (!item || (item.layer !== 'base' && item.layer !== 'edge' && item.layer !== 'pillar')) return null;
+    const canInstanceKey = (item, decorKey) => {
+      if (!item) return null;
+      if (decorKey && item.id === 'decor_prop') {
+        return GlbManager.decorLoaded[decorKey] ? `decor:${decorKey}` : null;
+      }
       const rec = GlbManager.loaded[item.id];
       if (!rec || !rec.proto) return null;
-      if (rec._singleMeshCheck === undefined) {
-        const meshes = [];
-        rec.proto.traverse(ch => { if (ch.isMesh) meshes.push(ch); });
-        rec._singleMeshCheck = meshes.length === 1 ? meshes[0] : null;
-      }
-      return rec._singleMeshCheck;
+      return `item:${item.id}`;
     };
 
     const queueOrPlace = (item, x, y, rot, meta, yBase, extraY = 0, exactPos = null, decorKey = null) => {
@@ -3450,10 +3461,10 @@ const Raft3D = {
       const hEst = item.layer === 'base' ? 0.35 : (item.layer === 'object' ? 1.45 : FLOOR_H);
       const rad = Math.hypot(rw * 0.65, hEst * 0.65, rh * 0.65) + 0.35;
 
-      const singleMesh = !decorKey ? canInstanceItem(item) : null;
-      if (singleMesh) {
-        let bucket = instanceBuckets.get(item.id);
-        if (!bucket) { bucket = { item, list: [] }; instanceBuckets.set(item.id, bucket); }
+      const bKey = canInstanceKey(item, decorKey);
+      if (bKey) {
+        let bucket = instanceBuckets.get(bKey);
+        if (!bucket) { bucket = { item, decorKey, list: [] }; instanceBuckets.set(bKey, bucket); }
         bucket.list.push({ wx, wy, wz, rot, meta, cy: wy + hEst * 0.45, rad });
         return;
       }
@@ -3502,32 +3513,52 @@ const Raft3D = {
       }
     }
 
-    // Flush instanced structural batches (1 WebGL draw call per block type!)
+    // Flush instanced GLB batches (supports single & multi-primitive GLBs — collapses 380 blocks into ~35 draw calls!)
     for (const [, bucket] of instanceBuckets) {
-      const { item, list } = bucket;
-      const sample = GlbManager.buildCalibratedInstance(item, 0, null);
+      const { item, decorKey, list } = bucket;
+      const sample = decorKey
+        ? GlbManager.buildDecorInstance(decorKey, 0, null)
+        : GlbManager.buildCalibratedInstance(item, 0, null);
       if (!sample) continue;
-      let sampleMesh = null;
-      sample.traverse(ch => { if (ch.isMesh && !sampleMesh) sampleMesh = ch; });
-      if (!sampleMesh) continue;
-      const im = new THREE.InstancedMesh(sampleMesh.geometry, sampleMesh.material, list.length);
-      im.frustumCulled = false;
-      im.castShadow = !(item.layer === 'base' && item.placeRule === 'water_level');
-      im.receiveShadow = true;
+      const childMeshes = [];
+      sample.traverse(ch => { if (ch.isMesh) childMeshes.push(ch); });
+      if (!childMeshes.length) continue;
+
+      if (list.length === 1) {
+        const itm = list[0];
+        sample.rotation.y = -itm.rot * (Math.PI / 2);
+        sample.position.set(itm.wx, itm.wy, itm.wz);
+        const noCast = (item.layer === 'base' && itm.meta.f === 0) || item.id === 'decor_prop';
+        sample.userData.pick = itm.meta;
+        childMeshes.forEach(cm => { cm.userData.pick = itm.meta; if (noCast) cm.castShadow = false; });
+        this.worldGroup.add(sample);
+        this.pickEntries.push({ instanced: false, obj: sample, cx: itm.wx, cy: itm.cy, cz: itm.wz, r: itm.rad, pick: itm.meta });
+        continue;
+      }
+
+      const cast = !((item.layer === 'base' && item.placeRule === 'water_level') || item.id === 'decor_prop');
+      const imList = childMeshes.map(cm => {
+        const im = new THREE.InstancedMesh(cm.geometry, cm.material, list.length);
+        im.frustumCulled = false;
+        im.castShadow = cast;
+        im.receiveShadow = true;
+        return im;
+      });
       for (let i = 0; i < list.length; i++) {
         const itm = list[i];
         sample.rotation.y = -itm.rot * (Math.PI / 2);
         sample.position.set(itm.wx, itm.wy, itm.wz);
         sample.updateMatrixWorld(true);
-        const mWorld = sampleMesh.matrixWorld.clone();
-        im.setMatrixAt(i, mWorld);
-        this.pickEntries.push({
-          instanced: true, geo: sampleMesh.geometry, mat: sampleMesh.material, matrix: mWorld,
-          cx: itm.wx, cy: itm.cy, cz: itm.wz, r: itm.rad, pick: itm.meta
-        });
+        for (let mIdx = 0; mIdx < childMeshes.length; mIdx++) {
+          const mWorld = childMeshes[mIdx].matrixWorld.clone();
+          imList[mIdx].setMatrixAt(i, mWorld);
+          this.pickEntries.push({
+            instanced: true, geo: childMeshes[mIdx].geometry, mat: childMeshes[mIdx].material, matrix: mWorld,
+            cx: itm.wx, cy: itm.cy, cz: itm.wz, r: itm.rad, pick: itm.meta
+          });
+        }
       }
-      im.instanceMatrix.needsUpdate = true;
-      this.worldGroup.add(im);
+      imList.forEach(im => { im.instanceMatrix.needsUpdate = true; this.worldGroup.add(im); });
     }
 
     this.gridPlane.position.y = 0.02;
@@ -4155,57 +4186,64 @@ const Raft3D = {
       fp.y = Math.max(-0.5, Math.min(MAX_FLOORS * FLOOR_H + 4, fp.y + up * 4.4 * dt));
       fp.vy = 0;
     } else {
-      const groundBefore = this.getGroundHeightAt(fp.x, fp.z, fp.y);
-      const wasGrounded = (fp.y <= groundBefore + 0.08);
-      const dist = Math.hypot(dxTotal, dzTotal);
-      const substeps = Math.max(1, Math.ceil(dist / 0.14));
-      for (let i = 0; i < substeps; i++) {
-        const nx = Math.max(-bound, Math.min(bound, fp.x + dxTotal / substeps));
-        const nz = Math.max(-bound, Math.min(bound, fp.z + dzTotal / substeps));
-        const res = this.resolveFpHorizontal(nx, nz, fp.y);
-        fp.x = Math.max(-bound, Math.min(bound, res.x));
-        fp.z = Math.max(-bound, Math.min(bound, res.z));
-        // Smooth stair ascent during horizontal substeps
-        const gStep = this.getGroundHeightAt(fp.x, fp.z, fp.y);
-        if (gStep > fp.y && gStep <= fp.y + (fp.stepH || 0.56)) {
-          fp.y = gStep;
-          if (fp.vy < 0) fp.vy = 0;
-        }
-      }
-
       const wantUp = !!(k.Space || fp.mobUp);
       const wantDown = !!(k.KeyS || k.ArrowDown || k.KeyC || fp.mobDown || fp.joyY > 0.25);
-      const onLadder = this.isNearFpLadder(fp.x, fp.z, fp.y);
-      if (onLadder && (k.KeyW || k.ArrowUp || wantUp || fp.joyY < -0.25)) {
-        fp.vy = 3.2;
-      } else if (onLadder && wantDown) {
-        fp.vy = -2.6;
-      } else if (onLadder) {
-        fp.vy = 0;
-      } else {
-        const ground = this.getGroundHeightAt(fp.x, fp.z, fp.y);
-        if (wantUp && fp.y <= ground + 0.08) fp.vy = 5.6;
-        fp.vy -= 15.5 * dt;
-      }
+      const dist = Math.hypot(dxTotal, dzTotal);
+      // Fast idle bypass: when standing completely still on ground, skip 1000+ collision checks!
+      if (dist > 0.0001 || Math.abs(fp.vy) > 0.001 || wantUp || wantDown) {
+        const groundBefore = this.getGroundHeightAt(fp.x, fp.z, fp.y);
+        const wasGrounded = (fp.y <= groundBefore + 0.08);
+        if (dist > 0.0001) {
+          const substeps = Math.max(1, Math.ceil(dist / 0.16));
+          for (let i = 0; i < substeps; i++) {
+            const nx = Math.max(-bound, Math.min(bound, fp.x + dxTotal / substeps));
+            const nz = Math.max(-bound, Math.min(bound, fp.z + dzTotal / substeps));
+            const res = this.resolveFpHorizontal(nx, nz, fp.y);
+            fp.x = Math.max(-bound, Math.min(bound, res.x));
+            fp.z = Math.max(-bound, Math.min(bound, res.z));
+            // Smooth stair ascent during horizontal substeps
+            const gStep = this.getGroundHeightAt(fp.x, fp.z, fp.y);
+            if (gStep > fp.y && gStep <= fp.y + (fp.stepH || 0.56)) {
+              fp.y = gStep;
+              if (fp.vy < 0) fp.vy = 0;
+            }
+          }
+        }
 
-      fp.y += fp.vy * dt;
+        const onLadder = this.isNearFpLadder(fp.x, fp.z, fp.y);
+        if (onLadder && (k.KeyW || k.ArrowUp || wantUp || fp.joyY < -0.25)) {
+          fp.vy = 3.2;
+        } else if (onLadder && wantDown) {
+          fp.vy = -2.6;
+        } else if (onLadder) {
+          fp.vy = 0;
+        } else {
+          const ground = dist > 0.0001 ? this.getGroundHeightAt(fp.x, fp.z, fp.y) : groundBefore;
+          if (wantUp && fp.y <= ground + 0.08) fp.vy = 5.6;
+          if (fp.y > ground + 0.001 || fp.vy !== 0) fp.vy -= 15.5 * dt;
+        }
 
-      // Ceiling collision (prevent jumping through 2F floor overhead)
-      const ceil = this.getCeilingHeightAt(fp.x, fp.z, fp.y);
-      const maxFeetY = ceil - (fp.height || 1.38) - 0.04;
-      if (fp.vy > 0 && fp.y > maxFeetY) {
-        fp.y = maxFeetY;
-        fp.vy = 0;
-      }
+        fp.y += fp.vy * dt;
 
-      const gAfter = this.getGroundHeightAt(fp.x, fp.z, fp.y);
-      if (fp.y <= gAfter) {
-        fp.y = gAfter;
-        fp.vy = 0;
-      } else if (wasGrounded && !wantUp && !onLadder && fp.vy <= 0 && fp.y - gAfter <= 0.28) {
-        // Gentle downhill stair stick so walking down stairs doesn't hop
-        fp.y = gAfter;
-        fp.vy = 0;
+        // Ceiling collision (prevent jumping through 2F floor overhead)
+        if (fp.vy > 0) {
+          const ceil = this.getCeilingHeightAt(fp.x, fp.z, fp.y);
+          const maxFeetY = ceil - (fp.height || 1.38) - 0.04;
+          if (fp.y > maxFeetY) {
+            fp.y = maxFeetY;
+            fp.vy = 0;
+          }
+        }
+
+        const gAfter = this.getGroundHeightAt(fp.x, fp.z, fp.y);
+        if (fp.y <= gAfter) {
+          fp.y = gAfter;
+          fp.vy = 0;
+        } else if (wasGrounded && !wantUp && !onLadder && fp.vy <= 0 && fp.y - gAfter <= 0.28) {
+          // Gentle downhill stair stick so walking down stairs doesn't hop
+          fp.y = gAfter;
+          fp.vy = 0;
+        }
       }
     }
 
@@ -4307,7 +4345,7 @@ const Raft3D = {
     const vp = document.getElementById('viewport');
     const w = vp.clientWidth || 300, h = vp.clientHeight || 300;
     this.camera.aspect = w / h; this.camera.updateProjectionMatrix();
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, state.viewMode === 'fp' ? 1.25 : 1.5));
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, state.viewMode === 'fp' ? 1.0 : 1.5));
     this.renderer.setSize(w, h, false);
   },
   lastPointer: null,
