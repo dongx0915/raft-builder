@@ -1,8 +1,8 @@
 {
-    "version":  3,
+    "version":  4,
     "raftTileUnits":  1.5,
     "floorHeight":  1.6,
-    "count":  58,
+    "count":  70,
     "models":  {
                    "foundation":  {
                                       "file":  "./models/foundation.glb",
@@ -699,6 +699,150 @@
                                         "offsetX":  0,
                                         "offsetY":  0,
                                         "offsetZ":  0
-                                    }
+                                    },
+                   "half_floor":  {
+                                      "file":  "./models/half_floor.glb",
+                                      "size":  105244,
+                                      "autoFit":  false,
+                                      "scale":  0.6667,
+                                      "rotY":  0,
+                                      "cx":  0,
+                                      "cz":  0,
+                                      "offsetX":  0,
+                                      "offsetY":  0,
+                                      "offsetZ":  0
+                                  },
+                   "half_window":  {
+                                       "file":  "./models/half_window.glb",
+                                       "size":  461416,
+                                       "autoFit":  false,
+                                       "scale":  0.6667,
+                                       "rotY":  0,
+                                       "cx":  0,
+                                       "cz":  0,
+                                       "offsetX":  0,
+                                       "offsetY":  0,
+                                       "offsetZ":  -0.48
+                                   },
+                   "horiz_pillar":  {
+                                        "file":  "./models/horiz_pillar.glb",
+                                        "size":  100952,
+                                        "autoFit":  false,
+                                        "scale":  0.6667,
+                                        "rotY":  0,
+                                        "cx":  -1.500,
+                                        "cz":  0.001,
+                                        "offsetX":  0,
+                                        "offsetY":  1.52,
+                                        "offsetZ":  0
+                                    },
+                   "slope_wall":  {
+                                      "file":  "./models/slope_wall.glb",
+                                      "size":  464860,
+                                      "autoFit":  false,
+                                      "scale":  0.6667,
+                                      "rotY":  0,
+                                      "cx":  0,
+                                      "cz":  0,
+                                      "offsetX":  0,
+                                      "offsetY":  0,
+                                      "offsetZ":  -0.48
+                                  },
+                   "roof_pyramid":  {
+                                        "file":  "./models/roof_pyramid.glb",
+                                        "size":  518268,
+                                        "autoFit":  false,
+                                        "scale":  0.6667,
+                                        "rotY":  0,
+                                        "cx":  0,
+                                        "cz":  0,
+                                        "offsetX":  0,
+                                        "offsetY":  0,
+                                        "offsetZ":  0
+                                    },
+                   "chest_md":  {
+                                    "file":  "./models/chest_md.glb",
+                                    "size":  263936,
+                                    "autoFit":  false,
+                                    "scale":  0.6667,
+                                    "rotY":  0,
+                                    "cx":  0.000,
+                                    "cz":  0.005,
+                                    "offsetX":  0,
+                                    "offsetY":  0,
+                                    "offsetZ":  0
+                                },
+                   "bird_nest":  {
+                                     "file":  "./models/bird_nest.glb",
+                                     "size":  1009960,
+                                     "autoFit":  false,
+                                     "scale":  0.6667,
+                                     "rotY":  0,
+                                     "cx":  -0.014,
+                                     "cz":  0.042,
+                                     "offsetX":  0,
+                                     "offsetY":  0,
+                                     "offsetZ":  0
+                                 },
+                   "water_pipe":  {
+                                      "file":  "./models/water_pipe.glb",
+                                      "size":  40996,
+                                      "autoFit":  false,
+                                      "scale":  0.6667,
+                                      "rotY":  0,
+                                      "cx":  -0.003,
+                                      "cz":  0.001,
+                                      "offsetX":  0,
+                                      "offsetY":  0.16,
+                                      "offsetZ":  0
+                                  },
+                   "fuel_pipe":  {
+                                     "file":  "./models/fuel_pipe.glb",
+                                     "size":  54744,
+                                     "autoFit":  false,
+                                     "scale":  0.6667,
+                                     "rotY":  0,
+                                     "cx":  0.003,
+                                     "cz":  0.002,
+                                     "offsetX":  0,
+                                     "offsetY":  0.16,
+                                     "offsetZ":  0
+                                 },
+                   "zipline":  {
+                                   "file":  "./models/zipline.glb",
+                                   "size":  61176,
+                                   "autoFit":  false,
+                                   "scale":  0.6667,
+                                   "rotY":  0,
+                                   "cx":  0.002,
+                                   "cz":  0.008,
+                                   "offsetX":  0,
+                                   "offsetY":  0,
+                                   "offsetZ":  0
+                               },
+                   "scarecrow":  {
+                                     "file":  "./models/scarecrow.glb",
+                                     "size":  505092,
+                                     "autoFit":  false,
+                                     "scale":  0.6667,
+                                     "rotY":  0,
+                                     "cx":  0.000,
+                                     "cz":  0.046,
+                                     "offsetX":  0,
+                                     "offsetY":  0,
+                                     "offsetZ":  0
+                                 },
+                   "paint_mill":  {
+                                      "file":  "./models/paint_mill.glb",
+                                      "size":  262020,
+                                      "autoFit":  false,
+                                      "scale":  0.6667,
+                                      "rotY":  0,
+                                      "cx":  -0.542,
+                                      "cz":  0.011,
+                                      "offsetX":  0,
+                                      "offsetY":  0.54,
+                                      "offsetZ":  0
+                                  }
                }
 }

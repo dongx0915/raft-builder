@@ -59,6 +59,18 @@
     "hammock":         { "prefab": "Placeable_Bed_Hammock_Floor", "priority": 2 },
     "receiver":        { "prefab": "Placeable_Reciever", "priority": 1 },
     "antenna":         { "prefab": "Placeable_Reciever_Antenna", "priority": 1 },
-    "wind_turbine":    { "prefab": "Placeable_Windturbine", "priority": 2 }
+    "wind_turbine":    { "prefab": "Placeable_Windturbine", "priority": 2 },
+    "half_floor":      { "prefab": "Block_HalfFloor_Wood", "priority": 2 },
+    "half_window":     { "prefab": "Block_Wall_Window_Wood_Half", "priority": 2 },
+    "horiz_pillar":    { "prefab": "Block_HorizontalPillar_Wood", "priority": 2 },
+    "slope_wall":      { "prefab": "Block_Wall_Slope_Wood", "priority": 2 },
+    "roof_pyramid":    { "prefab": "Block_Roof_Wood_Pyramid", "priority": 2 },
+    "chest_md":        { "prefab": "Placeable_Storage_Medium_Floor", "priority": 2 },
+    "bird_nest":       { "prefab": "Placeable_BirdsNest_Floor", "priority": 2 },
+    "water_pipe":      { "prefab": "Placeable_Pipe_Water", "priority": 2 },
+    "fuel_pipe":       { "prefab": "Placeable_Pipe_Fuel", "priority": 2 },
+    "zipline":         { "prefab": "Placeable_ZiplineBase_Floor", "priority": 2 },
+    "scarecrow":       { "prefab": "Placeable_ScareCrow", "priority": 2 },
+    "paint_mill":      { "prefab": "Placeable_CookingStand_PaintMill", "priority": 2 }
   }
 }

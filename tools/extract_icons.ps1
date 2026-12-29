@@ -27,6 +27,11 @@ $buildingIcons = [ordered]@{
   roof_corner    = 'BuildingIcon_CornerRoofWood'
   stair          = 'BuildingIcon_Stair'
   half_stair     = 'BuildingIcon_HalfStair'
+  half_floor     = 'BuildingIcon_RaisedFloor'
+  half_window    = 'BuildingIcon_HalfWallWindowWood'
+  horiz_pillar   = 'BuildingIcon_PillarHor'
+  slope_wall     = 'BuildingIcon_SlopeWallWood'
+  roof_pyramid   = 'BuildingIcon_TopRoofWood01'
 }
 
 $spriteIcons = [ordered]@{
@@ -64,13 +69,20 @@ $spriteIcons = [ordered]@{
   grass_plot      = 'Item_GrassPlot'
   sprinkler       = 'Item_Sprinkler'
   beehive         = 'Item_Beehive'
-  chest_sm        = 'Item_StorageSmall'
+  chest_sm        = 'Item_Storage_Tiny'
+  chest_md        = 'Item_StorageSmall'
   chest_lg        = 'Item_StorageLarge'
   bed             = 'Item_BedSimple'
   hammock         = 'Iem_BedHammock'
   receiver        = 'Item_Reciever'
   antenna         = 'Item_Antenna'
   wind_turbine    = 'Item_Turbine'
+  bird_nest       = 'Item_BirdNest'
+  water_pipe      = 'Item_PipeWater'
+  fuel_pipe       = 'Item_Pipe'
+  zipline         = 'ItemZiplineBase'
+  scarecrow       = 'Item_ScareCrow'
+  paint_mill      = 'Item_PaintMill'
 }
 
 function Save-ResizedPng([System.Drawing.Image]$src, [System.Drawing.Rectangle]$srcRect, [string]$dstPath, [int]$size = 128) {

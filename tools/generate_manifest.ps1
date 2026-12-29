@@ -3,8 +3,8 @@ $root = Split-Path $PSScriptRoot -Parent
 $rep = Get-Content (Join-Path $root 'tools\model_report.json') -Raw -Encoding UTF8 | ConvertFrom-Json
 $RAFT_SCALE = [math]::Round(1.0 / 1.5, 4)
 
-$baseExact = @('foundation','tri_foundation','reinforced','net','adv_net','floor','tri_floor','pillar','half_pillar')
-$edgeIds   = @('wall','half_wall','window','door','railing')
+$baseExact = @('foundation','tri_foundation','reinforced','net','adv_net','floor','tri_floor','half_floor','pillar','half_pillar','roof_pyramid')
+$edgeIds   = @('wall','half_wall','window','half_window','slope_wall','door','railing')
 
 $overrides = @{
   ladder        = @{ cx=0; cz=0; offsetZ=-0.44 }
@@ -26,6 +26,10 @@ $overrides = @{
   plot_md       = @{ scale=0.84 }
   plot_lg       = @{ scale=0.78; offsetY=0.07 }
   throw_anchor  = @{ offsetY=0.14 }
+  horiz_pillar  = @{ offsetY=1.52 }
+  water_pipe    = @{ offsetY=0.16 }
+  fuel_pipe     = @{ offsetY=0.16 }
+  paint_mill    = @{ offsetY=0.54 }
 }
 
 $models = [ordered]@{}
@@ -65,7 +69,7 @@ foreach ($p in $rep.PSObject.Properties) {
 }
 
 $manifest = [ordered]@{
-  version = 3
+  version = 4
   raftTileUnits = 1.5
   floorHeight = 1.6
   count = $models.Count

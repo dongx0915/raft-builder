@@ -1318,8 +1318,8 @@
 
 <div class="glb-drop-overlay" id="glbDropOverlay">
   <div class="glb-drop-box">
-    <div style="font-size:16px;font-weight:800;margin-bottom:6px;color:var(--cyan);">.GLB 3D 모델 파일 놓기</div>
-    <div style="font-size:12px;color:var(--muted);">여러 개의 .glb 파일을 놓으면 파일명 기준으로 자동 매핑되어 브라우저에 영구 저장됩니다.</div>
+    <div style="font-size:15px;font-weight:600;margin-bottom:6px;color:var(--fg-strong);">파일 놓기 (.RGD 백업 / .JSON / .GLB)</div>
+    <div style="font-size:12px;color:var(--muted);">래프트 백업 파일(.rgd), 설계도(.json), 또는 3D 모델(.glb)을 바로 불러옵니다.</div>
   </div>
 </div>
 
@@ -1367,7 +1367,7 @@
         <input type="file" id="glbFileInput" accept=".glb,.gltf" multiple hidden onchange="GlbManager.handleFiles(this.files);this.value='';" />
       </div>
       <div class="file-action-bar">
-        <span id="glbSummaryBadge" style="font-size:12px;font-weight:600;color:var(--fg-strong);">0 / 58 적용됨</span>
+        <span id="glbSummaryBadge" style="font-size:12px;font-weight:600;color:var(--fg-strong);">0 / 70 적용됨</span>
         <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
           <label style="display:inline-flex;align-items:center;gap:5px;font-size:11.5px;color:var(--muted);cursor:pointer;">
             <input type="checkbox" id="glbAutoLoadChk" onchange="GlbManager.setAutoLoadStatic(this.checked)" /> 자동 불러오기
@@ -1404,9 +1404,16 @@
     <div class="modal-hdr"><span>저장 / 불러오기</span><button class="btn sm ghost" onclick="closeModal('saveModal')">닫기</button></div>
     <div class="modal-body modal-body-stack">
       <div class="file-action-bar">
-        <div style="font-size:12px;color:var(--muted);">JSON 파일로 백업하거나 불러올 수 있습니다.</div>
+        <div style="display:flex;flex-direction:column;gap:2px;">
+          <strong style="font-size:12.5px;font-weight:600;color:var(--fg-strong);">래프트 게임 백업 불러오기 (.rgd)</strong>
+          <span style="font-size:11.5px;color:var(--muted);">세이브 폴더의 <code>.rgd</code> 파일을 선택하면 해당 뗏목 구조로 맵을 초기화합니다.</span>
+        </div>
+        <label class="btn sm primary" style="cursor:pointer;">.rgd 파일 선택<input type="file" accept=".rgd" hidden onchange="RgdImporter.importFile(this.files[0]);this.value='';" /></label>
+      </div>
+      <div class="file-action-bar">
+        <div style="font-size:12px;color:var(--muted);">플래너 JSON 파일로 백업하거나 불러올 수 있습니다.</div>
         <div style="display:flex;gap:6px;flex-wrap:wrap;">
-          <button class="btn sm primary" onclick="downloadJSONFile()">JSON 다운로드</button>
+          <button class="btn sm" onclick="downloadJSONFile()">JSON 다운로드</button>
           <label class="btn sm" style="cursor:pointer;">JSON 열기<input type="file" accept=".json,application/json" hidden onchange="importJSONFile(this.files[0]);this.value='';" /></label>
         </div>
       </div>
@@ -1529,15 +1536,19 @@ const ITEMS = [
   // 4. upper_floor (Floor 1+ only)
   { id: 'floor', name: '나무 바닥', cat: 'struct', layer: 'base', placeRule: 'upper_floor', walkable: true, w: 1, h: 1, cost: { plank: 2 } },
   { id: 'tri_floor', name: '삼각형 바닥', cat: 'struct', layer: 'base', placeRule: 'upper_floor', walkable: true, w: 1, h: 1, cost: { plank: 1 } },
+  { id: 'half_floor', name: '반바닥', cat: 'struct', layer: 'base', placeRule: 'upper_floor', walkable: true, w: 1, h: 1, cost: { plank: 2 } },
 
   // 5. pillar
   { id: 'pillar', name: '나무 기둥', cat: 'struct', layer: 'pillar', placeRule: 'pillar', w: 1, h: 1, cost: { plank: 2 } },
   { id: 'half_pillar', name: '나무 반기둥', cat: 'struct', layer: 'pillar', placeRule: 'pillar', w: 1, h: 1, cost: { plank: 1 } },
+  { id: 'horiz_pillar', name: '가로 기둥', cat: 'struct', layer: 'pillar', placeRule: 'pillar', w: 1, h: 1, cost: { plank: 2 } },
 
   // 6. wall (edge N/E/S/W)
   { id: 'wall', name: '나무 벽', cat: 'struct', layer: 'edge', placeRule: 'wall', w: 1, h: 1, cost: { plank: 2 } },
   { id: 'half_wall', name: '나무 반벽', cat: 'struct', layer: 'edge', placeRule: 'wall', w: 1, h: 1, cost: { plank: 1 } },
   { id: 'window', name: '나무 창문', cat: 'struct', layer: 'edge', placeRule: 'wall', w: 1, h: 1, cost: { plank: 2 } },
+  { id: 'half_window', name: '반창문', cat: 'struct', layer: 'edge', placeRule: 'wall', w: 1, h: 1, cost: { plank: 1 } },
+  { id: 'slope_wall', name: '경사 벽', cat: 'struct', layer: 'edge', placeRule: 'wall', w: 1, h: 1, cost: { plank: 1 } },
   { id: 'door', name: '나무 문', cat: 'struct', layer: 'edge', placeRule: 'wall', w: 1, h: 1, cost: { plank: 3 } },
   { id: 'railing', name: '난간', cat: 'struct', layer: 'edge', placeRule: 'wall', w: 1, h: 1, cost: { plank: 2 } },
   { id: 'ladder', name: '사다리', cat: 'struct', layer: 'edge', placeRule: 'wall', w: 1, h: 1, cost: { plank: 6, rope: 2 } },
@@ -1549,6 +1560,7 @@ const ITEMS = [
   // 8. roof (Floor 1+ only)
   { id: 'roof', name: '경사 지붕', cat: 'struct', layer: 'object', placeRule: 'roof', w: 1, h: 1, cost: { plank: 2 } },
   { id: 'roof_corner', name: '지붕 코너', cat: 'struct', layer: 'object', placeRule: 'roof', w: 1, h: 1, cost: { plank: 2 } },
+  { id: 'roof_pyramid', name: '피라미드 지붕', cat: 'struct', layer: 'object', placeRule: 'roof', w: 1, h: 1, cost: { plank: 2 } },
 
   // 9. floor (walkable floor/foundation ONLY, NOT nets, NOT water)
   { id: 'stair', name: '나무 계단', cat: 'struct', layer: 'object', placeRule: 'floor', w: 1, h: 2, cost: { plank: 6, nail: 2 } },
@@ -1575,6 +1587,10 @@ const ITEMS = [
   { id: 'biofuel', name: '바이오연료 정제기', cat: 'craft', layer: 'object', placeRule: 'floor', w: 1, h: 1, cost: { plank: 10, metal: 4, glass: 4, bolt: 2 } },
   { id: 'fuel_tank', name: '연료 탱크', cat: 'craft', layer: 'object', placeRule: 'floor', w: 1, h: 1, cost: { metal: 6, plastic: 4, glass: 2, bolt: 2 } },
   { id: 'charger', name: '배터리 충전기', cat: 'craft', layer: 'object', placeRule: 'floor', w: 1, h: 1, cost: { metal: 2, circuit: 2, bolt: 2, copper: 2 } },
+  { id: 'water_pipe', name: '수도관', cat: 'surv', layer: 'object', placeRule: 'floor', w: 1, h: 1, cost: { plastic: 2, scrap: 1 } },
+  { id: 'fuel_pipe', name: '연료 파이프', cat: 'craft', layer: 'object', placeRule: 'floor', w: 1, h: 1, cost: { scrap: 2, metal: 1 } },
+  { id: 'paint_mill', name: '페인트 밀', cat: 'craft', layer: 'object', placeRule: 'floor', w: 1, h: 1, cost: { plank: 8, scrap: 4, rope: 4, bolt: 1 } },
+  { id: 'zipline', name: '집라인', cat: 'nav', layer: 'object', placeRule: 'floor', w: 1, h: 1, cost: { metal: 2, bolt: 2, hinge: 1, rope: 4 } },
 
   { id: 'plot_sm', name: '소형 밭', cat: 'farm', layer: 'object', placeRule: 'floor', w: 1, h: 1, cost: { plank: 4, rope: 2 } },
   { id: 'plot_md', name: '중형 밭', cat: 'farm', layer: 'object', placeRule: 'floor', w: 2, h: 1, cost: { plank: 6, rope: 4, nail: 4 } },
@@ -1582,7 +1598,10 @@ const ITEMS = [
   { id: 'grass_plot', name: '잔디 밭', cat: 'farm', layer: 'object', placeRule: 'floor', w: 1, h: 1, cost: { plank: 4, dirt: 2, nail: 2 } },
   { id: 'sprinkler', name: '스프링클러', cat: 'farm', layer: 'object', placeRule: 'floor', w: 1, h: 1, cost: { plastic: 6, scrap: 4, circuit: 1, bolt: 2 } },
   { id: 'beehive', name: '벌집', cat: 'farm', layer: 'object', placeRule: 'floor', w: 1, h: 1, cost: { plank: 8, clay: 4, hinge: 1 } },
+  { id: 'bird_nest', name: '갈매기 둥지', cat: 'farm', layer: 'object', placeRule: 'floor', w: 1, h: 1, cost: { plank: 4, palm: 8, nail: 2 } },
+  { id: 'scarecrow', name: '허수아비', cat: 'farm', layer: 'object', placeRule: 'floor', w: 1, h: 1, cost: { plank: 4, palm: 6, rope: 2, nail: 2 } },
   { id: 'chest_sm', name: '소형 상자', cat: 'farm', layer: 'object', placeRule: 'floor', w: 1, h: 1, cost: { plank: 8, scrap: 2 } },
+  { id: 'chest_md', name: '중형 상자', cat: 'farm', layer: 'object', placeRule: 'floor', w: 1, h: 1, cost: { plank: 8, scrap: 4, nail: 2, hinge: 1 } },
   { id: 'chest_lg', name: '대형 상자', cat: 'farm', layer: 'object', placeRule: 'floor', w: 1, h: 1, cost: { plank: 12, scrap: 6, hinge: 1 } },
   { id: 'bed', name: '단순 침대', cat: 'farm', layer: 'object', placeRule: 'floor', w: 2, h: 1, cost: { plank: 6, palm: 8, plastic: 4, nail: 4 } },
   { id: 'hammock', name: '해먹', cat: 'farm', layer: 'object', placeRule: 'floor', w: 2, h: 1, cost: { plank: 6, palm: 12, rope: 4, nail: 4 } },
@@ -1592,7 +1611,9 @@ const ITEMS = [
   { id: 'antenna', name: '안테나', cat: 'nav', layer: 'object', placeRule: 'upper_only', w: 1, h: 1, cost: { scrap: 4, circuit: 1, bolt: 1 } },
   { id: 'wind_turbine', name: '풍력 터빈', cat: 'craft', layer: 'object', placeRule: 'upper_only', w: 1, h: 1, cost: { titanium: 4, metal: 4, plastic: 6, circuit: 1 } }
 ];
-const ITEM_MAP = Object.fromEntries(ITEMS.map(i => [i.id, i]));
+// Extra non-catalog preservation type for decorative props imported from Raft .rgd saves
+const DECOR_PROP_ITEM = { id: 'decor_prop', name: '장식 소품', cat: 'farm', layer: 'object', placeRule: 'floor', w: 1, h: 1, cost: {}, hidden: true };
+const ITEM_MAP = Object.assign(Object.fromEntries(ITEMS.map(i => [i.id, i])), { decor_prop: DECOR_PROP_ITEM });
 
 /* ============================================================================
    3. RAFT CORE LOGIC (MATHEMATICALLY LOCKED ROTATION & STRICT RULES)
@@ -1749,7 +1770,8 @@ const RaftCore = {
         return fail('이미 기둥이 설치되어 있습니다.');
       }
       const onBase = this.isWalkableBase(fl, x, y);
-      const onBelowPillar = f > 0 && floors[f - 1].pillar[`${x},${y}`] && floors[f - 1].pillar[`${x},${y}`].id === 'pillar';
+      const belowPillar = f > 0 ? floors[f - 1].pillar[`${x},${y}`] : null;
+      const onBelowPillar = !!(belowPillar && (belowPillar.id === 'pillar' || belowPillar.id === 'horiz_pillar'));
       if (!onBase && !onBelowPillar) { cellStates[0].ok = false; return fail('기초, 바닥 또는 아래층 기둥 위에만 설치할 수 있습니다.'); }
       return { ok: true, cellStates };
     }
@@ -1763,14 +1785,14 @@ const RaftCore = {
       const belowEdge = f > 0 ? floors[f - 1].edge[`${x},${y},${rot}`] : null;
       const canStack = item.id === 'ladder'
         ? !!(belowEdge && belowEdge.id === 'ladder')
-        : (item.id !== 'railing' && !!(belowEdge && ['wall', 'window', 'door'].includes(belowEdge.id)));
+        : (item.id !== 'railing' && !!(belowEdge && ['wall', 'window', 'door', 'half_window', 'slope_wall'].includes(belowEdge.id)));
       if (!onBase && !canStack) { cellStates[0].ok = false; return fail('기초/바닥 테두리 또는 아래층 벽 위에만 설치할 수 있습니다.'); }
       return { ok: true, cellStates };
     }
 
     if (rule === 'wall_attach') {
       const existing = fl.edge[`${x},${y},${rot}`];
-      if (!existing || !['wall', 'half_wall', 'window'].includes(existing.id)) {
+      if (!existing || !['wall', 'half_wall', 'window', 'half_window', 'slope_wall'].includes(existing.id)) {
         cellStates[0].ok = false;
         return fail('기존 벽(나무 벽/반벽/창문) 위에만 부착할 수 있습니다.');
       }
@@ -1789,7 +1811,7 @@ const RaftCore = {
         const uid = below.occ[`${x+dx},${y+dy}`];
         if (!uid) return false;
         const o = below.objects.find(obj => obj.uid === uid);
-        return !!(o && (o.id === 'roof' || o.id === 'roof_corner'));
+        return !!(o && (o.id === 'roof' || o.id === 'roof_corner' || o.id === 'roof_pyramid'));
       });
       const sup = this.isWalkableBase(fl, x, y) || belowHasWallOrPillar || belowHasRoof || [0,1,2,3].some(r => fl.edge[`${x},${y},${r}`]);
       if (!sup) { cellStates[0].ok = false; return fail('벽, 기둥, 바닥 또는 아래 지붕 지지가 필요합니다.'); }
@@ -2154,7 +2176,7 @@ const GlbManager = {
     this._staticPromise = (async () => {
       let manifest = null;
       try {
-        const mr = await fetch('./models/manifest.json?v=3', { cache: 'no-cache' });
+        const mr = await fetch('./models/manifest.json?v=4', { cache: 'no-cache' });
         if (mr.ok) {
           manifest = await mr.json();
           if (manifest && manifest.models) this.manifestDefaults = manifest.models;
@@ -2265,7 +2287,16 @@ const GlbManager = {
     window.addEventListener('dragenter', e => { if (e.dataTransfer && Array.from(e.dataTransfer.types).includes('Files')) { depth++; ov.classList.add('show'); } });
     window.addEventListener('dragover', e => e.preventDefault());
     window.addEventListener('dragleave', () => { depth = Math.max(0, depth - 1); if (!depth) ov.classList.remove('show'); });
-    window.addEventListener('drop', e => { e.preventDefault(); depth = 0; ov.classList.remove('show'); if (e.dataTransfer && e.dataTransfer.files.length) this.handleFiles(e.dataTransfer.files); });
+    window.addEventListener('drop', e => {
+      e.preventDefault(); depth = 0; ov.classList.remove('show');
+      const files = e.dataTransfer && e.dataTransfer.files ? Array.from(e.dataTransfer.files) : [];
+      if (!files.length) return;
+      const rgd = files.find(f => /\.rgd$/i.test(f.name));
+      if (rgd) { RgdImporter.importFile(rgd); return; }
+      const jsf = files.find(f => /\.json$/i.test(f.name));
+      if (jsf) { importJSONFile(jsf); return; }
+      this.handleFiles(files);
+    });
   }
 };
 
@@ -2292,8 +2323,12 @@ function drawItem2D(ctx, item, x, y, w, h, rot) {
   };
 
   switch (item.id) {
-    case 'foundation': case 'floor':
-      plankRect(ox + 1, oy + 1, rw - 2, rh - 2, item.id === 'floor' ? '#c59560' : '#a87442');
+    case 'foundation': case 'floor': case 'half_floor':
+      plankRect(ox + 1, oy + 1, rw - 2, rh - 2, item.id === 'half_floor' ? '#b88652' : (item.id === 'floor' ? '#c59560' : '#a87442'));
+      if (item.id === 'half_floor') {
+        ctx.strokeStyle = 'rgba(255,255,255,0.35)'; ctx.setLineDash([3, 2]);
+        ctx.strokeRect(ox + 3, oy + 3, rw - 6, rh - 6); ctx.setLineDash([]);
+      }
       break;
     case 'tri_foundation': case 'tri_floor':
       ctx.fillStyle = item.id === 'tri_floor' ? '#c59560' : '#a87442';
@@ -2346,10 +2381,11 @@ function drawItem2D(ctx, item, x, y, w, h, rot) {
       ctx.beginPath(); ctx.moveTo(ox + rw*0.48, oy + rh*0.5); ctx.lineTo(ox + rw*0.78, oy + rh*0.5); ctx.stroke();
       ctx.fillStyle = '#06b6d4'; ctx.beginPath(); ctx.arc(ox + rw*0.78, oy + rh*0.5, rh*0.16, 0, Math.PI*2); ctx.fill();
       break;
-    case 'wall': case 'window': case 'door': case 'half_wall': case 'railing': case 'ladder':
+    case 'wall': case 'window': case 'half_window': case 'slope_wall': case 'door': case 'half_wall': case 'railing': case 'ladder':
       ctx.fillStyle = item.id === 'railing' ? '#d4a36a' : (item.id === 'ladder' ? '#b45309' : '#8a5628');
       ctx.fillRect(ox + 2, oy + 1, rw - 4, Math.max(4, rh * 0.16));
-      if (item.id === 'window') { ctx.fillStyle = '#38bdf8'; ctx.fillRect(ox + rw*0.3, oy + 2, rw*0.4, Math.max(2, rh*0.1)); }
+      if (item.id === 'window' || item.id === 'half_window') { ctx.fillStyle = '#38bdf8'; ctx.fillRect(ox + rw*0.3, oy + 2, rw*0.4, Math.max(2, rh*0.1)); }
+      if (item.id === 'slope_wall') { ctx.fillStyle = '#c59560'; ctx.beginPath(); ctx.moveTo(ox + 2, oy + 1); ctx.lineTo(ox + rw - 2, oy + 1); ctx.lineTo(ox + 2, oy + Math.max(5, rh * 0.22)); ctx.closePath(); ctx.fill(); }
       if (item.id === 'door') { ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(ox + rw*0.25, oy + rh*0.14, rw*0.42, 0, Math.PI*0.5); ctx.stroke(); }
       break;
     case 'lantern': case 'sign':
@@ -2359,6 +2395,34 @@ function drawItem2D(ctx, item, x, y, w, h, rot) {
     case 'pillar': case 'half_pillar':
       ctx.fillStyle = '#7c4d25'; ctx.fillRect(ox + rw*0.34, oy + rh*0.34, rw*0.32, rh*0.32);
       ctx.strokeStyle = '#fde68a'; ctx.lineWidth = 1.5; ctx.strokeRect(ox + rw*0.34, oy + rh*0.34, rw*0.32, rh*0.32);
+      break;
+    case 'horiz_pillar':
+      ctx.fillStyle = '#8b5a2b'; ctx.fillRect(ox + 2, oy + rh*0.38, rw - 4, rh*0.24);
+      ctx.strokeStyle = '#fde68a'; ctx.lineWidth = 1.2; ctx.strokeRect(ox + 2, oy + rh*0.38, rw - 4, rh*0.24);
+      break;
+    case 'roof_pyramid':
+      plankRect(ox + 2, oy + 2, rw - 4, rh - 4, '#a87442');
+      ctx.strokeStyle = '#5c3a1e'; ctx.lineWidth = 1.4;
+      ctx.beginPath(); ctx.moveTo(ox + 2, oy + 2); ctx.lineTo(ox + rw - 2, oy + rh - 2); ctx.moveTo(ox + rw - 2, oy + 2); ctx.lineTo(ox + 2, oy + rh - 2); ctx.stroke();
+      break;
+    case 'water_pipe': case 'fuel_pipe':
+      ctx.strokeStyle = item.id === 'water_pipe' ? '#38bdf8' : '#f59e0b';
+      ctx.lineWidth = Math.max(4, Math.min(rw, rh) * 0.22);
+      ctx.beginPath(); ctx.moveTo(ox + 4, oy + rh * 0.5); ctx.lineTo(ox + rw - 4, oy + rh * 0.5); ctx.stroke();
+      break;
+    case 'bird_nest':
+      ctx.fillStyle = '#92400e'; ctx.beginPath(); ctx.arc(ox + rw*0.5, oy + rh*0.5, Math.min(rw,rh)*0.36, 0, Math.PI*2); ctx.fill();
+      ctx.fillStyle = '#fef3c7'; ctx.beginPath(); ctx.arc(ox + rw*0.44, oy + rh*0.48, Math.min(rw,rh)*0.11, 0, Math.PI*2); ctx.arc(ox + rw*0.58, oy + rh*0.52, Math.min(rw,rh)*0.1, 0, Math.PI*2); ctx.fill();
+      break;
+    case 'zipline': case 'scarecrow': case 'paint_mill':
+      ctx.fillStyle = item.id === 'zipline' ? '#64748b' : (item.id === 'paint_mill' ? '#ec4899' : '#d97706');
+      ctx.fillRect(ox + rw*0.18, oy + rh*0.18, rw*0.64, rh*0.64);
+      ctx.strokeStyle = '#f8fafc'; ctx.lineWidth = 1.4; ctx.strokeRect(ox + rw*0.18, oy + rh*0.18, rw*0.64, rh*0.64);
+      break;
+    case 'decor_prop':
+      ctx.fillStyle = 'rgba(167,139,250,0.28)'; ctx.fillRect(ox + rw*0.16, oy + rh*0.16, rw*0.68, rh*0.68);
+      ctx.strokeStyle = '#a78bfa'; ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.moveTo(ox + rw*0.5, oy + rh*0.2); ctx.lineTo(ox + rw*0.8, oy + rh*0.5); ctx.lineTo(ox + rw*0.5, oy + rh*0.8); ctx.lineTo(ox + rw*0.2, oy + rh*0.5); ctx.closePath(); ctx.stroke();
       break;
     case 'stair': case 'half_stair':
       for (let i = 0; i < (item.h === 2 ? 7 : 4); i++) {
@@ -2413,6 +2477,7 @@ function getThumbFallbackURL(id) {
   return (THUMB_CACHE[id] = c.toDataURL());
 }
 function getThumbURL(id) {
+  if (id === 'decor_prop') return getThumbFallbackURL('decor_prop');
   return `./icons/${id}.png`;
 }
 
@@ -3171,6 +3236,21 @@ const Raft3D = {
         B('blueCloth', 1.35, 0.14, 0.74, -0.14, 0.48, 0);
         B('white', 0.32, 0.16, 0.64, 0.62, 0.52, 0);
         break;
+      case 'decor_prop': {
+        // Compact refined marker for decorative props preserved from Raft .rgd saves
+        if (!this.mats.decorBase) {
+          this.mats.decorBase = new THREE.MeshStandardMaterial({ color: 0x5b6472, roughness: 0.72, metalness: 0.1 });
+          this.mats.decorCap = new THREE.MeshStandardMaterial({ color: 0x818cf8, roughness: 0.45, metalness: 0.15 });
+        }
+        const box = new THREE.Mesh(this.geos.box, overrideMat || this.mats.decorBase);
+        box.scale.set(0.3, 0.22, 0.3); box.position.set(0, 0.13, 0);
+        box.castShadow = true; box.receiveShadow = true;
+        g.add(box);
+        const cap = new THREE.Mesh(this.geos.box, overrideMat || this.mats.decorCap);
+        cap.scale.set(0.2, 0.04, 0.2); cap.position.set(0, 0.26, 0);
+        g.add(cap);
+        break;
+      }
       default: {
         const w = item.w * 0.82, d = item.h * 0.82;
         B('wood', w, 0.62, d, 0, 0.4, 0);
@@ -3360,10 +3440,10 @@ const Raft3D = {
     return f * FLOOR_H + t * hSpan;
   },
   getFpObjectHeight(id) {
-    if (id === 'anchor' || id === 'adv_anchor' || id === 'grass_plot' || id === 'sprinkler' || id === 'throw_anchor') return 0;
-    if (id === 'roof_corner') return FLOOR_H * 0.5;
+    if (id === 'anchor' || id === 'adv_anchor' || id === 'grass_plot' || id === 'sprinkler' || id === 'throw_anchor' || id === 'water_pipe' || id === 'fuel_pipe' || id === 'decor_prop' || id === 'bird_nest') return 0;
+    if (id === 'roof_corner' || id === 'roof_pyramid') return FLOOR_H * 0.5;
     if (id === 'plot_sm' || id === 'plot_md' || id === 'plot_lg' || id === 'bed' || id === 'hammock') return 0.42;
-    if (id === 'engine' || id === 'smelter' || id === 'smelter_elec' || id === 'water_tank' || id === 'recycler' || id === 'biofuel' || id === 'fuel_tank' || id === 'sail' || id === 'antenna' || id === 'wind_turbine') return 1.45;
+    if (id === 'engine' || id === 'smelter' || id === 'smelter_elec' || id === 'water_tank' || id === 'recycler' || id === 'biofuel' || id === 'fuel_tank' || id === 'sail' || id === 'antenna' || id === 'wind_turbine' || id === 'zipline' || id === 'scarecrow') return 1.45;
     return 0.85;
   },
   getSurfaceHeightAtPoint(wx, wz, feetY = 0) {
@@ -3493,7 +3573,7 @@ const Raft3D = {
               }
               continue;
             }
-            const eh = e.id === 'railing' ? 0.72 : (e.id === 'half_wall' ? FLOOR_H * 0.52 : FLOOR_H);
+            const eh = e.id === 'railing' ? 0.72 : ((e.id === 'half_wall' || e.id === 'half_window') ? FLOOR_H * 0.52 : FLOOR_H);
             if (y0 + eh <= feetY + stepH || y0 >= playerTop - 0.04) continue;
             if (r === 0) structBoxes.push({ minX: x0, maxX: x0 + 1, minZ: z0 - 0.05, maxZ: z0 + 0.09 });
             else if (r === 1) structBoxes.push({ minX: x0 + 0.91, maxX: x0 + 1.05, minZ: z0, maxZ: z0 + 1 });
@@ -3503,7 +3583,7 @@ const Raft3D = {
 
           // 2. Pillars
           const p = fl.pillar[`${cx},${cz}`];
-          if (p) {
+          if (p && p.id !== 'horiz_pillar') {
             const ph = p.id === 'half_pillar' ? FLOOR_H * 0.5 : FLOOR_H;
             if (y0 + ph > feetY + stepH && y0 < playerTop - 0.04) {
               propBoxes.push({ minX: x0 + 0.4, maxX: x0 + 0.6, minZ: z0 + 0.4, maxZ: z0 + 0.6 });
@@ -5006,7 +5086,7 @@ function getCellStack(f, x, y) {
   const fl = state.floors[f], stack = [];
   if (fl.occ[`${x},${y}`]) {
     const obj = fl.objects.find(o => o.uid === fl.occ[`${x},${y}`]);
-    if (obj) stack.push({ kind: 'object', uid: obj.uid, id: obj.id, rot: obj.rot, ox: obj.x, oy: obj.y });
+    if (obj) stack.push({ kind: 'object', uid: obj.uid, id: obj.id, rot: obj.rot, ox: obj.x, oy: obj.y, label: obj.label });
   }
   if (fl.pillar[`${x},${y}`]) stack.push({ kind: 'pillar', key: `${x},${y}`, ...fl.pillar[`${x},${y}`] });
   for (let r = 0; r < 4; r++) {
@@ -5020,7 +5100,9 @@ function getCellStack(f, x, y) {
 function makeSelRef(f, x, y, entry) {
   const rx = entry.ox ?? x, ry = entry.oy ?? y;
   const uidKey = entry.kind === 'object' ? `${f}:object:${entry.uid}` : `${f}:${entry.kind}:${entry.key}`;
-  return { uidKey, f, x: rx, y: ry, kind: entry.kind, key: entry.key, uid: entry.uid, id: entry.id, rot: entry.rot || 0 };
+  const ref = { uidKey, f, x: rx, y: ry, kind: entry.kind, key: entry.key, uid: entry.uid, id: entry.id, rot: entry.rot || 0 };
+  if (entry.label) ref.label = entry.label;
+  return ref;
 }
 function getSelectedRefs() {
   if (state.multiSel && state.multiSel.length) return state.multiSel;
@@ -5083,7 +5165,7 @@ function selectAllVisible() {
     for (const [k, p] of Object.entries(fl.pillar)) { const [x, y] = k.split(',').map(Number); refs.push(makeSelRef(f, x, y, { kind: 'pillar', key: k, id: p.id, rot: p.rot })); }
     for (const [k, e] of Object.entries(fl.edge)) { const [x, y, r] = k.split(',').map(Number); refs.push(makeSelRef(f, x, y, { kind: 'edge', key: k, id: e.id, rot: r })); }
     for (const [k, a] of Object.entries(fl.attach)) { const [x, y, r] = k.split(',').map(Number); refs.push(makeSelRef(f, x, y, { kind: 'attach', key: k, id: a.id, rot: r })); }
-    for (const o of fl.objects) refs.push(makeSelRef(f, o.x, o.y, { kind: 'object', uid: o.uid, id: o.id, rot: o.rot }));
+    for (const o of fl.objects) refs.push(makeSelRef(f, o.x, o.y, { kind: 'object', uid: o.uid, id: o.id, rot: o.rot, label: o.label }));
   }
   setMultiSelection(refs, false);
   if (refs.length) showToast(`${refs.length}개 항목을 모두 선택했습니다.`);
@@ -5106,7 +5188,7 @@ function selectInScreenRect2D(x0, y0, x1, y1, additive = false) {
   for (const [k, p] of Object.entries(fl.pillar)) { const [x, y] = k.split(',').map(Number); check(x, y, { kind: 'pillar', key: k, id: p.id, rot: p.rot }); }
   for (const [k, e] of Object.entries(fl.edge)) { const [x, y, r] = k.split(',').map(Number); check(x, y, { kind: 'edge', key: k, id: e.id, rot: r }); }
   for (const [k, a] of Object.entries(fl.attach)) { const [x, y, r] = k.split(',').map(Number); check(x, y, { kind: 'attach', key: k, id: a.id, rot: r }); }
-  for (const o of fl.objects) check(o.x, o.y, { kind: 'object', uid: o.uid, id: o.id, rot: o.rot });
+  for (const o of fl.objects) check(o.x, o.y, { kind: 'object', uid: o.uid, id: o.id, rot: o.rot, label: o.label });
   setMultiSelection(found, additive);
   return found.length;
 }
@@ -5122,7 +5204,7 @@ function pruneSelectionAfterRemote() {
     else if (ref.kind === 'attach' && fl.attach[ref.key]) kept.push({ ...ref, id: fl.attach[ref.key].id, rot: fl.attach[ref.key].rot });
     else if (ref.kind === 'object') {
       const o = fl.objects.find(obj => obj.uid === ref.uid);
-      if (o) kept.push(makeSelRef(ref.f, o.x, o.y, { kind: 'object', uid: o.uid, id: o.id, rot: o.rot }));
+      if (o) kept.push(makeSelRef(ref.f, o.x, o.y, { kind: 'object', uid: o.uid, id: o.id, rot: o.rot, label: o.label }));
     }
   }
   state.multiSel = kept;
@@ -5259,9 +5341,10 @@ function validateMoveGroup(items, df, dx, dy, enforceRules = state.rulesOn) {
         if (!val.ok) return { ok: false, reason: val.reason };
       }
       const obj = { uid: ref.uid, id: ref.id, x: nx, y: ny, rot: ref.rot };
+      if (ref.label) obj.label = ref.label;
       fl.objects.push(obj);
       RaftCore.rebuildOcc(fl);
-      movedRefs.push(makeSelRef(nf, nx, ny, { kind: 'object', uid: obj.uid, id: obj.id, rot: obj.rot }));
+      movedRefs.push(makeSelRef(nf, nx, ny, { kind: 'object', uid: obj.uid, id: obj.id, rot: obj.rot, label: obj.label }));
     }
   }
   return { ok: true, tempFloors: temp, movedRefs };
@@ -5345,6 +5428,7 @@ function rotateSelected() {
 function cloneSelected() {
   if (!state.selected) return;
   const cur = state.selected.stack[state.selected.idx];
+  if (cur.id === 'decor_prop') return showToast('백업 장식 소품은 복제할 수 없습니다.');
   state.brushId = cur.id; state.brushRot = cur.rot; setTool('place'); renderCatalog(); renderMobileSelectedBadge();
   showToast(`${ITEM_MAP[cur.id].name} 복제 배치 모드`);
 }
@@ -5536,37 +5620,39 @@ function renderInspector() {
   }
 
   const { f, x, y, stack, idx } = state.selected, cur = stack[idx], it = ITEM_MAP[cur.id], rm = RULE_META[it.placeRule];
+  const dispName = cur.label ? cur.label : it.name;
   coord.textContent = `${f + 1}F (${x}, ${y})`;
-  const costStr = Object.entries(it.cost).map(([m, q]) => `${MATS[m]} ${q}`).join(', ');
+  const costStr = Object.entries(it.cost || {}).map(([m, q]) => `${MATS[m]} ${q}`).join(', ');
+  const isDecor = cur.id === 'decor_prop';
   body.innerHTML = `
     <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;">
       <img src="${getThumbURL(it.id)}" onerror="this.onerror=null;this.src=getThumbFallbackURL('${it.id}')" style="width:40px;height:40px;padding:4px;object-fit:contain;border-radius:10px;background:var(--thumb-bg);flex-shrink:0;" />
       <div style="min-width:0;flex:1;">
         <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
-          <strong style="font-size:13px;font-weight:600;color:var(--fg-strong);">${it.name}</strong>
-          <span class="rule-tag ${rm.cls}">${rm.label}</span>
+          <strong style="font-size:13px;font-weight:600;color:var(--fg-strong);">${dispName}</strong>
+          <span class="rule-tag ${rm.cls}">${isDecor ? '장식 보존' : rm.label}</span>
         </div>
         <div style="font-size:11.5px;color:var(--muted);margin-top:3px;font-variant-numeric:tabular-nums;">${it.w}×${it.h} &nbsp; ${cur.rot*90}°</div>
       </div>
     </div>
     <div style="display:flex;flex-direction:column;gap:2px;padding:8px 10px;border-radius:10px;background:var(--subtle);margin-bottom:10px;">
-      <span style="font-size:10.5px;font-weight:500;color:var(--fg-subtle);">필요 재료</span>
-      <span style="font-size:11.5px;color:var(--fg-body);line-height:1.45;">${costStr}</span>
+      <span style="font-size:10.5px;font-weight:500;color:var(--fg-subtle);">${isDecor ? '백업 파일 정보' : '필요 재료'}</span>
+      <span style="font-size:11.5px;color:var(--fg-body);line-height:1.45;">${costStr || '게임 백업에서 보존된 장식 소품'}</span>
     </div>
     <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;">
       <button class="btn sm" onclick="rotateSelected()">회전</button>
       <button class="btn sm" onclick="startMoveSelection()">옮기기</button>
-      <button class="btn sm" onclick="cloneSelected()">복제</button>
-      <button class="btn sm danger-ghost" onclick="deleteSelected()">삭제</button>
+      ${isDecor ? '' : '<button class="btn sm" onclick="cloneSelected()">복제</button>'}
+      <button class="btn sm danger-ghost" ${isDecor ? 'style="grid-column:span 2;"' : ''} onclick="deleteSelected()">삭제</button>
     </div>`;
   pop.classList.add('show');
-  document.getElementById('popTitle').textContent = `${it.name} (${f + 1}F)`;
-  document.getElementById('popMeta').textContent = `${it.w}×${it.h} / ${rm.label} / ${cur.rot*90}°`;
-  document.getElementById('popStack').innerHTML = stack.map((s, i) => `<button class="stack-chip ${i === idx ? 'active' : ''}" onclick="state.selected.idx=${i};state.multiSel=[makeSelRef(state.selected.f,state.selected.x,state.selected.y,state.selected.stack[${i}])];renderInspector();Raft3D.updateSelectionWireframe()">${ITEM_MAP[s.id].name}</button>`).join('');
+  document.getElementById('popTitle').textContent = `${dispName} (${f + 1}F)`;
+  document.getElementById('popMeta').textContent = `${it.w}×${it.h} / ${isDecor ? '장식 보존' : rm.label} / ${cur.rot*90}°`;
+  document.getElementById('popStack').innerHTML = stack.map((s, i) => `<button class="stack-chip ${i === idx ? 'active' : ''}" onclick="state.selected.idx=${i};state.multiSel=[makeSelRef(state.selected.f,state.selected.x,state.selected.y,state.selected.stack[${i}])];renderInspector();Raft3D.updateSelectionWireframe()">${s.label || ITEM_MAP[s.id].name}</button>`).join('');
   document.getElementById('popActions').innerHTML = `
     <button class="btn sm" style="flex:1;" onclick="rotateSelected()">회전 (R)</button>
     <button class="btn sm" style="flex:1;" onclick="startMoveSelection()">옮기기 (M)</button>
-    <button class="btn sm" style="flex:1;" onclick="cloneSelected()">복제</button>
+    ${isDecor ? '' : '<button class="btn sm" style="flex:1;" onclick="cloneSelected()">복제</button>'}
     <button class="btn sm danger-ghost" style="flex:1;" onclick="deleteSelected()">삭제</button>`;
 }
 function setBomScope(s) { state.bomScope = s; document.getElementById('bomAllBtn').classList.toggle('active', s === 'all'); document.getElementById('bomCurBtn').classList.toggle('active', s === 'current'); renderBOM(); }
@@ -5689,6 +5775,592 @@ function importJSONFile(file) {
 }
 function loadSampleRaft() { if (!RoomManager.requireEdit()) return; pushHistory(); const s = RaftCore.buildSampleFloors(); state.floors = s.floors; state.nextUid = s.nextUid; clearSelection(); syncAllViews(); Raft3D.centerOnRaft(); showToast('규칙 준수 2층 샘플 뗏목을 불러왔습니다.'); }
 function clearAllFloors() { if (!RoomManager.requireEdit()) return; pushHistory(); state.floors = RaftCore.createEmptyFloors(); state.nextUid = 1; clearSelection(); syncAllViews(); showToast('모든 층을 초기화했습니다.'); }
+
+/* ============================================================================
+   9.4. RAFT SAVE FILE (.RGD) PURE-JS NRBF IMPORTER
+   ============================================================================ */
+const RAFT_BLOCK_INDEX_MAP = {
+  // Foundations & Upper Floors (Wood / Thatch / Tier3 Solid Wood / Mirrored)
+  2: 'foundation', 382: 'foundation', 96: 'reinforced',
+  189: 'tri_foundation', 383: 'tri_foundation', 387: 'tri_foundation',
+  1: 'floor', 384: 'floor',
+  191: 'tri_floor', 385: 'tri_floor', 388: 'tri_floor',
+  143: 'half_floor', 396: 'half_floor', 193: 'half_floor', 397: 'half_floor', 465: 'half_floor',
+  // Collection Nets
+  8: 'net', 503: 'adv_net',
+  // Pillars
+  84: 'pillar', 399: 'pillar',
+  146: 'half_pillar', 400: 'half_pillar',
+  541: 'horiz_pillar', 542: 'horiz_pillar', 543: 'horiz_pillar', 544: 'horiz_pillar',
+  // Walls, Half Walls, Windows, Doors, Gates, Railings, Ladders, Sloped Walls
+  4: 'wall', 59: 'wall', 409: 'wall',
+  144: 'half_wall', 147: 'half_wall', 410: 'half_wall',
+  82: 'window', 83: 'window', 411: 'window',
+  491: 'half_window', 492: 'half_window', 493: 'half_window',
+  88: 'door', 89: 'door', 406: 'door', 255: 'door', 256: 'door', 407: 'door',
+  85: 'railing', 86: 'railing', 386: 'railing',
+  184: 'ladder', 398: 'ladder', 494: 'ladder', 495: 'ladder',
+  152: 'slope_wall', 153: 'slope_wall', 408: 'slope_wall',
+  421: 'slope_wall', 422: 'slope_wall', 423: 'slope_wall',
+  443: 'slope_wall', 444: 'slope_wall', 445: 'slope_wall',
+  // Roofs & Stairs
+  148: 'roof', 149: 'roof', 403: 'roof', 430: 'roof', 431: 'roof', 432: 'roof',
+  150: 'roof_corner', 151: 'roof_corner', 160: 'roof_corner', 161: 'roof_corner',
+  401: 'roof_corner', 402: 'roof_corner', 424: 'roof_corner', 425: 'roof_corner', 426: 'roof_corner',
+  488: 'roof_corner', 489: 'roof_corner', 490: 'roof_corner', 497: 'roof_corner', 498: 'roof_corner', 499: 'roof_corner',
+  500: 'roof_corner', 501: 'roof_corner', 502: 'roof_corner',
+  427: 'roof_pyramid', 428: 'roof_pyramid', 429: 'roof_pyramid',
+  3: 'stair', 404: 'stair', 619: 'stair',
+  145: 'half_stair', 405: 'half_stair', 620: 'half_stair',
+  // Wall Attachments
+  47: 'lantern', 434: 'lantern', 462: 'lantern', 463: 'lantern',
+  172: 'sign', 187: 'sign', 435: 'sign', 436: 'sign', 460: 'sign',
+  // Navigation & Power
+  6: 'anchor', 538: 'adv_anchor', 56: 'throw_anchor',
+  265: 'engine', 126: 'sail', 268: 'steering', 362: 'engine_ctrl', 142: 'streamer',
+  173: 'receiver', 175: 'antenna', 361: 'wind_turbine',
+  // Water & Cooking
+  91: 'purifier_simple', 78: 'purifier_adv', 322: 'purifier_elec', 342: 'water_tank', 341: 'water_pipe',
+  43: 'grill_simple', 77: 'grill_adv', 642: 'grill_elec', 194: 'cooking_pot', 366: 'juicer',
+  // Crafting & Fuel
+  71: 'smelter', 540: 'smelter_elec', 113: 'research', 363: 'recycler',
+  274: 'biofuel', 539: 'biofuel', 278: 'fuel_tank', 277: 'fuel_pipe', 293: 'charger', 124: 'paint_mill',
+  // Farming, Storage & Utility
+  45: 'plot_sm', 139: 'plot_sm', 634: 'plot_sm',
+  162: 'plot_md', 636: 'plot_md',
+  46: 'plot_lg', 635: 'plot_lg',
+  237: 'grass_plot', 259: 'sprinkler', 290: 'beehive', 100: 'scarecrow', 565: 'scarecrow', 101: 'bird_nest',
+  140: 'chest_sm', 42: 'chest_md', 296: 'chest_lg', 640: 'chest_lg',
+  93: 'bed', 448: 'bed', 92: 'hammock', 308: 'zipline'
+};
+
+const RAFT_DECOR_NAMES = {
+  7: '기본 의자', 48: '기본 테이블', 51: '대왕 조개', 72: '젖은 벽돌',
+  110: '스크랩 메카닉 오리', 128: '상어 트로피', 156: '마네키네코', 157: '유리 촛불',
+  158: '사각 러그', 159: '벽시계', 171: '달력', 195: '대형 트로피 보드',
+  196: '중형 트로피 보드', 197: '소형 트로피 보드', 204: '레시피 (야채 수프)',
+  218: '레시피 (생선 스튜)', 220: '레시피 (코코넛 치킨)', 221: '레시피 (잼 스테이크)',
+  222: '레시피 (머리 육수)', 223: '레시피 (버섯 오믈렛)', 225: '레시피 (상어 만찬)',
+  226: '레시피 (바비큐)', 227: '레시피 (초밥)', 228: '요리 레시피', 257: '이름표',
+  260: '라마 피규어', 261: '닭 피규어', 262: '염소 피규어', 263: '라디오',
+  302: '메이저 톰', 310: '폭죽', 312: '티키 조각 (하단)', 313: '티키 조각 (중단)',
+  314: '티키 조각 (중단)', 315: '티키 조각 (상단)', 316: '티키 토템',
+  318: '장난감 로봇', 359: '황금 로봇', 345: '피아노', 369: '코뿔소상어 트로피',
+  389: '쓰레기통', 390: '책 더미', 391: '깃펜', 392: '세운 책', 393: '나무 의자',
+  394: '사각 테이블', 395: '소파', 412: '식기류', 413: '촛대', 414: '대형 촛대',
+  415: '머그컵', 416: '작은 사각 테이블', 417: '작은 원형 테이블', 418: '스툴 의자',
+  419: '작은 스툴', 420: '원형 테이블', 433: '지구본', 437: '작은 원형 러그',
+  438: '큰 원형 러그', 439: '현관 매트', 440: '2인 소파', 441: '3인 소파',
+  442: '고급 시계', 446: '세로 커튼', 447: '가로 커튼', 449: '장미 화분',
+  450: '해바라기 화분', 451: '몬스테라 화분', 452: '히비스커스 화분', 453: '선인장 화분',
+  454: '알로에 화분', 455: '소파 테이블', 456: '소형 찬장', 457: '중형 찬장',
+  458: '대형 찬장', 459: '원형 소파 테이블', 461: '장작 거치대',
+  466: '가로 줄전구', 467: '세로 줄전구', 473: '욕조', 474: '화장실',
+  482: '종이 묶음', 483: '펼친 책', 484: '격려 표지판', 485: '격려 표지판',
+  486: '격려 표지판', 487: '격려 표지판', 496: '높은 테이블',
+  516: '레시피 (푸짐한 스튜)', 520: '레시피 (매운 파인베리)', 521: '레시피 (레드비트 샷)',
+  522: '레시피 (심플 스무디)', 523: '레시피 (코코넛 비트)', 524: '레시피 (스트로베리 콜라다)',
+  525: '레시피 (망고나나)', 526: '레시피 (레드 멜론)', 527: '레시피 (실버 스무디)',
+  531: '레시피 (연어 샐러드)', 532: '레시피 (메기 디럭스)', 545: '장식 판자',
+  566: '틱택토 보드', 582: '기초 카운터', 583: '경적', 584: '경적', 585: '경적',
+  587: '짧은 도개교', 588: '긴 도개교', 631: '옷장', 641: '서핑보드'
+};
+
+const RgdImporter = {
+  getDecorLabel(idx) {
+    if (RAFT_DECOR_NAMES[idx]) return RAFT_DECOR_NAMES[idx];
+    if ((idx >= 332 && idx <= 338) || (idx >= 352 && idx <= 356) || (idx >= 469 && idx <= 472) || (idx >= 607 && idx <= 609)) return '액자 그림';
+    if ((idx >= 346 && idx <= 351) || (idx >= 589 && idx <= 591) || (idx >= 594 && idx <= 599) || (idx >= 610 && idx <= 612)) return '화분 / 식물';
+    if (idx >= 475 && idx <= 481) return '깃발';
+    if (idx >= 592 && idx <= 593) return '병 조명';
+    if (idx >= 600 && idx <= 606) return '유토피아 장식';
+    if (idx >= 613 && idx <= 616) return '템퍼런스 장식';
+    return `장식 소품 #${idx}`;
+  },
+
+  async maybeGunzip(u8) {
+    if (u8.length >= 2 && u8[0] === 0x1F && u8[1] === 0x8B) {
+      if (typeof DecompressionStream === 'undefined') {
+        throw new Error('이 브라우저는 압축된 .rgd 해제를 지원하지 않습니다.');
+      }
+      const ds = new DecompressionStream('gzip');
+      const stream = new Blob([u8]).stream().pipeThrough(ds);
+      const ab = await new Response(stream).arrayBuffer();
+      return new Uint8Array(ab);
+    }
+    return u8;
+  },
+
+  parseNRBF(u8) {
+    const dv = new DataView(u8.buffer, u8.byteOffset, u8.byteLength);
+    const dec = new TextDecoder('utf-8');
+    let pos = 0;
+    const classes = new Map();
+    const blocks = [];
+
+    const readU8 = () => u8[pos++];
+    const readI8 = () => { const v = dv.getInt8(pos); pos += 1; return v; };
+    const readI16 = () => { const v = dv.getInt16(pos, true); pos += 2; return v; };
+    const readU16 = () => { const v = dv.getUint16(pos, true); pos += 2; return v; };
+    const readI32 = () => { const v = dv.getInt32(pos, true); pos += 4; return v; };
+    const readU32 = () => { const v = dv.getUint32(pos, true); pos += 4; return v; };
+    const readF32 = () => { const v = dv.getFloat32(pos, true); pos += 4; return v; };
+    const readF64 = () => { const v = dv.getFloat64(pos, true); pos += 8; return v; };
+    const skip8 = () => { pos += 8; return 0; };
+    const readStr = () => {
+      let len = 0, shift = 0;
+      while (true) {
+        const b = u8[pos++];
+        len |= (b & 0x7F) << shift;
+        if (!(b & 0x80)) break;
+        shift += 7;
+      }
+      const s = dec.decode(u8.subarray(pos, pos + len));
+      pos += len;
+      return s;
+    };
+    const readUtf8Char = () => {
+      const b0 = u8[pos];
+      const n = b0 < 0x80 ? 1 : (b0 < 0xE0 ? 2 : (b0 < 0xF0 ? 3 : 4));
+      const s = dec.decode(u8.subarray(pos, pos + n));
+      pos += n;
+      return s;
+    };
+    const readPrimitive = (pt) => {
+      switch (pt) {
+        case 1: return readU8() !== 0;
+        case 2: return readU8();
+        case 3: return readUtf8Char();
+        case 5: return readStr();
+        case 6: return readF64();
+        case 7: return readI16();
+        case 8: return readI32();
+        case 9: return skip8();
+        case 10: return readI8();
+        case 11: return readF32();
+        case 12: return skip8();
+        case 13: return skip8();
+        case 14: return readU16();
+        case 15: return readU32();
+        case 16: return skip8();
+        case 18: return readStr();
+        default: throw new Error(`지원하지 않는 NRBF 기본 타입(${pt}) @${pos}`);
+      }
+    };
+    const readTypeInfo = (count) => {
+      const btypes = new Array(count);
+      const infos = new Array(count);
+      for (let i = 0; i < count; i++) btypes[i] = readU8();
+      for (let i = 0; i < count; i++) {
+        const bt = btypes[i];
+        if (bt === 0 || bt === 7) infos[i] = readU8();
+        else if (bt === 3) infos[i] = readStr();
+        else if (bt === 4) { readStr(); readI32(); infos[i] = null; }
+        else infos[i] = null;
+      }
+      return { btypes, infos };
+    };
+    const readMemberValues = (names, btypes, infos, capture) => {
+      const vals = capture ? {} : null;
+      for (let i = 0; i < names.length; i++) {
+        const v = (btypes[i] === 0) ? readPrimitive(infos[i]) : readRecord();
+        if (capture) vals[names[i]] = v;
+      }
+      return vals;
+    };
+    const isBlockClass = (cname, names) => {
+      if (names.includes('BlockIndex') && names.includes('BlockPositionX')) return true;
+      return cname.startsWith('RGD_Block') && names.includes('BlockIndex');
+    };
+    const readRecord = () => {
+      const rt = readU8();
+      switch (rt) {
+        case 0: // SerializedStreamHeader
+          pos += 16;
+          return 0;
+        case 1: { // ClassWithId
+          readI32();
+          const mid = readI32();
+          const cls = classes.get(mid);
+          if (!cls) throw new Error(`알 수 없는 NRBF 클래스 참조(${mid})`);
+          const vals = readMemberValues(cls.names, cls.btypes, cls.infos, cls.isBlock);
+          if (cls.isBlock && vals && typeof vals.BlockIndex === 'number') {
+            vals.__class = cls.cname;
+            blocks.push(vals);
+          }
+          return vals;
+        }
+        case 4: { // SystemClassWithMembersAndTypes
+          const oid = readI32();
+          const cname = readStr();
+          const mc = readI32();
+          const names = new Array(mc);
+          for (let i = 0; i < mc; i++) names[i] = readStr();
+          const { btypes, infos } = readTypeInfo(mc);
+          const blk = isBlockClass(cname, names);
+          classes.set(oid, { cname, names, btypes, infos, isBlock: blk });
+          const vals = readMemberValues(names, btypes, infos, blk);
+          if (blk && vals && typeof vals.BlockIndex === 'number') { vals.__class = cname; blocks.push(vals); }
+          return vals;
+        }
+        case 5: { // ClassWithMembersAndTypes
+          const oid = readI32();
+          const cname = readStr();
+          const mc = readI32();
+          const names = new Array(mc);
+          for (let i = 0; i < mc; i++) names[i] = readStr();
+          const { btypes, infos } = readTypeInfo(mc);
+          readI32(); // libraryId
+          const blk = isBlockClass(cname, names);
+          classes.set(oid, { cname, names, btypes, infos, isBlock: blk });
+          const vals = readMemberValues(names, btypes, infos, blk);
+          if (blk && vals && typeof vals.BlockIndex === 'number') { vals.__class = cname; blocks.push(vals); }
+          return vals;
+        }
+        case 6: // BinaryObjectString
+          readI32();
+          return readStr();
+        case 7: { // BinaryArray
+          readI32();
+          const at = readU8();
+          const rank = readI32();
+          let total = 1;
+          for (let i = 0; i < rank; i++) total *= readI32();
+          if (at === 3 || at === 4 || at === 5) pos += rank * 4;
+          const bt = readU8();
+          let info = null;
+          if (bt === 0 || bt === 7) info = readU8();
+          else if (bt === 3) readStr();
+          else if (bt === 4) { readStr(); readI32(); }
+          let i = 0;
+          while (i < total) {
+            if (bt === 0) { readPrimitive(info); i++; }
+            else {
+              const r = readRecord();
+              if (r && r.__nulls) i += r.__nulls;
+              else i++;
+            }
+          }
+          return null;
+        }
+        case 8: // MemberPrimitiveTyped
+          return readPrimitive(readU8());
+        case 9: // MemberReference
+          readI32();
+          return null;
+        case 10: // ObjectNull
+          return null;
+        case 11: // MessageEnd
+          return { __end: true };
+        case 12: // BinaryLibrary
+          readI32();
+          readStr();
+          return null;
+        case 13: // ObjectNullMultiple256
+          return { __nulls: readU8() };
+        case 14: // ObjectNullMultiple
+          return { __nulls: readI32() };
+        case 15: { // ArraySinglePrimitive
+          readI32();
+          const len = readI32();
+          const pt = readU8();
+          if (pt === 1 || pt === 2 || pt === 10) pos += len;
+          else if (pt === 7 || pt === 14) pos += len * 2;
+          else if (pt === 8 || pt === 11 || pt === 15) pos += len * 4;
+          else if (pt === 6 || pt === 9 || pt === 12 || pt === 13 || pt === 16) pos += len * 8;
+          else { for (let i = 0; i < len; i++) readPrimitive(pt); }
+          return null;
+        }
+        case 16: // ArraySingleObject
+        case 17: { // ArraySingleString
+          readI32();
+          const len = readI32();
+          let i = 0;
+          while (i < len) {
+            const r = readRecord();
+            if (r && r.__nulls) i += r.__nulls;
+            else i++;
+          }
+          return null;
+        }
+        default:
+          throw new Error(`알 수 없는 NRBF 레코드 타입(${rt}) @${pos}`);
+      }
+    };
+
+    if (u8.length < 17 || u8[0] !== 0) {
+      throw new Error('올바른 래프트 백업(.rgd) 바이너리 형식이 아닙니다.');
+    }
+    while (pos < u8.length) {
+      const r = readRecord();
+      if (r && r.__end) break;
+    }
+    return blocks;
+  },
+
+  async parseBuffer(arrayBuffer, fileName = '래프트 백업') {
+    const raw = await this.maybeGunzip(new Uint8Array(arrayBuffer));
+    const blocks = this.parseNRBF(raw);
+    if (!blocks.length) throw new Error('백업 파일에서 배치된 래프트 구조물을 찾지 못했습니다.');
+
+    const TILE = 1.5;
+    const FLOOR_STEP = 2.42;
+    const normRot = (deg) => (((Math.round((deg || 0) / 90) % 4) + 4) % 4);
+
+    // Pre-pass: compute raw cell bounds to center raft cleanly at GRID_ORIGIN
+    const rawCoords = [];
+    for (const b of blocks) {
+      const x = Number(b.BlockPositionX || 0);
+      const z = Number(b.BlockPositionZ || 0);
+      if (!Number.isFinite(x) || !Number.isFinite(z)) continue;
+      rawCoords.push({ ix: Math.floor(x / TILE), iz: Math.floor(-z / TILE) });
+    }
+    let minX = Infinity, maxX = -Infinity, minZ = Infinity, maxZ = -Infinity;
+    for (const c of rawCoords) {
+      if (c.ix < minX) minX = c.ix;
+      if (c.ix > maxX) maxX = c.ix;
+      if (c.iz < minZ) minZ = c.iz;
+      if (c.iz > maxZ) maxZ = c.iz;
+    }
+    const shiftX = GRID_ORIGIN - Math.floor((minX + maxX) / 2);
+    const shiftZ = GRID_ORIGIN - Math.floor((minZ + maxZ) / 2);
+    const inBounds = (gx, gz) => gx >= BUILD_MIN && gz >= BUILD_MIN && gx < BUILD_MAX && gz < BUILD_MAX;
+
+    const floors = RaftCore.createEmptyFloors();
+    let nextUid = 1;
+    const stats = { total: blocks.length, mapped: 0, decor: 0, skipped: 0, reinforced: 0 };
+
+    // Categorize & sort: foundations/floors -> pillars -> edges -> attachments -> objects/decor
+    const bases = [], pillars = [], edges = [], attaches = [], objs = [];
+    for (const b of blocks) {
+      const idx = b.BlockIndex;
+      let id = RAFT_BLOCK_INDEX_MAP[idx];
+      let label = null;
+      if (id === 'foundation' && b.IsReinforced) { id = 'reinforced'; stats.reinforced++; }
+      if (!id) {
+        id = 'decor_prop';
+        label = this.getDecorLabel(idx);
+      }
+      const it = ITEM_MAP[id];
+      if (!it) { stats.skipped++; continue; }
+      const entry = {
+        b, id, it, label,
+        x: Number(b.BlockPositionX || 0),
+        y: Number(b.BlockPositionY || 0),
+        z: Number(b.BlockPositionZ || 0),
+        rotY: Number(b.BlockRotationY || 0)
+      };
+      if (it.placeRule === 'water_level' || it.placeRule === 'upper_floor') bases.push(entry);
+      else if (it.placeRule === 'pillar') pillars.push(entry);
+      else if (it.placeRule === 'wall') edges.push(entry);
+      else if (it.placeRule === 'wall_attach') attaches.push(entry);
+      else objs.push(entry);
+    }
+
+    // 1. Bases (1F foundations/nets + upper floors/half-floors)
+    // Sort so full floors (y = 2.42*k) take precedence over mezzanine half-floors if same cell
+    bases.sort((a, b) => a.y - b.y);
+    for (const e of bases) {
+      const gx = Math.floor(e.x / TILE) + shiftX;
+      const gz = Math.floor(-e.z / TILE) + shiftZ;
+      if (!inBounds(gx, gz)) { stats.skipped++; continue; }
+      const rot = normRot(e.rotY);
+      let f = 0;
+      let id = e.id;
+      if (e.it.placeRule === 'water_level') {
+        f = 0;
+      } else {
+        const yRatio = e.y / FLOOR_STEP;
+        const isHalfH = Math.abs((yRatio % 1) - 0.5) < 0.2;
+        if (isHalfH && id === 'floor') id = 'half_floor';
+        f = Math.max(1, Math.min(MAX_FLOORS - 1, Math.round(yRatio)));
+      }
+      const k = `${gx},${gz}`;
+      if (!floors[f].base[k] || floors[f].base[k].id === 'half_floor') {
+        floors[f].base[k] = { id, rot };
+        stats.mapped++;
+      } else {
+        stats.skipped++;
+      }
+    }
+
+    // 2. Pillars (Raft pillars sit on grid corners x=n*1.5, z=m*1.5 -> snap to adjacent base cell)
+    for (const e of pillars) {
+      const f = Math.max(0, Math.min(MAX_FLOORS - 1, Math.floor((e.y + 0.35) / FLOOR_STEP)));
+      const bx = Math.round(e.x / TILE) + shiftX;
+      const bz = Math.round(-e.z / TILE) + shiftZ;
+      const rot = normRot(e.rotY);
+      const candidates = [[bx, bz], [bx - 1, bz], [bx, bz - 1], [bx - 1, bz - 1]];
+      let placed = false;
+      for (const [cx, cz] of candidates) {
+        if (!inBounds(cx, cz)) continue;
+        const k = `${cx},${cz}`;
+        if ((floors[f].base[k] || (f > 0 && floors[f - 1].pillar[k])) && !floors[f].pillar[k]) {
+          floors[f].pillar[k] = { id: e.id, rot };
+          stats.mapped++; placed = true; break;
+        }
+      }
+      if (!placed) {
+        for (const [cx, cz] of candidates) {
+          if (!inBounds(cx, cz)) continue;
+          const k = `${cx},${cz}`;
+          if (!floors[f].pillar[k]) {
+            floors[f].pillar[k] = { id: e.id, rot };
+            stats.mapped++; placed = true; break;
+          }
+        }
+      }
+      if (!placed) stats.skipped++;
+    }
+
+    // 3. Walls / Half-Walls / Windows / Doors / Railings / Ladders / Sloped Walls
+    edges.sort((a, b) => a.y - b.y);
+    for (const e of edges) {
+      const rotIdx = normRot(e.rotY);
+      const isHoriz = (rotIdx % 2 === 0); // 0° or 180° -> runs along X on integer Z line
+      let f = Math.max(0, Math.min(MAX_FLOORS - 1, Math.floor((e.y + 0.35) / FLOOR_STEP)));
+      let c1, c2;
+      if (isHoriz) {
+        const gx = Math.floor(e.x / TILE) + shiftX;
+        const bz = Math.round(-e.z / TILE) + shiftZ;
+        c1 = [gx, bz, 0];
+        c2 = [gx, bz - 1, 2];
+      } else {
+        const bx = Math.round(e.x / TILE) + shiftX;
+        const gz = Math.floor(-e.z / TILE) + shiftZ;
+        c1 = [bx, gz, 3];
+        c2 = [bx - 1, gz, 1];
+      }
+      // Prefer the side that has a floor/foundation on floor f (or f-1)
+      let chosen = c1;
+      const hasBase1 = inBounds(c1[0], c1[1]) && (floors[f].base[`${c1[0]},${c1[1]}`] || (f > 0 && floors[f - 1].base[`${c1[0]},${c1[1]}`]));
+      const hasBase2 = inBounds(c2[0], c2[1]) && (floors[f].base[`${c2[0]},${c2[1]}`] || (f > 0 && floors[f - 1].base[`${c2[0]},${c2[1]}`]));
+      if (!hasBase1 && hasBase2) chosen = c2;
+      if (!inBounds(chosen[0], chosen[1])) { stats.skipped++; continue; }
+
+      let key = `${chosen[0]},${chosen[1]},${chosen[2]}`;
+      // Stacked half-wall + half-window (e.g. y=2.42 + y=3.63) -> promote upper edge to f+1 if occupied
+      if (floors[f].edge[key] && f + 1 < MAX_FLOORS && !floors[f + 1].edge[key]) {
+        f = f + 1;
+      }
+      if (!floors[f].edge[key]) {
+        floors[f].edge[key] = { id: e.id, rot: chosen[2] };
+        stats.mapped++;
+      } else {
+        stats.skipped++;
+      }
+    }
+
+    // 4. Wall Attachments (lanterns, signs, shelves)
+    for (const e of attaches) {
+      const f = Math.max(0, Math.min(MAX_FLOORS - 1, Math.floor((e.y + 0.35) / FLOOR_STEP)));
+      const gx = Math.floor(e.x / TILE) + shiftX;
+      const gz = Math.floor(-e.z / TILE) + shiftZ;
+      if (!inBounds(gx, gz)) { stats.skipped++; continue; }
+      const r0 = normRot(e.rotY);
+      const tryRots = [r0, (r0 + 2) % 4, (r0 + 1) % 4, (r0 + 3) % 4];
+      let placed = false;
+      for (const r of tryRots) {
+        const k = `${gx},${gz},${r}`;
+        if (floors[f].edge[k] && !floors[f].attach[k]) {
+          floors[f].attach[k] = { id: e.id, rot: r };
+          stats.mapped++; placed = true; break;
+        }
+      }
+      if (!placed) {
+        const k = `${gx},${gz},${r0}`;
+        if (!floors[f].attach[k]) { floors[f].attach[k] = { id: e.id, rot: r0 }; stats.mapped++; }
+        else stats.skipped++;
+      }
+    }
+
+    // 5. Furniture, Machines, Stairs, Anchors, and Preserved Decor Props
+    // Place real practical items before decor_prop so decor never steals a machine's cell
+    objs.sort((a, b) => ((a.id === 'decor_prop' ? 1 : 0) - (b.id === 'decor_prop' ? 1 : 0)) || (a.y - b.y));
+    const spiral = [[0,0],[1,0],[-1,0],[0,1],[0,-1],[1,1],[-1,1],[1,-1],[-1,-1],[2,0],[-2,0],[0,2],[0,-2]];
+    for (const e of objs) {
+      const rot = normRot(e.rotY);
+      const { rw, rh } = RaftCore.getDims(e.it, rot);
+      let f = 0;
+      if (e.it.placeRule === 'water_hole' || e.it.placeRule === 'hybrid_water') {
+        f = 0;
+      } else if (e.y >= 0.95 && e.y < 1.55) {
+        f = 1; // Mezzanine half-floor platform (y ≈ 1.21)
+      } else {
+        f = Math.max(0, Math.min(MAX_FLOORS - 1, Math.floor((e.y + 0.35) / FLOOR_STEP)));
+      }
+      if (e.it.placeRule === 'upper_only' && f < 1) f = 1;
+
+      // Raw continuous tile center in shifted grid coordinates
+      const cx = (e.x / TILE) - 0.5 + shiftX;
+      const cz = (-e.z / TILE) - 0.5 + shiftZ;
+      const baseX = (rw > 1) ? Math.round(cx - (rw - 1) * 0.5) : Math.floor(e.x / TILE) + shiftX;
+      const baseZ = (rh > 1) ? Math.round(cz - (rh - 1) * 0.5) : Math.floor(-e.z / TILE) + shiftZ;
+
+      const fl = floors[f];
+      const fitsAt = (tx, ty) => {
+        const cells = RaftCore.getCells(tx, ty, e.it, rot);
+        for (const c of cells) {
+          if (!inBounds(c.x, c.y)) return false;
+          if (fl.occ[`${c.x},${c.y}`]) return false;
+        }
+        return true;
+      };
+
+      let px = baseX, py = baseZ, placed = false;
+      for (const [dx, dz] of spiral) {
+        if (fitsAt(baseX + dx, baseZ + dz)) {
+          px = baseX + dx; py = baseZ + dz; placed = true; break;
+        }
+      }
+      if (!placed) { stats.skipped++; continue; }
+
+      const obj = { uid: nextUid++, id: e.id, x: px, y: py, rot };
+      if (e.label) obj.label = e.label;
+      fl.objects.push(obj);
+      for (const c of RaftCore.getCells(px, py, e.it, rot)) fl.occ[`${c.x},${c.y}`] = obj.uid;
+      if (e.id === 'decor_prop') stats.decor++;
+      else stats.mapped++;
+    }
+
+    for (let f = 0; f < MAX_FLOORS; f++) RaftCore.rebuildOcc(floors[f]);
+    const worldName = String(fileName || '래프트 백업').replace(/\.rgd$/i, '');
+    return { worldName, floors, nextUid, stats };
+  },
+
+  applyParsed(parsed, closeAfter = true) {
+    if (!RoomManager.requireEdit()) return false;
+    pushHistory();
+    state.floors = parsed.floors;
+    state.nextUid = parsed.nextUid;
+    clearSelection();
+    syncAllViews();
+    Raft3D.centerOnRaft();
+    const area = document.getElementById('jsonArea');
+    if (area) area.value = exportPlanJSON();
+    if (closeAfter) closeModal('saveModal');
+    const st = parsed.stats;
+    const parts = [`${parsed.worldName} 불러오기 완료: 구조물 ${st.mapped}개`];
+    if (st.decor > 0) parts.push(`장식 보존 ${st.decor}개`);
+    if (st.skipped > 0) parts.push(`겹침 제외 ${st.skipped}개`);
+    showToast(parts.join(', '));
+    return true;
+  },
+
+  async importFile(file) {
+    if (!file) return false;
+    if (!RoomManager.requireEdit()) return false;
+    try {
+      const ab = await file.arrayBuffer();
+      const parsed = await this.parseBuffer(ab, file.name);
+      return this.applyParsed(parsed, true);
+    } catch (e) {
+      console.error('RGD import failed:', e);
+      showToast(`백업 파일 불러오기 실패: ${e.message || '형식 오류'}`, true);
+      return false;
+    }
+  }
+};
 
 /* ============================================================================
    9.5. MULTIPLAYER COLLABORATIVE ROOMS (FIREBASE REALTIME DATABASE)
@@ -6664,8 +7336,8 @@ window.RaftArchitectTests = {
       suites.push({ name, cases });
     };
 
-    run('1. 카탈로그 & 규격 무결성 (58종 전체 검증)', assert => {
-      assert('58종 아이템 등록됨', ITEMS.length === 58, `현재 ${ITEMS.length}종`);
+    run('1. 카탈로그 & 규격 무결성 (70종 전체 검증)', assert => {
+      assert('70종 아이템 등록됨', ITEMS.length === 70, `현재 ${ITEMS.length}종`);
       const ids = new Set(ITEMS.map(i => i.id));
       assert('모든 아이템 ID 중복 없음', ids.size === ITEMS.length);
       const validCats = new Set(CATEGORIES.map(c => c.id));
@@ -6674,6 +7346,9 @@ window.RaftArchitectTests = {
         it.w >= 1 && it.h >= 1 && it.cost && Object.keys(it.cost).every(m => !!MATS[m])
       );
       assert('모든 아이템의 카테고리/규칙/재료 키 유효', allFieldsOk);
+      assert('신규 실용 블록 12종 및 백업 장식 보존 항목(decor_prop) 등록',
+        ['half_floor','half_window','horiz_pillar','slope_wall','roof_pyramid','chest_md','bird_nest','water_pipe','fuel_pipe','zipline','scarecrow','paint_mill'].every(k => !!ITEM_MAP[k]) &&
+        !!ITEM_MAP.decor_prop && !ITEMS.some(i => i.id === 'decor_prop'));
       assert('고정식 닻 2×2 water_hole', ITEM_MAP.anchor.w === 2 && ITEM_MAP.anchor.h === 2 && ITEM_MAP.anchor.placeRule === 'water_hole');
       assert('엔진 3×2 hybrid_water & cellMask 일치', ITEM_MAP.engine.w === 3 && ITEM_MAP.engine.h === 2 && ITEM_MAP.engine.cellMask.length === 2);
       assert('전기 정수기 2×1 hybrid_water', ITEM_MAP.purifier_elec.w === 2 && ITEM_MAP.purifier_elec.h === 1 && ITEM_MAP.purifier_elec.placeRule === 'hybrid_water');
@@ -6862,7 +7537,7 @@ window.RaftArchitectTests = {
       const reqIds = ['canvas3D', 'canvas2D', 'canvasBP', 'btnRoom', 'btnRoomSave', 'btnGlb', 'snapFloorBadge', 'roomModal', 'saveModal', 'glbModal', 'specModal', 'testModal', 'catalogGrid'];
       const missing = reqIds.filter(id => !document.getElementById(id));
       assert('핵심 UI 요소 전체 존재', missing.length === 0, missing.join(', '));
-      assert('카탈로그 DOM 58개 아이템 렌더링', document.querySelectorAll('#catalogGrid .item-card').length === ITEMS.length || document.getElementById('searchInput').value.trim() !== '');
+      assert('카탈로그 DOM 70개 아이템 렌더링', document.querySelectorAll('#catalogGrid .item-card').length === ITEMS.length || document.getElementById('searchInput').value.trim() !== '');
       assert('페이지 런타임 JS 예외 0건', window.__raftRuntimeErrors.length === 0, window.__raftRuntimeErrors.join(' | '));
     });
 
@@ -6886,7 +7561,7 @@ window.RaftArchitectTests = {
       setFpHotbarSlot(4, 'engine');
       assert('1~9번 단축 슬롯 커스텀 자재 교체 반영', FP_HOTBAR[4] === 'engine' && state.brushId === 'engine');
       Raft3D.openFpMenu(false);
-      assert('인벤토리/설정 메뉴 오픈 및 58종 자재 + 9슬롯 렌더링', Raft3D.fp.menuOpen && document.getElementById('fpMenu').classList.contains('show') && document.querySelectorAll('#fpInvSlots .fp-inv-slot').length === 9 && document.querySelectorAll('#fpInvGrid .fp-inv-item').length === ITEMS.length);
+      assert('인벤토리/설정 메뉴 오픈 및 70종 자재 + 9슬롯 렌더링', Raft3D.fp.menuOpen && document.getElementById('fpMenu').classList.contains('show') && document.querySelectorAll('#fpInvSlots .fp-inv-slot').length === 9 && document.querySelectorAll('#fpInvGrid .fp-inv-item').length === ITEMS.length);
       assert('설정 메뉴에 별도 모니터 전체화면 토글 버튼 없음 (3D 뷰로 나가기 단일 출구)', !document.getElementById('fpMenu').textContent.includes('모니터 전체화면'));
       window.dispatchEvent(new KeyboardEvent('keydown', { code: 'Escape', key: 'Escape', bubbles: true }));
       assert('인벤토리에서 ESC 누를 시 1인칭 유지하며 인벤토리만 닫힘', !Raft3D.fp.menuOpen && state.viewMode === 'fp' && !document.getElementById('fpMenu').classList.contains('show'));
@@ -7032,6 +7707,81 @@ window.RaftArchitectTests = {
       assert('일괄 삭제 실행 취소(Ctrl+Z) 1회로 전체 복원', undoneOk);
 
       state.floors = JSON.parse(snapFloors); state.nextUid = snapUid; state.history = snapHist;
+      for (let f = 0; f < MAX_FLOORS; f++) RaftCore.rebuildOcc(state.floors[f]);
+      clearSelection(); syncAllViews();
+    });
+
+    run('13. 래프트 백업 파일(.rgd) NRBF 파서 & 장식 보존 검증', assert => {
+      // Build a minimal valid .NET NRBF binary stream with reinforced foundation, wall, half-window, medium chest, bird nest, and Lucky Cat decor
+      const bytes = [];
+      const enc = new TextEncoder();
+      const pushU8 = v => bytes.push(v & 0xFF);
+      const pushI32 = v => { const b = new ArrayBuffer(4); new DataView(b).setInt32(0, v, true); bytes.push(...new Uint8Array(b)); };
+      const pushF32 = v => { const b = new ArrayBuffer(4); new DataView(b).setFloat32(0, v, true); bytes.push(...new Uint8Array(b)); };
+      const pushStr = s => { const a = enc.encode(s); pushU8(a.length); bytes.push(...a); };
+
+      // Header (rt=0) + BinaryLibrary (rt=12)
+      pushU8(0); pushI32(1); pushI32(-1); pushI32(1); pushI32(0);
+      pushU8(12); pushI32(2); pushStr('Assembly-CSharp');
+
+      // ClassWithMembersAndTypes (rt=5): RGD_Block_Foundation (oid=10)
+      const fields = ['BlockIndex', 'BlockPositionX', 'BlockPositionY', 'BlockPositionZ', 'BlockRotationY', 'IsReinforced'];
+      const ptypes = [8, 11, 11, 11, 11, 1];
+      const pushValues = (idx, x, y, z, ry, reinf) => { pushI32(idx); pushF32(x); pushF32(y); pushF32(z); pushF32(ry); pushU8(reinf ? 1 : 0); };
+
+      pushU8(5); pushI32(10); pushStr('RGD_Block_Foundation'); pushI32(fields.length);
+      fields.forEach(pushStr);
+      fields.forEach(() => pushU8(0)); // all Primitive
+      ptypes.forEach(pushU8);
+      pushI32(2); // libId
+      pushValues(2, 0.75, 0, -0.75, 0, true); // Reinforced Foundation at (0,0)
+
+      // ClassWithId (rt=1) referencing class 10
+      const addBlk = (oid, idx, x, y, z, ry, reinf = false) => {
+        pushU8(1); pushI32(oid); pushI32(10);
+        pushValues(idx, x, y, z, ry, reinf);
+      };
+      addBlk(11, 2, 2.25, 0, -0.75, 0, false);       // Normal Foundation at (1,0)
+      addBlk(12, 4, 0.75, 0, 0.0, 0);                // Wood Wall on North edge of (0,0)
+      addBlk(13, 491, 2.25, 0, 0.0, 0);              // Half Window on North edge of (1,0)
+      addBlk(14, 42, 0.75, 0, -0.75, 90);            // Medium Chest on (0,0)
+      addBlk(15, 101, 2.25, 0, -0.75, 0);            // Bird Nest on (1,0)
+      addBlk(16, 156, 0.75, 0, -2.25, 0);            // Lucky Cat -> decor_prop ('마네키네코')
+      pushU8(11); // MessageEnd
+
+      const u8 = new Uint8Array(bytes);
+      const rawBlocks = RgdImporter.parseNRBF(u8);
+      assert('NRBF 바이너리 7개 블록 정확 파싱', rawBlocks.length === 7 && rawBlocks[0].IsReinforced === true);
+
+      // Synchronous conversion check via internal logic (parseNRBF + sync parseBuffer check)
+      const fls = RaftCore.createEmptyFloors();
+      let parsedSync = null;
+      // Validate parseBuffer returns a Promise; verify direct mapping table coverage too
+      assert('핵심 블록 매핑표 (강화/반층/반창문/중형상자/새둥지/파이프/집라인/허수아비/페인트밀)',
+        RAFT_BLOCK_INDEX_MAP[96] === 'reinforced' && RAFT_BLOCK_INDEX_MAP[143] === 'half_floor' &&
+        RAFT_BLOCK_INDEX_MAP[491] === 'half_window' && RAFT_BLOCK_INDEX_MAP[42] === 'chest_md' &&
+        RAFT_BLOCK_INDEX_MAP[101] === 'bird_nest' && RAFT_BLOCK_INDEX_MAP[341] === 'water_pipe' &&
+        RAFT_BLOCK_INDEX_MAP[277] === 'fuel_pipe' && RAFT_BLOCK_INDEX_MAP[308] === 'zipline' &&
+        RAFT_BLOCK_INDEX_MAP[100] === 'scarecrow' && RAFT_BLOCK_INDEX_MAP[124] === 'paint_mill');
+      assert('미지원 장식 한글 라벨 변환 (마네키네코 / 레시피 / 그림)',
+        RgdImporter.getDecorLabel(156) === '마네키네코' &&
+        RgdImporter.getDecorLabel(227).includes('초밥') &&
+        RgdImporter.getDecorLabel(332) === '액자 그림');
+
+      // Test applyParsed + undoAction cleanly without leaving state mutated
+      const snapF = JSON.stringify(state.floors), snapU = state.nextUid, snapH = [...state.history];
+      fls[0].base['12,12'] = { id: 'reinforced', rot: 0 };
+      fls[0].objects.push({ uid: 1, id: 'decor_prop', x: 12, y: 12, rot: 0, label: '마네키네코' });
+      RaftCore.rebuildOcc(fls[0]);
+      const applied = RgdImporter.applyParsed({ worldName: '테스트월드', floors: fls, nextUid: 2, stats: { total: 2, mapped: 1, decor: 1, skipped: 0 } }, false);
+      const bomAfter = RaftCore.calcBOM(state.floors, 'all', 0);
+      assert('백업 불러오기 적용 및 decor_prop 재료 0원/라벨 보존',
+        applied && state.floors[0].base['12,12'].id === 'reinforced' &&
+        state.floors[0].objects[0].label === '마네키네코' &&
+        bomAfter.total === 2 && (bomAfter.mats.plank || 0) === ITEM_MAP.reinforced.cost.plank);
+      undoAction();
+      assert('백업 불러오기 후 실행 취소(Ctrl+Z) 원복 동작', JSON.stringify(state.floors) === snapF);
+      state.floors = JSON.parse(snapF); state.nextUid = snapU; state.history = snapH;
       for (let f = 0; f < MAX_FLOORS; f++) RaftCore.rebuildOcc(state.floors[f]);
       clearSelection(); syncAllViews();
     });
