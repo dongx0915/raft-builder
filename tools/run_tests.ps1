@@ -91,6 +91,65 @@ if ($chrome) {
         }
       }
     }
+
+    # 3. Live HTTP GLB Manifest Calibration & 3D Bounding-Box Parity Check (?selftest&models via CDP)
+    Write-Host "`n=== 3. Live HTTP GLB Calibration & Placement Integrity ===" -ForegroundColor Cyan
+    $cdpPort = $Port + 1100
+    $profTmp = Join-Path $env:TEMP "raft_test_cdp_$Port"
+    New-Item -ItemType Directory -Force -Path $profTmp | Out-Null
+    $chProc = Start-Process $chrome -ArgumentList "--headless=new","--remote-debugging-port=$cdpPort","--user-data-dir=`"$profTmp`"","--no-first-run","http://localhost:$Port/index.html?selftest&models" -PassThru -WindowStyle Hidden
+    try {
+      $wsUrl = $null
+      for ($wi = 0; $wi -lt 25; $wi++) {
+        try {
+          $tabs = Invoke-RestMethod "http://127.0.0.1:$cdpPort/json" -TimeoutSec 2
+          $pg = $tabs | Where-Object { $_.type -eq 'page' -and $_.webSocketDebuggerUrl } | Select-Object -First 1
+          if ($pg) { $wsUrl = $pg.webSocketDebuggerUrl; break }
+        } catch {}
+        Start-Sleep -Milliseconds 300
+      }
+      Check "Live GLB CDP session established" ([bool]$wsUrl)
+      if ($wsUrl) {
+        $ws = New-Object System.Net.WebSockets.ClientWebSocket
+        $ct = [System.Threading.CancellationToken]::None
+        $ws.ConnectAsync([Uri]$wsUrl, $ct).GetAwaiter().GetResult() | Out-Null
+        $evalCdp = {
+          param([int]$id, [string]$expr)
+          $payload = (@{ id = $id; method = 'Runtime.evaluate'; params = @{ expression = $expr; returnByValue = $true } } | ConvertTo-Json -Compress -Depth 5)
+          $bytes = [Text.Encoding]::UTF8.GetBytes($payload)
+          $ws.SendAsync([ArraySegment[byte]]::new($bytes), [System.Net.WebSockets.WebSocketMessageType]::Text, $true, $ct).GetAwaiter().GetResult() | Out-Null
+          $buf = New-Object byte[] 65536
+          while ($true) {
+            $ms = New-Object System.IO.MemoryStream
+            do {
+              $res = $ws.ReceiveAsync([ArraySegment[byte]]::new($buf), $ct).GetAwaiter().GetResult()
+              $ms.Write($buf, 0, $res.Count)
+            } while (-not $res.EndOfMessage)
+            $txt = [Text.Encoding]::UTF8.GetString($ms.ToArray())
+            $obj = $txt | ConvertFrom-Json
+            if ($obj.id -eq $id) { return $obj.result.result.value }
+          }
+        }
+        $liveJson = $null
+        for ($pi = 1; $pi -le 30; $pi++) {
+          $raw = & $evalCdp $pi "document.getElementById('selftestResult') ? document.getElementById('selftestResult').textContent : ''"
+          if ($raw) { $liveJson = $raw; break }
+          Start-Sleep -Milliseconds 400
+        }
+        try { $ws.CloseAsync([System.Net.WebSockets.WebSocketCloseStatus]::NormalClosure, 'done', $ct).GetAwaiter().GetResult() | Out-Null } catch {}
+        Check "Live GLB selftest completed" ([bool]$liveJson)
+        if ($liveJson) {
+          $lrep = $liveJson | ConvertFrom-Json
+          $lchk = $lrep.liveGlbCheck
+          $lfail = @($lchk.failures)
+          Check "Live HTTP GLB manifest calibration & 3D bbox parity ($($lchk.checked) models)" ($lchk.checked -ge 20 -and $lfail.Count -eq 0) ($lfail -join '; ')
+          Check "Live GLB run all suites passed ($($lrep.passed)/$($lrep.total))" ($lrep.failed -eq 0)
+        }
+      }
+    } finally {
+      if ($chProc -and -not $chProc.HasExited) { Stop-Process -Id $chProc.Id -Force -ErrorAction SilentlyContinue }
+      Remove-Item $profTmp -Recurse -Force -ErrorAction SilentlyContinue
+    }
   } finally {
     if ($srv -and -not $srv.HasExited) { Stop-Process -Id $srv.Id -Force -ErrorAction SilentlyContinue }
   }

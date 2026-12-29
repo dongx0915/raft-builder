@@ -2129,6 +2129,10 @@ const GlbManager = {
     const proto = await this.parseGLB(buffer);
     const meta = Object.assign({ id, fileName, size: size || buffer.byteLength, autoFit: true, scale: 1, rotY: 0, cx: 0, cz: 0, offsetX: 0, offsetY: 0, offsetZ: 0 }, metaOverride || {});
     this.loaded[id] = { proto, meta, buffer };
+    if (typeof Raft3D !== 'undefined' && Raft3D._ghostCache) {
+      delete Raft3D._ghostCache[id];
+      if (Raft3D.fp) { Raft3D.fp.lastTargetKey = ''; Raft3D.fp.ghostDirty = true; }
+    }
     if (persist) await this.saveToDB(id, buffer, meta);
     this.updateBadge();
     if (rebuild) Raft3D.rebuildScene();
@@ -2159,12 +2163,20 @@ const GlbManager = {
   },
   async removeModel(id) {
     delete this.loaded[id]; await this.deleteFromDB(id);
+    if (typeof Raft3D !== 'undefined' && Raft3D._ghostCache) {
+      delete Raft3D._ghostCache[id];
+      if (Raft3D.fp) { Raft3D.fp.lastTargetKey = ''; Raft3D.fp.ghostDirty = true; }
+    }
     this.updateBadge(); this.renderModal(); Raft3D.rebuildScene();
   },
   manifestDefaults: {},
   async updateCalibration(id, patch) {
     const rec = this.loaded[id]; if (!rec) return;
     Object.assign(rec.meta, patch);
+    if (typeof Raft3D !== 'undefined' && Raft3D._ghostCache) {
+      delete Raft3D._ghostCache[id];
+      if (Raft3D.fp) { Raft3D.fp.lastTargetKey = ''; Raft3D.fp.ghostDirty = true; }
+    }
     await this.saveToDB(id, rec.buffer, rec.meta);
     Raft3D.rebuildScene();
   },
@@ -2311,19 +2323,24 @@ const GlbManager = {
     return twin;
   },
   _loadingIds: {},
-  _manifestLoaded: false,
-  async ensureManifest() {
-    if (this._manifestLoaded) return this.manifestDefaults;
-    this._manifestLoaded = true;
-    if (location.protocol !== 'http:' && location.protocol !== 'https:') return this.manifestDefaults;
-    try {
-      const mr = await fetch('./models/manifest.json?v=7', { cache: 'no-cache' });
-      if (mr.ok) {
-        const manifest = await mr.json();
+  _manifestPromise: null,
+  ensureManifest() {
+    if (this._manifestPromise) return this._manifestPromise;
+    if (location.protocol !== 'http:' && location.protocol !== 'https:') {
+      return Promise.resolve(this.manifestDefaults);
+    }
+    this._manifestPromise = fetch('./models/manifest.json?v=8', { cache: 'no-cache' })
+      .then(mr => (mr.ok ? mr.json() : null))
+      .then(manifest => {
         if (manifest && manifest.models) this.manifestDefaults = manifest.models;
-      }
-    } catch (e) {}
-    return this.manifestDefaults;
+        else this._manifestPromise = null;
+        return this.manifestDefaults;
+      })
+      .catch(() => {
+        this._manifestPromise = null;
+        return this.manifestDefaults;
+      });
+    return this._manifestPromise;
   },
   async ensureModelLoaded(id, rebuild = true) {
     if (!id || !ITEM_MAP[id] || this.loaded[id] || this._loadingIds[id]) return false;
@@ -2332,6 +2349,7 @@ const GlbManager = {
     this._loadingIds[id] = true;
     try {
       await this.ensureManifest();
+      if (this.loaded[id]) return false;
       const cfg = this.manifestDefaults[id];
       const file = (cfg && cfg.file) || `./models/${id}.glb`;
       const res = await fetch(file);
@@ -2348,7 +2366,6 @@ const GlbManager = {
         offsetZ: cfg.offsetZ ?? 0
       } : null;
       await this.bindBufferToItem(id, buf, `${id}.glb`, buf.byteLength, metaOverride, false, false);
-      if (Raft3D && Raft3D._ghostCache) delete Raft3D._ghostCache[id];
       if (rebuild) Raft3D.rebuildScene();
       return true;
     } catch (e) {
@@ -3789,6 +3806,7 @@ const Raft3D = {
     if (state.viewMode === 'fp') {
       this.camera.position.set(this.fp.x, this.fp.y + this.fp.eyeH, this.fp.z);
       this.camera.rotation.set(this.fp.pitch, this.fp.yaw, 0, 'YXZ');
+      this.camera.updateMatrixWorld();
       return;
     }
     this.camera.rotation.order = 'XYZ';
@@ -3796,6 +3814,7 @@ const Raft3D = {
     const cp = Math.cos(pitch);
     this.camera.position.set(tx + dist * cp * Math.sin(yaw), ty + dist * Math.sin(pitch), tz + dist * cp * Math.cos(yaw));
     this.camera.lookAt(tx, ty, tz);
+    this.camera.updateMatrixWorld();
   },
   getFpSlopeHeight(o, f, wx, wz) {
     const len = o.id === 'stair' ? 2 : 1;
@@ -4127,6 +4146,7 @@ const Raft3D = {
       cached = this.createItemMesh3D(item, 0, mat);
       this._ghostCache[item.id] = cached;
     }
+    cached.position.set(0, 0, 0);
     cached.rotation.y = -rot * (Math.PI / 2);
     if (cached._lastGhostMat !== mat) {
       cached.traverse(ch => { if (ch.isMesh) ch.material = mat; });
@@ -8572,6 +8592,69 @@ window.RaftArchitectTests = {
       const afSize = new THREE.Vector3(); new THREE.Box3().setFromObject(afInst).getSize(afSize);
       if (prevRec) GlbManager.loaded.engine = prevRec; else delete GlbManager.loaded.engine;
       assert('Auto-Fit 활성화 시 네이티브 배율(0.6667) 중복 축소 방지', afSize.x > 2.7 && afSize.z > 1.8);
+
+      // Concurrent ensureManifest() Promise deduplication (prevents race to empty {} defaults)
+      const prevMP = GlbManager._manifestPromise;
+      const p1 = GlbManager.ensureManifest();
+      const p2 = GlbManager.ensureManifest();
+      assert('ensureManifest 동시 호출 시 단일 Promise 공유 (manifest 경합 방지)', p1 === p2 || location.protocol === 'file:');
+      if (prevMP !== p1 && !prevMP) GlbManager._manifestPromise = prevMP;
+
+      // Ghost cache 4-rotation parity & position reset verification across key structural/multi-tile items
+      let ghostParityOk = true;
+      for (const gid of ['foundation', 'wall', 'pillar', 'stair', 'anchor', 'engine', 'purifier_elec', 'chest_md']) {
+        const git = ITEM_MAP[gid];
+        for (let r = 0; r < 4; r++) {
+          const fresh = Raft3D.createItemMesh3D(git, r, Raft3D.mats.ghostOk);
+          const cached = Raft3D.getCachedGhostMesh(git, r, Raft3D.mats.ghostOk);
+          cached.position.set(9, 2, -7); // simulate previous frame placement
+          const cached2 = Raft3D.getCachedGhostMesh(git, r, Raft3D.mats.ghostOk);
+          fresh.updateMatrixWorld(true);
+          cached2.updateMatrixWorld(true);
+          const bf = new THREE.Box3().setFromObject(fresh);
+          const bc = new THREE.Box3().setFromObject(cached2);
+          if (cached2.position.lengthSq() > 1e-6 || bf.min.distanceTo(bc.min) > 0.02 || bf.max.distanceTo(bc.max) > 0.02) {
+            ghostParityOk = false;
+            break;
+          }
+        }
+        if (!ghostParityOk) break;
+      }
+      assert('고스트 캐시 4방향(0~270°) 바운딩박스 일치 및 위치 초기화 보장', ghostParityOk);
+
+      // InstancedMesh chunk matrix parity vs fresh createItemMesh3D across all 4 rotations
+      if (Raft3D.ready) {
+        const prevFloorsI = state.floors;
+        const testFl = RaftCore.createEmptyFloors();
+        for (let r = 0; r < 4; r++) testFl[0].base[`${10 + r},10`] = { id: 'foundation', rot: r };
+        for (let r = 0; r < 4; r++) testFl[0].edge[`10,10,${r}`] = { id: 'wall', rot: r };
+        state.floors = testFl;
+        Raft3D.rebuildScene();
+        let instParityOk = Raft3D.pickEntries.length >= 8;
+        for (const pe of Raft3D.pickEntries) {
+          if (!pe.instanced) continue;
+          const p = pe.pick;
+          const fl = state.floors[p.f];
+          const rec = p.kind === 'base' ? fl.base[p.key] : (p.kind === 'edge' ? fl.edge[p.key] : null);
+          if (!rec) continue;
+          const it = ITEM_MAP[rec.id];
+          const wp = RaftCore.gridToWorld(p.x, p.y, p.f);
+          const ref = Raft3D.createItemMesh3D(it, p.kind === 'edge' ? Number(p.key.split(',')[2]) : rec.rot, null);
+          ref.position.set(wp.wx, wp.wy, wp.wz);
+          ref.updateMatrixWorld(true);
+          let matched = false;
+          ref.traverse(ch => {
+            if (ch.isMesh && !matched) {
+              const d = new THREE.Vector3().setFromMatrixPosition(ch.matrixWorld).distanceTo(new THREE.Vector3().setFromMatrixPosition(pe.matrix));
+              if (d < 0.02) matched = true;
+            }
+          });
+          if (!matched) { instParityOk = false; break; }
+        }
+        state.floors = prevFloorsI;
+        Raft3D.rebuildScene();
+        assert('InstancedMesh 청크 월드 행렬 ↔ 단일 메시 4방향 배치 100% 일치', instParityOk);
+      }
     });
 
     run('9. 좌표 변환 & 테두리 스냅 수학 무결성', assert => {
@@ -8705,6 +8788,32 @@ window.RaftArchitectTests = {
       const wpUnder2F = RaftCore.gridToWorld(11, 11, 0);
       const ceilY = Raft3D.getCeilingHeightAt(wpUnder2F.wx, wpUnder2F.wz, 0);
       assert('1층 실내 천장(2층 바닥) 충돌 높이 감지', Math.abs(ceilY - FLOOR_H) < 0.05);
+
+      // 1st-person raycastWorldFast & resolvePlacement3D accuracy on clean open 3x3 deck
+      if (Raft3D.ready) {
+        const prevFloorsFp = state.floors;
+        const fpDeck = RaftCore.createEmptyFloors();
+        for (let x = 10; x <= 12; x++) for (let y = 10; y <= 12; y++) fpDeck[0].base[`${x},${y}`] = { id: 'foundation', rot: 0 };
+        state.floors = fpDeck;
+        Raft3D.rebuildScene();
+        const stand = RaftCore.gridToWorld(11, 12, 0);
+        const aim = RaftCore.gridToWorld(11, 10, 0);
+        Raft3D.fp.x = stand.wx; Raft3D.fp.y = 0; Raft3D.fp.z = stand.wz;
+        const dx = aim.wx - stand.wx, dy = 0.04 - (Raft3D.fp.y + Raft3D.fp.eyeH), dz = aim.wz - stand.wz;
+        Raft3D.fp.yaw = Math.atan2(-dx, -dz);
+        Raft3D.fp.pitch = Math.atan2(dy, Math.hypot(dx, dz));
+        Raft3D.updateCamera();
+        const tObj = Raft3D.resolvePlacement3D(0, 0, ITEM_MAP.chest_sm, true);
+        const tWallFp = Raft3D.resolvePlacement3D(0, 0, ITEM_MAP.wall, true);
+        const tPilFp = Raft3D.resolvePlacement3D(0, 0, ITEM_MAP.pillar, true);
+        state.floors = prevFloorsFp;
+        Raft3D.rebuildScene();
+        assert('1인칭 조준 레이캐스트 및 배치 좌표(가구/벽/기둥) 정확 일치',
+          !!(tObj && tObj.f === 0 && tObj.gx === 11 && tObj.gz === 10 &&
+             tWallFp && tWallFp.f === 0 && tWallFp.gx === 11 && tWallFp.gz === 10 &&
+             tPilFp && tPilFp.f === 0 && tPilFp.gx === 11 && tPilFp.gz === 10)
+        );
+      }
 
       // Mobile floating joystick & ergonomic thumb-arc controls DOM verification
       const joyZoneEl = document.getElementById('fpJoyZone');
@@ -9008,8 +9117,46 @@ window.onload = function () {
     const rep = window.RaftArchitectTests.runAll();
     if (/[?&]models\b/.test(location.search)) {
       await staticLoadP;
-      await GlbManager.loadFromStaticFolder(true);
+      await GlbManager.loadMissingActive();
+      Raft3D.rebuildScene();
       rep.glbLoaded = Object.keys(GlbManager.loaded);
+      const manifest = await GlbManager.ensureManifest();
+      const failures = [];
+      let checked = 0;
+      for (const [id, rec] of Object.entries(GlbManager.loaded)) {
+        const cfg = manifest && manifest[id];
+        if (!cfg) continue;
+        checked++;
+        const m = rec.meta;
+        if (Boolean(m.autoFit) !== Boolean(cfg.autoFit) ||
+            Math.abs((m.scale ?? 1) - (cfg.scale ?? 1)) > 1e-3 ||
+            (m.rotY ?? 0) !== (cfg.rotY ?? 0) ||
+            Math.abs((m.offsetY ?? 0) - (cfg.offsetY ?? 0)) > 1e-3) {
+          failures.push(`${id}: meta mismatch (autoFit=${m.autoFit}/${cfg.autoFit}, scale=${m.scale}/${cfg.scale}, rotY=${m.rotY}/${cfg.rotY})`);
+        }
+        const inst = GlbManager.buildCalibratedInstance(ITEM_MAP[id], 0, null);
+        if (inst) {
+          inst.updateMatrixWorld(true);
+          const sz = new THREE.Vector3();
+          new THREE.Box3().setFromObject(inst).getSize(sz);
+          if (id === 'pillar' && (sz.y < 1.2 || sz.y > 2.0 || sz.x > 0.55 || sz.z > 0.55)) {
+            failures.push(`pillar abnormal bbox: ${sz.x.toFixed(2)}x${sz.y.toFixed(2)}x${sz.z.toFixed(2)}`);
+          }
+          if ((id === 'foundation' || id === 'reinforced') && (sz.x < 0.85 || sz.x > 1.2 || sz.z < 0.85 || sz.z > 1.2 || sz.y > 0.85)) {
+            failures.push(`${id} abnormal bbox: ${sz.x.toFixed(2)}x${sz.y.toFixed(2)}x${sz.z.toFixed(2)}`);
+          }
+          if (id === 'wall' && (sz.y < 1.2 || sz.y > 2.0 || Math.max(sz.x, sz.z) > 1.25)) {
+            failures.push(`wall abnormal bbox: ${sz.x.toFixed(2)}x${sz.y.toFixed(2)}x${sz.z.toFixed(2)}`);
+          }
+          if (id === 'engine' && (sz.x < 2.2 || sz.x > 3.4 || sz.z < 1.4 || sz.z > 2.4 || sz.y > 3.2)) {
+            failures.push(`engine abnormal bbox: ${sz.x.toFixed(2)}x${sz.y.toFixed(2)}x${sz.z.toFixed(2)}`);
+          }
+          if (id === 'anchor' && (sz.x < 1.4 || sz.x > 2.4 || sz.z < 1.4 || sz.z > 2.75)) {
+            failures.push(`anchor abnormal bbox: ${sz.x.toFixed(2)}x${sz.y.toFixed(2)}x${sz.z.toFixed(2)}`);
+          }
+        }
+      }
+      rep.liveGlbCheck = { checked, failures };
     }
     rep.three = typeof THREE !== 'undefined' && !!THREE.GLTFLoader;
     rep.webgl = !!Raft3D.renderer;
