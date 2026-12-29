@@ -2110,6 +2110,46 @@ const GlbManager = {
     return { scale, cx: center.x, cz: center.z, minY: box.min.y };
   },
   hasModel(id) { return !!this.loaded[id]; },
+  decorLoaded: {},
+  _decorLoading: {},
+  async loadDecorModel(key) {
+    if (!key || this.decorLoaded[key] || this._decorLoading[key]) return;
+    if (location.protocol !== 'http:' && location.protocol !== 'https:') return;
+    this._decorLoading[key] = true;
+    try {
+      const res = await fetch(`./models/decor/${key}.glb`);
+      if (!res.ok) return;
+      const buf = await res.arrayBuffer();
+      const proto = await this.parseGLB(buf);
+      this.decorLoaded[key] = proto;
+      Raft3D.rebuildScene();
+    } catch (e) {} finally {
+      delete this._decorLoading[key];
+    }
+  },
+  buildDecorInstance(key, rot, overrideMat) {
+    const proto = this.decorLoaded[key];
+    if (!proto) {
+      this.loadDecorModel(key);
+      return null;
+    }
+    const wrapper = new THREE.Group();
+    const clone = proto.clone(true);
+    clone.traverse(ch => {
+      if (ch.isMesh) {
+        ch.castShadow = true; ch.receiveShadow = true;
+        if (overrideMat) { ch.material = overrideMat; }
+        else if (ch.material) {
+          const mats = Array.isArray(ch.material) ? ch.material : [ch.material];
+          mats.forEach(m => { m.side = THREE.DoubleSide; });
+        }
+      }
+    });
+    clone.scale.setScalar(1 / 1.5);
+    wrapper.add(clone);
+    wrapper.rotation.y = -rot * (Math.PI / 2);
+    return wrapper;
+  },
   buildCalibratedInstance(item, rot, overrideMat) {
     const rec = this.loaded[item.id]; if (!rec) return null;
     const wrapper = new THREE.Group();
@@ -3066,7 +3106,11 @@ const Raft3D = {
     return m;
   },
 
-  createItemMesh3D(item, rot, overrideMat) {
+  createItemMesh3D(item, rot, overrideMat, decorKey = null) {
+    if (decorKey && item.id === 'decor_prop') {
+      const dec = GlbManager.buildDecorInstance(decorKey, rot, overrideMat);
+      if (dec) return dec;
+    }
     if (GlbManager.hasModel(item.id)) {
       const custom = GlbManager.buildCalibratedInstance(item, rot, overrideMat);
       if (custom) return custom;
@@ -3273,9 +3317,9 @@ const Raft3D = {
       const fl = state.floors[f];
       const yBase = f * FLOOR_H;
 
-      const placeMesh = (item, x, y, rot, meta, extraY = 0, exactPos = null) => {
+      const placeMesh = (item, x, y, rot, meta, extraY = 0, exactPos = null, decorKey = null) => {
         if (!item) return;
-        const mesh = this.createItemMesh3D(item, rot, null);
+        const mesh = this.createItemMesh3D(item, rot, null, decorKey);
         const { rw, rh } = RaftCore.getDims(item, rot);
         const wp = RaftCore.gridToWorld(x, y, f);
         const wx = exactPos ? (exactPos.fx - GRID_ORIGIN) : (wp.wx + (rw - 1) * 0.5);
@@ -3305,7 +3349,7 @@ const Raft3D = {
         const onHalfFloor = f >= 1 && (baseCell?.id === 'half_floor' || baseCell?.halfHeight);
         const extraY = (obj.fy !== undefined) ? obj.fy : (onHalfFloor ? -FLOOR_H * 0.5 : 0);
         const ep = (obj.fx !== undefined && obj.fz !== undefined) ? { fx: obj.fx, fz: obj.fz } : null;
-        placeMesh(ITEM_MAP[obj.id], obj.x, obj.y, obj.rot, { f, x: obj.x, y: obj.y, kind: 'object', uid: obj.uid }, extraY, ep);
+        placeMesh(ITEM_MAP[obj.id], obj.x, obj.y, obj.rot, { f, x: obj.x, y: obj.y, kind: 'object', uid: obj.uid }, extraY, ep, obj.decorKey || null);
       }
     }
     this.gridPlane.position.y = 0.02;
@@ -5401,6 +5445,7 @@ function validateMoveGroup(items, df, dx, dy, enforceRules = state.rulesOn) {
       const origObj = state.floors[ref.f]?.objects.find(o => o.uid === ref.uid);
       const obj = { uid: ref.uid, id: ref.id, x: nx, y: ny, rot: ref.rot };
       if (ref.label) obj.label = ref.label;
+      if (origObj?.decorKey) obj.decorKey = origObj.decorKey;
       if (origObj?.fx !== undefined && origObj?.fz !== undefined) { obj.fx = +(origObj.fx + dx).toFixed(3); obj.fz = +(origObj.fz + dy).toFixed(3); }
       if (origObj?.fy !== undefined) obj.fy = origObj.fy;
       fl.objects.push(obj);
@@ -5928,6 +5973,15 @@ const RAFT_DECOR_NAMES = {
 };
 
 const RgdImporter = {
+  getDecorKey(idx) {
+    if (idx === 156) return 'decor_luckycat';
+    if (idx === 110) return 'decor_scrapduck';
+    if (idx === 158) return 'decor_rug_rect';
+    if (idx === 466) return 'decor_stringlight_h';
+    if (idx >= 484 && idx <= 487) return 'decor_motivsign';
+    if ((idx >= 204 && idx <= 228) || idx === 516 || (idx >= 520 && idx <= 527) || idx === 531 || idx === 532) return 'decor_recipe';
+    return null;
+  },
   getDecorLabel(idx) {
     if (RAFT_DECOR_NAMES[idx]) return RAFT_DECOR_NAMES[idx];
     if ((idx >= 332 && idx <= 338) || (idx >= 352 && idx <= 356) || (idx >= 469 && idx <= 472) || (idx >= 607 && idx <= 609)) return '액자 그림';
@@ -6368,6 +6422,9 @@ const RgdImporter = {
       let f = 0;
       if (e.it.placeRule === 'water_hole' || e.it.placeRule === 'hybrid_water') {
         f = 0;
+      } else if (e.id === 'decor_prop') {
+        // Use tight floor tolerance so high wall-mounted decor (e.g. y=2.20 on 1F) stays on the right floor
+        f = Math.max(0, Math.min(MAX_FLOORS - 1, Math.floor((e.y + 0.05) / FLOOR_STEP)));
       } else if (e.y >= 0.95 && e.y < 1.55) {
         f = 1; // Mezzanine half-floor platform (y ≈ 1.21)
       } else {
@@ -6396,18 +6453,20 @@ const RgdImporter = {
       const fl = floors[f];
       const obj = { uid: nextUid++, id: e.id, x: gx, y: gz, rot, fx, fz };
       if (e.id === 'decor_prop') {
-        // Wall-mounted decor (recipes, signs, string lights at y > floorY + 0.8) preserve exact height fy!
+        const dKey = this.getDecorKey(e.b.BlockIndex);
+        if (dKey) obj.decorKey = dKey;
         const relY = e.y - f * FLOOR_STEP;
-        if (relY > 0.75) {
-          // Group dense wall notes within 0.45 tiles so wall recipes don't stack overlapping markers
-          const nearby = fl.objects.find(o => o.id === 'decor_prop' && o.fy !== undefined && Math.hypot(o.fx - fx, o.fz - fz) < 0.55);
-          if (nearby) {
-            nearby._extra = (nearby._extra || 0) + 1;
-            const rootLbl = nearby._baseLabel || nearby.label || '장식 소품';
-            nearby._baseLabel = rootLbl;
-            nearby.label = `${rootLbl} 외 ${nearby._extra}개`;
-            stats.decor++;
-            continue;
+        if (relY > 0.45) {
+          if (!dKey) {
+            const nearby = fl.objects.find(o => o.id === 'decor_prop' && !o.decorKey && o.fy !== undefined && Math.hypot(o.fx - fx, o.fz - fz) < 0.55);
+            if (nearby) {
+              nearby._extra = (nearby._extra || 0) + 1;
+              const rootLbl = nearby._baseLabel || nearby.label || '장식 소품';
+              nearby._baseLabel = rootLbl;
+              nearby.label = `${rootLbl} 외 ${nearby._extra}개`;
+              stats.decor++;
+              continue;
+            }
           }
           obj.fy = round3(relY / TILE);
         }
