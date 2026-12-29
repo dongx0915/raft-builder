@@ -31,6 +31,8 @@ $overrides = @{
   water_pipe    = @{ offsetY=0.16 }
   fuel_pipe     = @{ offsetY=0.16 }
   paint_mill    = @{ offsetY=0.54 }
+  sofa          = @{ scale=0.80 }
+  piano         = @{ scale=0.72 }
 }
 
 $models = [ordered]@{}
@@ -70,7 +72,7 @@ foreach ($p in $rep.PSObject.Properties) {
 }
 
 $manifest = [ordered]@{
-  version = 5
+  version = 6
   raftTileUnits = 1.5
   floorHeight = 1.6
   count = $models.Count

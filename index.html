@@ -15,6 +15,7 @@
 <link rel="stylesheet" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js" onerror="(function(){var s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js';document.head.appendChild(s);})();"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/DRACOLoader.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
 <script src="./firebase-config.js"></script>
@@ -1226,6 +1227,7 @@
       <div class="move-banner" id="moveBanner">
         <strong id="moveBannerTitle" style="font-weight:600;">이동 중</strong>
         <span class="mv-hint"><kbd>클릭</kbd> 확정</span>
+        <span class="mv-hint"><kbd>R</kbd> 회전</span>
         <span class="mv-hint"><kbd>방향키</kbd> 1칸</span>
         <span class="mv-hint"><kbd>PgUp/Dn</kbd> 층</span>
         <button class="btn sm primary" onclick="commitMoveSelection()">확정</button>
@@ -1298,10 +1300,12 @@
             <div class="bom-seg">
               <button class="btn sm active" id="bomAllBtn" onclick="setBomScope('all')">전체</button>
               <button class="btn sm" id="bomCurBtn" onclick="setBomScope('current')">현재층</button>
+              <button class="btn sm" id="bomDiffBtn" onclick="setBomScope('diff')">증감</button>
             </div>
             <button class="btn sm bom-copy-btn" onclick="copyBOM()">복사</button>
           </div>
         </div>
+        <div id="navSpecBox" style="display:none;padding:8px 10px;border-radius:10px;background:var(--subtle);margin-bottom:8px;font-size:11.5px;line-height:1.45;"></div>
         <div class="bom-list" id="bomList"></div>
       </div>
     </aside>
@@ -1367,7 +1371,7 @@
         <input type="file" id="glbFileInput" accept=".glb,.gltf" multiple hidden onchange="GlbManager.handleFiles(this.files);this.value='';" />
       </div>
       <div class="file-action-bar">
-        <span id="glbSummaryBadge" style="font-size:12px;font-weight:600;color:var(--fg-strong);">0 / 70 적용됨</span>
+        <span id="glbSummaryBadge" style="font-size:12px;font-weight:600;color:var(--fg-strong);">0 / 78 적용됨</span>
         <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
           <label style="display:inline-flex;align-items:center;gap:5px;font-size:11.5px;color:var(--muted);cursor:pointer;">
             <input type="checkbox" id="glbAutoLoadChk" onchange="GlbManager.setAutoLoadStatic(this.checked)" /> 자동 불러오기
@@ -1488,7 +1492,8 @@ const CATEGORIES = [
   { id: 'nav', name: '항해/동력' },
   { id: 'surv', name: '물/요리' },
   { id: 'craft', name: '제작/연료' },
-  { id: 'farm', name: '농사/보관' }
+  { id: 'farm', name: '농사/보관' },
+  { id: 'decor', name: '인테리어' }
 ];
 
 const RULE_META = {
@@ -1609,7 +1614,17 @@ const ITEMS = [
   // 10. upper_only (Floor 1+ only, walkable upper floor)
   { id: 'receiver', name: '수신기', cat: 'nav', layer: 'object', placeRule: 'upper_only', w: 1, h: 1, cost: { plank: 8, plastic: 6, circuit: 2, hinge: 1 } },
   { id: 'antenna', name: '안테나', cat: 'nav', layer: 'object', placeRule: 'upper_only', w: 1, h: 1, cost: { scrap: 4, circuit: 1, bolt: 1 } },
-  { id: 'wind_turbine', name: '풍력 터빈', cat: 'craft', layer: 'object', placeRule: 'upper_only', w: 1, h: 1, cost: { titanium: 4, metal: 4, plastic: 6, circuit: 1 } }
+  { id: 'wind_turbine', name: '풍력 터빈', cat: 'craft', layer: 'object', placeRule: 'upper_only', w: 1, h: 1, cost: { titanium: 4, metal: 4, plastic: 6, circuit: 1 } },
+
+  // 11. decor / interior furniture (walkable floor)
+  { id: 'chair', name: '나무 의자', cat: 'decor', layer: 'object', placeRule: 'floor', w: 1, h: 1, cost: { plank: 4, nail: 2 } },
+  { id: 'table', name: '사각 테이블', cat: 'decor', layer: 'object', placeRule: 'floor', w: 1, h: 1, cost: { plank: 6, nail: 2 } },
+  { id: 'sofa', name: '소파', cat: 'decor', layer: 'object', placeRule: 'floor', w: 2, h: 1, cost: { plank: 8, palm: 8, nail: 4 } },
+  { id: 'cupboard', name: '찬장', cat: 'decor', layer: 'object', placeRule: 'floor', w: 1, h: 1, cost: { plank: 8, nail: 4, hinge: 1 } },
+  { id: 'plant_pot', name: '몬스테라 화분', cat: 'decor', layer: 'object', placeRule: 'floor', w: 1, h: 1, cost: { clay: 2, dirt: 1, palm: 2 } },
+  { id: 'clock', name: '시계', cat: 'decor', layer: 'object', placeRule: 'floor', w: 1, h: 1, cost: { plank: 4, scrap: 2, glass: 1 } },
+  { id: 'radio', name: '라디오', cat: 'decor', layer: 'object', placeRule: 'floor', w: 1, h: 1, cost: { plastic: 4, scrap: 4, circuit: 1 } },
+  { id: 'piano', name: '피아노', cat: 'decor', layer: 'object', placeRule: 'floor', w: 2, h: 2, cost: { plank: 16, metal: 2, rope: 4, hinge: 2 } }
 ];
 // Extra non-catalog preservation type for decorative props imported from Raft .rgd saves
 const DECOR_PROP_ITEM = { id: 'decor_prop', name: '장식 소품', cat: 'farm', layer: 'object', placeRule: 'floor', w: 1, h: 1, cost: {}, hidden: true };
@@ -1863,6 +1878,39 @@ const RaftCore = {
     }
     return { mats, total };
   },
+  calcNavStats(floors) {
+    const fl0 = floors[0] || { base: {}, objects: [] };
+    let foundations = 0, reinforced = 0, engines = 0, sails = 0, anchors = 0;
+    for (const v of Object.values(fl0.base || {})) {
+      if (v.id === 'foundation' || v.id === 'tri_foundation' || v.id === 'reinforced') {
+        foundations++;
+        if (v.id === 'reinforced') reinforced++;
+      }
+    }
+    for (let f = 0; f < MAX_FLOORS; f++) {
+      const fl = floors[f]; if (!fl) continue;
+      for (const o of fl.objects || []) {
+        if (o.id === 'engine') engines++;
+        else if (o.id === 'sail') sails++;
+        else if (o.id === 'anchor' || o.id === 'adv_anchor') anchors++;
+      }
+    }
+    // Raft Final Chapter: 1 engine per 100 foundations, capped at 6 engines (6 engines power any raft at max speed)
+    const neededEngines = foundations > 0 ? Math.min(6, Math.ceil(foundations / 100)) : 0;
+    return { foundations, reinforced, engines, neededEngines, overEngines: engines > 6, sails, anchors };
+  },
+  calcBomDiff(currentFloors, baseline) {
+    const cur = this.calcBOM(currentFloors, 'all', 0);
+    if (!baseline || !baseline.mats) return { added: {}, removed: {}, deltaItems: 0, hasBaseline: false };
+    const keys = new Set([...Object.keys(cur.mats), ...Object.keys(baseline.mats)]);
+    const added = {}, removed = {};
+    for (const m of keys) {
+      const d = (cur.mats[m] || 0) - (baseline.mats[m] || 0);
+      if (d > 0) added[m] = d;
+      else if (d < 0) removed[m] = -d;
+    }
+    return { added, removed, deltaItems: cur.total - (baseline.total || 0), hasBaseline: true };
+  },
   buildSampleFloors() {
     const floors = this.createEmptyFloors();
     let uid = 1;
@@ -1943,6 +1991,9 @@ const state = {
   floors: RaftCore.createEmptyFloors(),
   nextUid: 1,
   history: [],
+  redoHistory: [],
+  clipboard: null,
+  bomBaseline: null,
   selected: null,
   multiSel: [],
   moveOp: null,
@@ -2020,10 +2071,21 @@ const GlbManager = {
     }
     return null;
   },
+  _dracoLoader: null,
+  getDracoLoader() {
+    if (!this._dracoLoader && typeof THREE !== 'undefined' && THREE.DRACOLoader) {
+      this._dracoLoader = new THREE.DRACOLoader();
+      this._dracoLoader.setDecoderPath(new URL('./libs/draco/', location.href).href);
+    }
+    return this._dracoLoader;
+  },
   parseGLB(buffer) {
     return new Promise((resolve, reject) => {
       if (typeof THREE === 'undefined' || !THREE.GLTFLoader) return reject(new Error('GLTFLoader 없음'));
-      new THREE.GLTFLoader().parse(buffer, '', gltf => {
+      const loader = new THREE.GLTFLoader();
+      const draco = this.getDracoLoader();
+      if (draco) loader.setDRACOLoader(draco);
+      loader.parse(buffer, '', gltf => {
         const root = gltf.scene || gltf.scenes[0];
         root.traverse(ch => {
           if (!ch.isMesh) return;
@@ -2216,7 +2278,7 @@ const GlbManager = {
     this._staticPromise = (async () => {
       let manifest = null;
       try {
-        const mr = await fetch('./models/manifest.json?v=5', { cache: 'no-cache' });
+        const mr = await fetch('./models/manifest.json?v=6', { cache: 'no-cache' });
         if (mr.ok) {
           manifest = await mr.json();
           if (manifest && manifest.models) this.manifestDefaults = manifest.models;
@@ -2572,7 +2634,7 @@ function renderFpInventory() {
     const it = ITEM_MAP[id] || ITEM_MAP[DEFAULT_FP_HOTBAR[i]];
     return `<button class="fp-inv-slot ${i === fpEditSlot ? 'editing' : ''}" title="${i + 1}번 칸: ${it.name}" onclick="fpEditSlot=${i};renderFpInventory()">
       <span class="fp-slot-num">${i + 1}</span>
-      <img src="${getThumbURL(it.id)}" onerror="this.onerror=null;this.src=getThumbFallbackURL('${it.id}')" alt="${it.name}" />
+      <img loading="lazy" src="${getThumbURL(it.id)}" onerror="this.onerror=null;this.src=getThumbFallbackURL('${it.id}')" alt="${it.name}" />
       <span class="fp-inv-slot-name">${it.name}</span>
     </button>`;
   }).join('');
@@ -5132,14 +5194,26 @@ function downloadBlueprintPNG() {
    ============================================================================ */
 function pushHistory() {
   state.history.push(JSON.stringify({ floors: state.floors, nextUid: state.nextUid }));
-  if (state.history.length > 30) state.history.shift();
+  if (state.history.length > 40) state.history.shift();
+  state.redoHistory = [];
 }
 function undoAction() {
   if (!RoomManager.requireEdit()) return;
   if (!state.history.length) return showToast('되돌릴 작업이 없습니다.', true);
+  state.redoHistory.push(JSON.stringify({ floors: state.floors, nextUid: state.nextUid }));
+  if (state.redoHistory.length > 40) state.redoHistory.shift();
   const prev = JSON.parse(state.history.pop());
   state.floors = prev.floors; state.nextUid = prev.nextUid;
   clearSelection(); syncAllViews(); showToast('실행 취소되었습니다.');
+}
+function redoAction() {
+  if (!RoomManager.requireEdit()) return;
+  if (!state.redoHistory.length) return showToast('다시 실행할 작업이 없습니다.', true);
+  state.history.push(JSON.stringify({ floors: state.floors, nextUid: state.nextUid }));
+  if (state.history.length > 40) state.history.shift();
+  const next = JSON.parse(state.redoHistory.pop());
+  state.floors = next.floors; state.nextUid = next.nextUid;
+  clearSelection(); syncAllViews(); showToast('다시 실행했습니다.');
 }
 function placeAt(f, x, y, item, rot) {
   if (!RoomManager.requireEdit()) return false;
@@ -5360,24 +5434,78 @@ function cloneFloorsLight(floors) {
   }
   return out;
 }
-function validateMoveGroup(items, df, dx, dy, enforceRules = state.rulesOn) {
-  if (!items || !items.length) return { ok: false, reason: '선택된 항목이 없습니다.' };
-  const temp = cloneFloorsLight(state.floors);
-  const removedFloors = new Set();
-  for (const ref of items) {
-    const fl = temp[ref.f]; if (!fl) continue;
-    removedFloors.add(ref.f);
-    if (ref.kind === 'base') delete fl.base[ref.key];
-    else if (ref.kind === 'edge') delete fl.edge[ref.key];
-    else if (ref.kind === 'attach') delete fl.attach[ref.key];
-    else if (ref.kind === 'pillar') delete fl.pillar[ref.key];
-    else if (ref.kind === 'object') fl.objects = fl.objects.filter(o => o.uid !== ref.uid);
+function enrichSelRefForTransform(ref) {
+  const fl = state.floors[ref.f];
+  const out = { ...ref };
+  if (!fl) return out;
+  if (ref.kind === 'base' && fl.base[ref.key]?.halfHeight) out._halfHeight = true;
+  if (ref.kind === 'edge' && fl.edge[ref.key]?.upperHalf) out._upperHalf = true;
+  if (ref.kind === 'pillar' && fl.pillar[ref.key]?.fx !== undefined) {
+    out._fx = fl.pillar[ref.key].fx; out._fz = fl.pillar[ref.key].fz;
   }
-  removedFloors.forEach(f => RaftCore.rebuildOcc(temp[f]));
+  if (ref.kind === 'object') {
+    const o = fl.objects.find(x => x.uid === ref.uid);
+    if (o) {
+      if (o.label) out.label = o.label;
+      if (o.decorKey) out._decorKey = o.decorKey;
+      if (o.fx !== undefined && o.fz !== undefined) { out._fx = o.fx; out._fz = o.fz; }
+      if (o.fy !== undefined) out._fy = o.fy;
+    }
+  }
+  return out;
+}
+function rotateGroupItemsCW(items) {
+  if (!items || !items.length) return [];
+  let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+  for (const r of items) {
+    const it = ITEM_MAP[r.id]; if (!it) continue;
+    const { rw, rh } = RaftCore.getDims(it, r.rot);
+    if (r.x < minX) minX = r.x;
+    if (r.x + rw > maxX) maxX = r.x + rw;
+    if (r.y < minY) minY = r.y;
+    if (r.y + rh > maxY) maxY = r.y + rh;
+  }
+  const cx = (minX + maxX) / 2, cy = (minY + maxY) / 2;
+  return items.map(r => {
+    const it = ITEM_MAP[r.id]; if (!it) return { ...r };
+    const { rw, rh } = RaftCore.getDims(it, r.rot);
+    const nRot = (r.rot + 1) % 4;
+    const { rw: nrw, rh: nrh } = RaftCore.getDims(it, nRot);
+    const icx = r.x + rw / 2, icy = r.y + rh / 2;
+    const ncx = cx - (icy - cy), ncy = cy + (icx - cx);
+    const nx = Math.round(ncx - nrw / 2);
+    const ny = Math.round(ncy - nrh / 2);
+    const next = { ...r, x: nx, y: ny, rot: nRot };
+    if (r._fx !== undefined && r._fz !== undefined) {
+      next._fx = +(cx - (r._fz - cy)).toFixed(3);
+      next._fz = +(cy + (r._fx - cx)).toFixed(3);
+    }
+    return next;
+  });
+}
+function validateMoveGroup(items, df, dx, dy, enforceRules = state.rulesOn, opts = {}) {
+  if (!items || !items.length) return { ok: false, reason: '선택된 항목이 없습니다.' };
+  const isPaste = !!opts.isPaste;
+  const sourceRefs = opts.sourceRefs || items;
+  const temp = cloneFloorsLight(state.floors);
+  if (!isPaste) {
+    const removedFloors = new Set();
+    for (const ref of sourceRefs) {
+      const fl = temp[ref.f]; if (!fl) continue;
+      removedFloors.add(ref.f);
+      if (ref.kind === 'base') delete fl.base[ref.key];
+      else if (ref.kind === 'edge') delete fl.edge[ref.key];
+      else if (ref.kind === 'attach') delete fl.attach[ref.key];
+      else if (ref.kind === 'pillar') delete fl.pillar[ref.key];
+      else if (ref.kind === 'object') fl.objects = fl.objects.filter(o => o.uid !== ref.uid);
+    }
+    removedFloors.forEach(f => RaftCore.rebuildOcc(temp[f]));
+  }
 
   const order = { base: 0, pillar: 1, edge: 2, attach: 3, object: 4 };
   const sorted = [...items].sort((a, b) => (a.f - b.f) || (order[a.kind] - order[b.kind]));
   const movedRefs = [];
+  let nextUidCursor = state.nextUid;
 
   for (const ref of sorted) {
     const it = ITEM_MAP[ref.id];
@@ -5393,41 +5521,43 @@ function validateMoveGroup(items, df, dx, dy, enforceRules = state.rulesOn) {
     const fl = temp[nf];
     if (ref.kind === 'base') {
       const nk = `${nx},${ny}`;
-      if (it.placeRule === 'water_level' && nf !== 0) return { ok: false, reason: '1층 수면 구조물은 1층에만 이동할 수 있습니다.' };
-      if (it.placeRule === 'upper_floor' && nf < 1) return { ok: false, reason: '상층 바닥은 2층 이상에만 이동할 수 있습니다.' };
-      if (fl.base[nk] || (nf === 0 && fl.occ[nk])) return { ok: false, reason: '이동할 위치에 이미 구조물이 있습니다.' };
-      const origBase = state.floors[ref.f]?.base[ref.key];
+      if (it.placeRule === 'water_level' && nf !== 0) return { ok: false, reason: '1층 수면 구조물은 1층에만 배치할 수 있습니다.' };
+      if (it.placeRule === 'upper_floor' && nf < 1) return { ok: false, reason: '상층 바닥은 2층 이상에만 배치할 수 있습니다.' };
+      if (fl.base[nk] || (nf === 0 && fl.occ[nk])) return { ok: false, reason: '대상 위치에 이미 구조물이 있습니다.' };
+      const origBase = !isPaste ? state.floors[ref.f]?.base[ref.key] : null;
       const nb = { id: ref.id, rot: ref.rot };
-      if (origBase?.halfHeight) nb.halfHeight = true;
+      if (ref._halfHeight || origBase?.halfHeight) nb.halfHeight = true;
       fl.base[nk] = nb;
       movedRefs.push(makeSelRef(nf, nx, ny, { kind: 'base', key: nk, id: ref.id, rot: ref.rot }));
     } else if (ref.kind === 'pillar') {
       const nk = `${nx},${ny}`;
-      if (fl.pillar[nk]) return { ok: false, reason: '이동할 위치에 이미 기둥이 있습니다.' };
+      if (fl.pillar[nk]) return { ok: false, reason: '대상 위치에 이미 기둥이 있습니다.' };
       if (enforceRules) {
         const val = RaftCore.validatePlacement(temp, nf, nx, ny, it, ref.rot, true);
         if (!val.ok) return { ok: false, reason: val.reason };
       }
-      const origP = state.floors[ref.f]?.pillar[ref.key];
+      const origP = !isPaste ? state.floors[ref.f]?.pillar[ref.key] : null;
       const np = { id: ref.id, rot: ref.rot };
-      if (origP?.fx !== undefined && origP?.fz !== undefined) { np.fx = +(origP.fx + dx).toFixed(3); np.fz = +(origP.fz + dy).toFixed(3); }
+      const fxSrc = ref._fx !== undefined ? ref._fx : origP?.fx;
+      const fzSrc = ref._fz !== undefined ? ref._fz : origP?.fz;
+      if (fxSrc !== undefined && fzSrc !== undefined) { np.fx = +(fxSrc + dx).toFixed(3); np.fz = +(fzSrc + dy).toFixed(3); }
       fl.pillar[nk] = np;
       movedRefs.push(makeSelRef(nf, nx, ny, { kind: 'pillar', key: nk, id: ref.id, rot: ref.rot }));
     } else if (ref.kind === 'edge') {
       const nk = `${nx},${ny},${ref.rot}`;
-      if (fl.edge[nk]) return { ok: false, reason: '이동할 위치에 이미 벽 또는 난간이 있습니다.' };
+      if (fl.edge[nk]) return { ok: false, reason: '대상 위치에 이미 벽 또는 난간이 있습니다.' };
       if (enforceRules) {
         const val = RaftCore.validatePlacement(temp, nf, nx, ny, it, ref.rot, true);
         if (!val.ok) return { ok: false, reason: val.reason };
       }
-      const origE = state.floors[ref.f]?.edge[ref.key];
+      const origE = !isPaste ? state.floors[ref.f]?.edge[ref.key] : null;
       const ne = { id: ref.id, rot: ref.rot };
-      if (origE?.upperHalf) ne.upperHalf = true;
+      if (ref._upperHalf || origE?.upperHalf) ne.upperHalf = true;
       fl.edge[nk] = ne;
       movedRefs.push(makeSelRef(nf, nx, ny, { kind: 'edge', key: nk, id: ref.id, rot: ref.rot }));
     } else if (ref.kind === 'attach') {
       const nk = `${nx},${ny},${ref.rot}`;
-      if (fl.attach[nk]) return { ok: false, reason: '이동할 위치에 이미 부착물이 있습니다.' };
+      if (fl.attach[nk]) return { ok: false, reason: '대상 위치에 이미 부착물이 있습니다.' };
       if (enforceRules) {
         const val = RaftCore.validatePlacement(temp, nf, nx, ny, it, ref.rot, true);
         if (!val.ok) return { ok: false, reason: val.reason };
@@ -5436,24 +5566,29 @@ function validateMoveGroup(items, df, dx, dy, enforceRules = state.rulesOn) {
       movedRefs.push(makeSelRef(nf, nx, ny, { kind: 'attach', key: nk, id: ref.id, rot: ref.rot }));
     } else if (ref.kind === 'object') {
       for (const c of cells) {
-        if (fl.occ[`${c.x},${c.y}`]) return { ok: false, reason: '이동할 위치에 이미 다른 설비가 있습니다.' };
+        if (fl.occ[`${c.x},${c.y}`]) return { ok: false, reason: '대상 위치에 이미 다른 설비가 있습니다.' };
       }
       if (enforceRules) {
         const val = RaftCore.validatePlacement(temp, nf, nx, ny, it, ref.rot, true);
         if (!val.ok) return { ok: false, reason: val.reason };
       }
-      const origObj = state.floors[ref.f]?.objects.find(o => o.uid === ref.uid);
-      const obj = { uid: ref.uid, id: ref.id, x: nx, y: ny, rot: ref.rot };
+      const origObj = !isPaste ? state.floors[ref.f]?.objects.find(o => o.uid === ref.uid) : null;
+      const uid = isPaste ? (nextUidCursor++) : ref.uid;
+      const obj = { uid, id: ref.id, x: nx, y: ny, rot: ref.rot };
       if (ref.label) obj.label = ref.label;
-      if (origObj?.decorKey) obj.decorKey = origObj.decorKey;
-      if (origObj?.fx !== undefined && origObj?.fz !== undefined) { obj.fx = +(origObj.fx + dx).toFixed(3); obj.fz = +(origObj.fz + dy).toFixed(3); }
-      if (origObj?.fy !== undefined) obj.fy = origObj.fy;
+      const dKey = ref._decorKey || origObj?.decorKey;
+      if (dKey) obj.decorKey = dKey;
+      const fxSrc = ref._fx !== undefined ? ref._fx : origObj?.fx;
+      const fzSrc = ref._fz !== undefined ? ref._fz : origObj?.fz;
+      if (fxSrc !== undefined && fzSrc !== undefined) { obj.fx = +(fxSrc + dx).toFixed(3); obj.fz = +(fzSrc + dy).toFixed(3); }
+      const fySrc = ref._fy !== undefined ? ref._fy : origObj?.fy;
+      if (fySrc !== undefined) obj.fy = fySrc;
       fl.objects.push(obj);
       RaftCore.rebuildOcc(fl);
       movedRefs.push(makeSelRef(nf, nx, ny, { kind: 'object', uid: obj.uid, id: obj.id, rot: obj.rot, label: obj.label }));
     }
   }
-  return { ok: true, tempFloors: temp, movedRefs };
+  return { ok: true, tempFloors: temp, movedRefs, nextUid: nextUidCursor };
 }
 function syncMoveBanner() {
   const el = document.getElementById('moveBanner');
@@ -5461,10 +5596,10 @@ function syncMoveBanner() {
   if (!el) return;
   if (!state.moveOp) { el.classList.remove('show'); return; }
   el.classList.add('show');
-  const { items, df, dx, dy, valid } = state.moveOp;
+  const { items, df, dx, dy, valid, isPaste } = state.moveOp;
   const deltaTxt = `(${dx >= 0 ? '+' : ''}${dx}, ${dy >= 0 ? '+' : ''}${dy}${df ? `, ${df > 0 ? '+' : ''}${df}F` : ''})`;
   if (title) {
-    title.textContent = `${items.length}개 이동 ${deltaTxt}`;
+    title.textContent = `${items.length}개 ${isPaste ? '붙여넣기' : '이동'} ${deltaTxt}`;
     title.style.color = valid ? 'var(--fg-strong)' : 'var(--red)';
   }
 }
@@ -5472,8 +5607,9 @@ function startMoveSelection() {
   if (!RoomManager.requireEdit()) return;
   const refs = getSelectedRefs();
   if (!refs.length) return showToast('이동할 항목을 먼저 선택하세요.', true);
-  const anchor = refs.reduce((a, r) => ({ f: Math.min(a.f, r.f), x: Math.min(a.x, r.x), y: Math.min(a.y, r.y) }), { f: refs[0].f, x: refs[0].x, y: refs[0].y });
-  state.moveOp = { items: refs.map(r => ({ ...r })), anchor, df: 0, dx: 0, dy: 0, valid: true, reason: '', originHover: null };
+  const enriched = refs.map(enrichSelRefForTransform);
+  const anchor = enriched.reduce((a, r) => ({ f: Math.min(a.f, r.f), x: Math.min(a.x, r.x), y: Math.min(a.y, r.y) }), { f: enriched[0].f, x: enriched[0].x, y: enriched[0].y });
+  state.moveOp = { items: enriched, sourceRefs: refs.map(r => ({ ...r })), isPaste: false, rotSteps: 0, anchor, df: 0, dx: 0, dy: 0, valid: true, reason: '', originHover: null };
   if (state.viewMode === '3d' && Raft3D.lastPointer) {
     const hit = Raft3D.raycastFloor(Raft3D.lastPointer.x, Raft3D.lastPointer.y, anchor.f);
     if (hit) state.moveOp.originHover = { gx: hit.gx, gz: hit.gz };
@@ -5484,10 +5620,49 @@ function startMoveSelection() {
   if (state.viewMode === '3d') Raft3D.renderMoveGhost();
   else if (state.viewMode === '2d') render2D();
 }
+function copySelection() {
+  const refs = getSelectedRefs();
+  if (!refs.length) return showToast('복사할 항목을 먼저 선택하세요.', true);
+  state.clipboard = refs.map(enrichSelRefForTransform);
+  showToast(`${refs.length}개 항목을 복사했습니다. (Ctrl+V로 붙여넣기)`);
+  return state.clipboard.length;
+}
+function pasteSelection(defaultDx = 2, defaultDy = 0) {
+  if (!RoomManager.requireEdit()) return false;
+  if (!state.clipboard || !state.clipboard.length) {
+    const refs = getSelectedRefs();
+    if (!refs.length) { showToast('복사된 항목이 없습니다. 먼저 선택 후 Ctrl+C를 누르세요.', true); return false; }
+    state.clipboard = refs.map(enrichSelRefForTransform);
+  }
+  if (state.moveOp) cancelMoveSelection(true);
+  const items = state.clipboard.map(r => ({ ...r }));
+  const anchor = items.reduce((a, r) => ({ f: Math.min(a.f, r.f), x: Math.min(a.x, r.x), y: Math.min(a.y, r.y) }), { f: items[0].f, x: items[0].x, y: items[0].y });
+  const res = validateMoveGroup(items, 0, defaultDx, defaultDy, state.rulesOn, { isPaste: true });
+  state.moveOp = { items, sourceRefs: [], isPaste: true, rotSteps: 0, anchor, df: 0, dx: defaultDx, dy: defaultDy, valid: res.ok, reason: res.reason || '', originHover: null };
+  if (state.viewMode === '3d' && Raft3D.lastPointer) {
+    const hit = Raft3D.raycastFloor(Raft3D.lastPointer.x, Raft3D.lastPointer.y, anchor.f);
+    if (hit) state.moveOp.originHover = { gx: hit.gx - defaultDx, gz: hit.gz - defaultDy };
+  } else if (state.viewMode === '2d' && state.hover2d) {
+    state.moveOp.originHover = { gx: state.hover2d.gx - defaultDx, gz: state.hover2d.gy - defaultDy };
+  }
+  syncMoveBanner();
+  if (state.viewMode === '3d') Raft3D.renderMoveGhost();
+  else if (state.viewMode === '2d') render2D();
+  return true;
+}
+function rotateMoveOpPreview() {
+  if (!state.moveOp) return;
+  state.moveOp.items = rotateGroupItemsCW(state.moveOp.items);
+  state.moveOp.rotSteps = ((state.moveOp.rotSteps || 0) + 1) % 4;
+  updateMoveDelta(state.moveOp.df, state.moveOp.dx, state.moveOp.dy);
+}
 function updateMoveDelta(df, dx, dy) {
   if (!state.moveOp) return;
   state.moveOp.df = df; state.moveOp.dx = dx; state.moveOp.dy = dy;
-  const res = validateMoveGroup(state.moveOp.items, df, dx, dy);
+  const res = validateMoveGroup(state.moveOp.items, df, dx, dy, state.rulesOn, {
+    isPaste: state.moveOp.isPaste,
+    sourceRefs: state.moveOp.sourceRefs
+  });
   state.moveOp.valid = res.ok;
   state.moveOp.reason = res.reason || '';
   syncMoveBanner();
@@ -5496,12 +5671,13 @@ function updateMoveDelta(df, dx, dy) {
 }
 function commitMoveSelection() {
   if (!state.moveOp) return false;
-  const { items, df, dx, dy } = state.moveOp;
-  if (df === 0 && dx === 0 && dy === 0) { cancelMoveSelection(); return true; }
-  const res = validateMoveGroup(items, df, dx, dy);
-  if (!res.ok) { showToast(res.reason || '이 위치로 이동할 수 없습니다.', true); return false; }
+  const { items, df, dx, dy, isPaste, sourceRefs, rotSteps } = state.moveOp;
+  if (!isPaste && df === 0 && dx === 0 && dy === 0 && !rotSteps) { cancelMoveSelection(); return true; }
+  const res = validateMoveGroup(items, df, dx, dy, state.rulesOn, { isPaste, sourceRefs });
+  if (!res.ok) { showToast(res.reason || '이 위치에 배치할 수 없습니다.', true); return false; }
   pushHistory();
   state.floors = res.tempFloors;
+  if (isPaste && res.nextUid) state.nextUid = res.nextUid;
   state.moveOp = null;
   syncMoveBanner();
   if (Raft3D.ready) { while (Raft3D.ghostGroup.children.length) Raft3D.ghostGroup.remove(Raft3D.ghostGroup.children[0]); }
@@ -5510,19 +5686,37 @@ function commitMoveSelection() {
   syncAllViews();
   renderInspector();
   Raft3D.updateSelectionWireframe();
-  showToast(`${items.length}개 항목을 이동했습니다.`);
+  showToast(isPaste ? `${items.length}개 항목을 붙여넣었습니다.` : `${items.length}개 항목을 이동했습니다.`);
   return true;
 }
 function cancelMoveSelection(silent = false) {
   if (!state.moveOp) return;
+  const wasPaste = !!state.moveOp.isPaste;
   state.moveOp = null;
   syncMoveBanner();
   if (Raft3D.ready) { while (Raft3D.ghostGroup.children.length) Raft3D.ghostGroup.remove(Raft3D.ghostGroup.children[0]); }
   if (state.viewMode === '2d') render2D();
-  if (!silent) showToast('이동을 취소했습니다.');
+  if (!silent) showToast(wasPaste ? '붙여넣기를 취소했습니다.' : '이동을 취소했습니다.');
 }
 function rotateSelected() {
   if (!RoomManager.requireEdit()) return;
+  const refs = getSelectedRefs();
+  if (!refs.length) return;
+  if (refs.length > 1) {
+    const enriched = refs.map(enrichSelRefForTransform);
+    const rotated = rotateGroupItemsCW(enriched);
+    const res = validateMoveGroup(rotated, 0, 0, 0, state.rulesOn, { isPaste: false, sourceRefs: refs });
+    if (!res.ok) { showToast(res.reason || '선택한 그룹을 회전할 공간이 부족합니다.', true); return; }
+    pushHistory();
+    state.floors = res.tempFloors;
+    state.multiSel = res.movedRefs;
+    syncPrimarySelectedFromMulti();
+    syncAllViews();
+    renderInspector();
+    Raft3D.updateSelectionWireframe();
+    showToast(`${refs.length}개 항목을 90° 회전했습니다.`);
+    return;
+  }
   if (!state.selected) return;
   const cur = state.selected.stack[state.selected.idx], fl = state.floors[state.selected.f], nRot = (cur.rot + 1) % 4;
   pushHistory();
@@ -5710,9 +5904,11 @@ function renderInspector() {
         <span style="font-size:10.5px;font-weight:500;color:var(--fg-subtle);">선택 항목 재료</span>
         <span style="font-size:11.5px;color:var(--fg-body);line-height:1.45;">${costStr}</span>
       </div>` : ''}
-      <div style="display:flex;gap:6px;">
-        <button class="btn sm primary" style="flex:1;" onclick="startMoveSelection()">옮기기</button>
-        <button class="btn sm danger-ghost" style="flex:1;" onclick="deleteSelected()">삭제</button>
+      <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;">
+        <button class="btn sm primary" onclick="startMoveSelection()">옮기기</button>
+        <button class="btn sm" onclick="rotateSelected()">90° 회전</button>
+        <button class="btn sm" onclick="copySelection();pasteSelection()">복제 배치</button>
+        <button class="btn sm danger-ghost" onclick="deleteSelected()">삭제</button>
       </div>`;
 
     pop.classList.add('show');
@@ -5721,6 +5917,8 @@ function renderInspector() {
     document.getElementById('popStack').innerHTML = '';
     document.getElementById('popActions').innerHTML = `
       <button class="btn sm primary" style="flex:1;" onclick="startMoveSelection()">옮기기 (M)</button>
+      <button class="btn sm" style="flex:1;" onclick="rotateSelected()">회전 (R)</button>
+      <button class="btn sm" style="flex:1;" onclick="copySelection();pasteSelection()">복제</button>
       <button class="btn sm danger-ghost" style="flex:1;" onclick="deleteSelected()">삭제</button>`;
     return;
   }
@@ -5761,16 +5959,114 @@ function renderInspector() {
     ${isDecor ? '' : '<button class="btn sm" style="flex:1;" onclick="cloneSelected()">복제</button>'}
     <button class="btn sm danger-ghost" style="flex:1;" onclick="deleteSelected()">삭제</button>`;
 }
-function setBomScope(s) { state.bomScope = s; document.getElementById('bomAllBtn').classList.toggle('active', s === 'all'); document.getElementById('bomCurBtn').classList.toggle('active', s === 'current'); renderBOM(); }
+function getBomBaselineStorageKey() {
+  const rid = (typeof RoomManager !== 'undefined' && RoomManager.roomId) ? RoomManager.roomId : 'local';
+  return `raft_bom_baseline_v1_${rid}`;
+}
+function loadBomBaseline() {
+  try {
+    const raw = localStorage.getItem(getBomBaselineStorageKey());
+    state.bomBaseline = raw ? JSON.parse(raw) : null;
+  } catch (e) { state.bomBaseline = null; }
+  return state.bomBaseline;
+}
+function captureBomBaseline(label = '현재 뗏목', silent = false) {
+  const { mats, total } = RaftCore.calcBOM(state.floors, 'all', 0);
+  state.bomBaseline = { mats, total, label, savedAt: Date.now() };
+  try { localStorage.setItem(getBomBaselineStorageKey(), JSON.stringify(state.bomBaseline)); } catch (e) {}
+  renderBOM();
+  if (!silent) showToast(`재료 비교 기준점을 저장했습니다. (${total}개 기준)`);
+}
+function setBomScope(s) {
+  state.bomScope = s;
+  document.getElementById('bomAllBtn')?.classList.toggle('active', s === 'all');
+  document.getElementById('bomCurBtn')?.classList.toggle('active', s === 'current');
+  document.getElementById('bomDiffBtn')?.classList.toggle('active', s === 'diff');
+  if (s === 'diff' && !state.bomBaseline) loadBomBaseline();
+  renderBOM();
+}
+function renderNavSpec() {
+  const box = document.getElementById('navSpecBox');
+  if (!box) return;
+  const nav = RaftCore.calcNavStats(state.floors);
+  if (nav.foundations === 0 && nav.engines === 0) { box.style.display = 'none'; return; }
+  box.style.display = 'block';
+  let statusTxt = `권장 엔진 ${nav.neededEngines}대`;
+  let statusCol = 'var(--muted)';
+  if (nav.overEngines) { statusTxt = `엔진 초과 (최대 6대)`; statusCol = 'var(--amber)'; }
+  else if (nav.engines >= nav.neededEngines && nav.neededEngines > 0) { statusTxt = `최고 속도 충족`; statusCol = 'var(--green)'; }
+  else if (nav.engines > 0) { statusTxt = `${nav.neededEngines - nav.engines}대 부족`; statusCol = 'var(--amber)'; }
+  box.innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+      <span style="color:var(--fg-body);font-weight:600;font-variant-numeric:tabular-nums;">기초 ${nav.foundations}칸${nav.reinforced ? ` (강화 ${nav.reinforced})` : ''}</span>
+      <span style="color:${statusCol};font-weight:600;font-size:11px;">${statusTxt}</span>
+    </div>
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-top:3px;color:var(--muted);font-size:11px;font-variant-numeric:tabular-nums;">
+      <span>엔진 ${nav.engines} / ${nav.neededEngines}대</span>
+      <span>100기초당 1대 (최대 6대)</span>
+    </div>`;
+}
 function renderBOM() {
+  renderNavSpec();
+  const el = document.getElementById('bomList');
+  if (state.bomScope === 'diff') {
+    if (!state.bomBaseline) loadBomBaseline();
+    if (!state.bomBaseline) {
+      el.innerHTML = `<div style="padding:14px 10px;text-align:center;display:flex;flex-direction:column;gap:8px;align-items:center;">
+        <div style="color:var(--muted);font-size:12px;line-height:1.45;">리모델링 전 뗏목을 기준점으로 지정하면 추가 필요 재료만 계산합니다.</div>
+        <button class="btn sm primary" onclick="captureBomBaseline('기준 뗏목')">현재 상태를 기준점으로 설정</button>
+      </div>`;
+      return;
+    }
+    const diff = RaftCore.calcBomDiff(state.floors, state.bomBaseline);
+    const addRows = Object.entries(diff.added).sort((a, b) => b[1] - a[1]);
+    const remRows = Object.entries(diff.removed).sort((a, b) => b[1] - a[1]);
+    const deltaSign = diff.deltaItems > 0 ? `+${diff.deltaItems}` : `${diff.deltaItems}`;
+    let html = `<div class="bom-summary">
+      <span>기준 대비 (${deltaSign}개)</span>
+      <button class="btn sm ghost" style="height:22px;padding:0 7px;font-size:11px;" onclick="captureBomBaseline('현재 뗏목')">기준 갱신</button>
+    </div>`;
+    if (!addRows.length && !remRows.length) {
+      html += '<div style="color:var(--muted);font-size:12px;padding:12px 10px;text-align:center;">기준점과 재료 변동이 없습니다.</div>';
+    } else {
+      if (addRows.length) {
+        html += `<div style="font-size:10.5px;font-weight:600;color:var(--fg-subtle);padding:6px 6px 2px;">추가 필요 재료</div>`;
+        html += addRows.map(([m, q]) => `<div class="bom-row"><span>${MATS[m] || m}</span><span class="bom-qty" style="color:var(--green);">+${q}</span></div>`).join('');
+      }
+      if (remRows.length) {
+        html += `<div style="font-size:10.5px;font-weight:600;color:var(--fg-subtle);padding:8px 6px 2px;">철거분 (감소)</div>`;
+        html += remRows.map(([m, q]) => `<div class="bom-row"><span style="color:var(--muted);">${MATS[m] || m}</span><span class="bom-qty" style="color:var(--muted);">-${q}</span></div>`).join('');
+      }
+    }
+    el.innerHTML = html;
+    return;
+  }
   const { mats, total } = RaftCore.calcBOM(state.floors, state.bomScope, state.curFloor);
   const rows = Object.entries(mats).sort((a, b) => b[1] - a[1]);
-  const el = document.getElementById('bomList');
   if (!rows.length) { el.innerHTML = '<div style="color:var(--muted);font-size:12px;padding:12px 10px;text-align:center;">배치된 아이템이 없습니다.</div>'; return; }
   el.innerHTML = `<div class="bom-summary"><span>총 배치 아이템</span><span class="bom-total">${total}개</span></div>` +
     rows.map(([m, q]) => `<div class="bom-row"><span>${MATS[m] || m}</span><span class="bom-qty">${q}</span></div>`).join('');
 }
 function copyBOM() {
+  if (state.bomScope === 'diff') {
+    if (!state.bomBaseline) loadBomBaseline();
+    if (!state.bomBaseline) return showToast('먼저 증감 기준점을 설정하세요.', true);
+    const diff = RaftCore.calcBomDiff(state.floors, state.bomBaseline);
+    const addRows = Object.entries(diff.added).sort((a, b) => b[1] - a[1]);
+    const remRows = Object.entries(diff.removed).sort((a, b) => b[1] - a[1]);
+    const lines = [`[래프트 리모델링 추가 재료 / 기준 대비 ${diff.deltaItems >= 0 ? '+' : ''}${diff.deltaItems}개]`];
+    if (addRows.length) {
+      lines.push('추가 필요:');
+      addRows.forEach(([m, q]) => lines.push(`+ ${MATS[m] || m}: ${q}`));
+    }
+    if (remRows.length) {
+      lines.push('철거분:');
+      remRows.forEach(([m, q]) => lines.push(`- ${MATS[m] || m}: ${q}`));
+    }
+    if (!addRows.length && !remRows.length) lines.push('변동 없음');
+    copyTextFallback(lines.join('\n'), '증감 재료 목록 복사 완료');
+    return;
+  }
   const { mats, total } = RaftCore.calcBOM(state.floors, state.bomScope, state.curFloor);
   copyTextFallback(`[래프트 필요 재료 - ${state.bomScope === 'all' ? '전체' : (state.curFloor+1)+'층'} / ${total}개]\n` + Object.entries(mats).sort((a,b)=>b[1]-a[1]).map(([m,q])=>`- ${MATS[m]}: ${q}`).join('\n'), '재료 목록 복사 완료');
 }
@@ -5937,7 +6233,18 @@ const RAFT_BLOCK_INDEX_MAP = {
   46: 'plot_lg', 635: 'plot_lg',
   237: 'grass_plot', 259: 'sprinkler', 290: 'beehive', 100: 'scarecrow', 565: 'scarecrow', 101: 'bird_nest',
   140: 'chest_sm', 42: 'chest_md', 296: 'chest_lg', 640: 'chest_lg',
-  93: 'bed', 448: 'bed', 92: 'hammock', 308: 'zipline'
+  93: 'bed', 448: 'bed', 92: 'hammock', 308: 'zipline',
+  // Interior Furniture (buildable catalog items)
+  7: 'chair', 393: 'chair', 418: 'chair', 419: 'chair',
+  48: 'table', 394: 'table', 416: 'table', 417: 'table', 420: 'table', 455: 'table', 459: 'table', 496: 'table',
+  395: 'sofa', 440: 'sofa', 441: 'sofa',
+  456: 'cupboard', 457: 'cupboard', 458: 'cupboard',
+  449: 'plant_pot', 450: 'plant_pot', 451: 'plant_pot', 452: 'plant_pot', 453: 'plant_pot', 454: 'plant_pot',
+  346: 'plant_pot', 347: 'plant_pot', 348: 'plant_pot', 349: 'plant_pot', 350: 'plant_pot', 351: 'plant_pot',
+  589: 'plant_pot', 590: 'plant_pot', 591: 'plant_pot', 610: 'plant_pot', 611: 'plant_pot', 612: 'plant_pot',
+  159: 'clock', 442: 'clock',
+  263: 'radio',
+  345: 'piano'
 };
 
 const RAFT_DECOR_NAMES = {
@@ -5977,8 +6284,15 @@ const RgdImporter = {
     if (idx === 156) return 'decor_luckycat';
     if (idx === 110) return 'decor_scrapduck';
     if (idx === 158) return 'decor_rug_rect';
-    if (idx === 466) return 'decor_stringlight_h';
+    if (idx === 437 || idx === 438 || idx === 439 || idx === 613 || idx === 614) return 'decor_rug_round';
+    if (idx === 466 || idx === 467) return 'decor_stringlight_h';
     if (idx >= 484 && idx <= 487) return 'decor_motivsign';
+    if (idx === 171) return 'decor_calendar';
+    if (idx === 473) return 'decor_bathtub';
+    if (idx === 631) return 'decor_wardrobe';
+    if (idx === 128 || idx === 369 || idx === 195 || idx === 196 || idx === 197) return 'decor_trophy';
+    if (idx >= 475 && idx <= 481) return 'decor_flag';
+    if ((idx >= 332 && idx <= 338) || (idx >= 352 && idx <= 356) || (idx >= 469 && idx <= 472) || (idx >= 607 && idx <= 609)) return 'decor_painting';
     if ((idx >= 204 && idx <= 228) || idx === 516 || (idx >= 520 && idx <= 527) || idx === 531 || idx === 532) return 'decor_recipe';
     return null;
   },
@@ -6494,6 +6808,7 @@ const RgdImporter = {
     state.nextUid = parsed.nextUid;
     clearSelection();
     syncAllViews();
+    captureBomBaseline(parsed.worldName || '백업 기준', true);
     Raft3D.centerOnRaft();
     const area = document.getElementById('jsonArea');
     if (area) area.value = exportPlanJSON();
@@ -6532,6 +6847,7 @@ const RoomManager = {
   roomId: null,
   meta: null,
   members: {},
+  snapshots: {},
   lobbyRooms: {},
   lobbyLoaded: false,
   lobbySearch: '',
@@ -6771,7 +7087,10 @@ const RoomManager = {
             <span>${this.formatTime(r.updatedAt || r.createdAt)}</span>
           </div>
         </div>
-        <button class="btn sm" onclick="RoomManager.setNickname(document.getElementById('roomNickInput')?.value||RoomManager.nickname);RoomManager.joinRoom('${esc(r.id)}')">입장</button>
+        <div style="display:flex;gap:5px;flex-shrink:0;">
+          <button class="btn sm" onclick="RoomManager.setNickname(document.getElementById('roomNickInput')?.value||RoomManager.nickname);RoomManager.joinRoom('${esc(r.id)}')">입장</button>
+          ${!r.hasPassword ? `<button class="btn sm ghost" title="방 삭제" onclick="RoomManager.deleteRoom('${esc(r.id)}','${esc(r.title || r.id)}')">삭제</button>` : ''}
+        </div>
       </div>`;
     }).join('');
   },
@@ -6921,6 +7240,7 @@ const RoomManager = {
         this._applyingRemote = true;
         state.floors = norm;
         state.nextUid = v.nextUid || 100;
+        if (wasFirst && !loadBomBaseline()) captureBomBaseline(this.meta?.title || id, true);
         pruneSelectionAfterRemote();
         syncAllViews();
         if (wasFirst && state.viewMode !== 'fp' && Raft3D.ready) {
@@ -6952,6 +7272,14 @@ const RoomManager = {
     };
     presListRef.on('value', onPres);
     this._refs.push([presListRef, 'value', onPres]);
+
+    const snapRef = db.ref(`rooms/${id}/snapshots`);
+    const onSnaps = snap => {
+      this.snapshots = snap.val() || {};
+      if (document.getElementById('roomModal')?.classList.contains('show')) this.renderModal();
+    };
+    snapRef.on('value', onSnaps);
+    this._refs.push([snapRef, 'value', onSnaps]);
 
     if (Raft3D.ready && state.viewMode !== 'fp') Raft3D.spawnFpOnRaft();
     myPresRef.onDisconnect().remove();
@@ -6993,6 +7321,7 @@ const RoomManager = {
     this.roomId = null;
     this.meta = null;
     this.members = {};
+    this.snapshots = {};
     this.dirty = false;
     this.unlocked = true;
     this._lastRosterSig = '';
@@ -7091,6 +7420,163 @@ const RoomManager = {
     } catch (e) { showToast('비밀번호 변경 실패: ' + e.message, true); }
   },
 
+  async renameRoom(newTitle) {
+    if (!this.roomId || !this.db || !this.requireEdit()) return false;
+    const clean = String(newTitle || '').trim().slice(0, 60);
+    if (!clean) { showToast('방 이름을 입력하세요.', true); return false; }
+    try {
+      const now = Date.now();
+      const updates = {};
+      updates[`rooms/${this.roomId}/meta/title`] = clean;
+      updates[`rooms/${this.roomId}/meta/updatedAt`] = now;
+      updates[`rooms/${this.LOBBY_ID}/list/${this.roomId}/title`] = clean;
+      updates[`rooms/${this.LOBBY_ID}/list/${this.roomId}/updatedAt`] = now;
+      await this.db.ref().update(updates);
+      if (this.meta) this.meta.title = clean;
+      this.recordRecentRoom(this.roomId, clean);
+      this.renderModal();
+      showToast(`방 이름을 '${clean}'(으)로 변경했습니다.`);
+      return true;
+    } catch (e) {
+      showToast('방 이름 변경 실패: ' + e.message, true);
+      return false;
+    }
+  },
+
+  removeRecentRoom(id) {
+    try {
+      const list = this.getRecentRooms().filter(r => r.id !== id);
+      localStorage.setItem('raft_recent_rooms_v1', JSON.stringify(list));
+    } catch (e) {}
+  },
+
+  async deleteRoom(targetId, label = '') {
+    const id = this.normalizeRoomId(targetId);
+    if (!id || id === this.LOBBY_ID) return false;
+    if (id === this.roomId && !this.requireEdit()) return false;
+    const disp = label || (id === this.roomId ? this.meta?.title : this.lobbyRooms?.[id]?.title) || id;
+    if (!confirm(`'${disp}' (${id}) 방을 영구 삭제할까요?\n방 안의 설계도와 스냅샷이 모두 삭제됩니다.`)) return false;
+    try {
+      const db = this.ensureFirebase();
+      const wasActive = (id === this.roomId);
+      if (wasActive) {
+        for (const [ref, ev, fn] of this._refs) ref.off(ev, fn);
+        this._refs = [];
+        clearTimeout(this._pushTimer);
+        Raft3D.clearRemotePlayers();
+      }
+      const updates = {};
+      updates[`rooms/${id}`] = null;
+      updates[`rooms/${this.LOBBY_ID}/list/${id}`] = null;
+      await db.ref().update(updates);
+      this.removeRecentRoom(id);
+      if (this.lobbyRooms) delete this.lobbyRooms[id];
+      if (wasActive) {
+        this.roomId = null; this.meta = null; this.members = {}; this.snapshots = {};
+        this.dirty = false; this.unlocked = true; this._lastRosterSig = '';
+        this.setUrlRoomParam(null);
+        if (!loadFromStorage()) { const s = RaftCore.buildSampleFloors(); state.floors = s.floors; state.nextUid = s.nextUid; }
+        clearSelection(); syncAllViews(); Raft3D.centerOnRaft();
+        this.updateHeaderUI();
+        this.startLobbyWatch();
+      }
+      this.renderModal();
+      showToast(`방 '${disp}'을(를) 삭제했습니다.`);
+      return true;
+    } catch (e) {
+      showToast('방 삭제 실패: ' + e.message, true);
+      return false;
+    }
+  },
+
+  buildSnapshotRecord(name, floors = state.floors, nextUid = state.nextUid) {
+    const bom = RaftCore.calcBOM(floors, 'all', 0);
+    const id = 'S_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 5);
+    const clean = String(name || '').trim().slice(0, 40) || `시안 ${Object.keys(this.snapshots || {}).length + 1}`;
+    return {
+      id,
+      name: clean,
+      savedAt: Date.now(),
+      savedBy: this.nickname || '항해사',
+      itemCount: bom.total,
+      nextUid: nextUid || 100,
+      payload: JSON.stringify(floors)
+    };
+  },
+
+  async saveSnapshot(name) {
+    if (!this.roomId || !this.db || !this.requireEdit()) return false;
+    const existing = Object.values(this.snapshots || {});
+    if (existing.length >= 12) { showToast('스냅샷은 방당 최대 12개까지 저장할 수 있습니다.', true); return false; }
+    const rec = this.buildSnapshotRecord(name);
+    if (rec.payload.length > 480000) { showToast('설계도 용량이 너무 커서 스냅샷을 저장할 수 없습니다.', true); return false; }
+    try {
+      await this.db.ref(`rooms/${this.roomId}/snapshots/${rec.id}`).set(rec);
+      showToast(`스냅샷 '${rec.name}'을(를) 저장했습니다.`);
+      return true;
+    } catch (e) {
+      showToast('스냅샷 저장 실패: ' + e.message, true);
+      return false;
+    }
+  },
+
+  applySnapshotRecord(rec) {
+    if (!rec || !rec.payload) return false;
+    const parsed = JSON.parse(rec.payload);
+    const norm = RaftCore.createEmptyFloors();
+    for (let f = 0; f < MAX_FLOORS; f++) {
+      const src = parsed[f] || parsed[String(f)];
+      if (!src) continue;
+      norm[f] = {
+        base: src.base || {}, edge: src.edge || {}, attach: src.attach || {},
+        pillar: src.pillar || {}, objects: Array.isArray(src.objects) ? src.objects : [], occ: {}
+      };
+      RaftCore.rebuildOcc(norm[f]);
+    }
+    pushHistory();
+    state.floors = norm;
+    state.nextUid = rec.nextUid || 100;
+    clearSelection();
+    syncAllViews();
+    return true;
+  },
+
+  loadSnapshot(snapId) {
+    if (!this.requireEdit()) return false;
+    const rec = this.snapshots?.[snapId];
+    if (!rec) return showToast('스냅샷을 찾을 수 없습니다.', true);
+    try {
+      if (this.applySnapshotRecord(rec)) {
+        closeModal('roomModal');
+        showToast(`스냅샷 '${rec.name}'을(를) 불러왔습니다. (Ctrl+Z로 되돌리기 가능)`);
+      }
+    } catch (e) { showToast('스냅샷 불러오기 실패: ' + e.message, true); }
+  },
+
+  useSnapshotAsBaseline(snapId) {
+    const rec = this.snapshots?.[snapId];
+    if (!rec || !rec.payload) return showToast('스냅샷을 찾을 수 없습니다.', true);
+    try {
+      const parsed = JSON.parse(rec.payload);
+      const { mats, total } = RaftCore.calcBOM(parsed, 'all', 0);
+      state.bomBaseline = { mats, total, label: rec.name, savedAt: rec.savedAt || Date.now() };
+      try { localStorage.setItem(getBomBaselineStorageKey(), JSON.stringify(state.bomBaseline)); } catch (e) {}
+      setBomScope('diff');
+      closeModal('roomModal');
+      showToast(`'${rec.name}' 시안을 증감 재료 기준점으로 설정했습니다.`);
+    } catch (e) { showToast('기준점 설정 실패', true); }
+  },
+
+  async deleteSnapshot(snapId) {
+    if (!this.roomId || !this.db || !this.requireEdit()) return;
+    const rec = this.snapshots?.[snapId];
+    if (!rec) return;
+    try {
+      await this.db.ref(`rooms/${this.roomId}/snapshots/${snapId}`).remove();
+      showToast(`스냅샷 '${rec.name}'을(를) 삭제했습니다.`);
+    } catch (e) { showToast('스냅샷 삭제 실패: ' + e.message, true); }
+  },
+
   updateHeaderUI() {
     const dot = document.getElementById('hdrRoomDot');
     const lbl = document.getElementById('hdrRoomLabel');
@@ -7133,7 +7619,7 @@ const RoomManager = {
       }
       if (ftrEl) {
         ftrEl.style.display = 'flex';
-        ftrEl.innerHTML = `<button class="btn sm danger-ghost" onclick="RoomManager.leaveRoom()">방 나가기</button>`;
+        ftrEl.innerHTML = `${editable ? `<button class="btn sm danger-ghost" onclick="RoomManager.deleteRoom(RoomManager.roomId, RoomManager.meta?.title)">방 삭제</button>` : '<span></span>'}<button class="btn sm ghost" onclick="RoomManager.leaveRoom()">방 나가기</button>`;
       }
       body.innerHTML = `
         <div class="room-card">
@@ -7186,8 +7672,42 @@ const RoomManager = {
           </div>
         </div>` : `
         <div class="room-card">
-          <div class="room-card-title"><span>저장</span></div>
-          <div class="room-row" style="justify-content:space-between;">
+          <div class="room-card-title">
+            <span>시안 스냅샷</span>
+            <span style="font-size:11.5px;color:var(--muted);font-weight:400;">${Object.keys(this.snapshots || {}).length} / 12</span>
+          </div>
+          <div class="room-row">
+            <input class="room-input" id="roomSnapName" placeholder="시안 이름 (예: 리모델링 전, 2층 확장안)" maxlength="40" onkeydown="if(event.key==='Enter'){RoomManager.saveSnapshot(this.value);this.value='';}" />
+            <button class="btn sm primary" onclick="const inp=document.getElementById('roomSnapName');RoomManager.saveSnapshot(inp.value);inp.value='';">저장</button>
+          </div>
+          <div class="lobby-list" style="margin-top:6px;">
+            ${Object.values(this.snapshots || {}).sort((a, b) => (b.savedAt || 0) - (a.savedAt || 0)).map(s => `
+              <div class="lobby-row">
+                <div class="lobby-row-main">
+                  <div class="lobby-row-title"><span class="t-name">${esc(s.name)}</span></div>
+                  <div class="lobby-row-meta">
+                    <span>${s.itemCount || 0}개</span>
+                    <span>${esc(s.savedBy || '-')}</span>
+                    <span>${this.formatTime(s.savedAt)}</span>
+                  </div>
+                </div>
+                <div style="display:flex;gap:4px;flex-shrink:0;">
+                  <button class="btn sm" onclick="RoomManager.loadSnapshot('${esc(s.id)}')">불러오기</button>
+                  <button class="btn sm ghost" title="증감 BOM 기준점으로 설정" onclick="RoomManager.useSnapshotAsBaseline('${esc(s.id)}')">기준점</button>
+                  <button class="btn sm ghost" onclick="RoomManager.deleteSnapshot('${esc(s.id)}')">삭제</button>
+                </div>
+              </div>
+            `).join('') || '<div class="lobby-empty">저장된 시안이 없습니다. 현재 상태를 저장해 비교해 보세요.</div>'}
+          </div>
+        </div>
+
+        <div class="room-card">
+          <div class="room-card-title"><span>방 관리</span></div>
+          <div class="room-row">
+            <input class="room-input" id="roomRenameInput" value="${esc(this.meta.title || '')}" placeholder="방 이름" maxlength="60" onkeydown="if(event.key==='Enter')RoomManager.renameRoom(this.value)" />
+            <button class="btn sm" onclick="RoomManager.renameRoom(document.getElementById('roomRenameInput').value)">이름 변경</button>
+          </div>
+          <div class="room-row" style="justify-content:space-between;padding-top:4px;">
             <label style="display:inline-flex;align-items:center;gap:8px;font-size:12px;color:var(--fg-body);cursor:pointer;">
               <input type="checkbox" ${this.autoSave ? 'checked' : ''} onchange="RoomManager.setAutoSave(this.checked)" />
               자동 저장
@@ -7448,6 +7968,7 @@ function bind2DEvents() {
     if (state.moveOp) {
       if (e.code === 'Escape') { e.preventDefault(); cancelMoveSelection(); return; }
       if (e.code === 'Enter') { e.preventDefault(); commitMoveSelection(); return; }
+      if (e.code === 'KeyR') { e.preventDefault(); rotateMoveOpPreview(); return; }
       if (e.code === 'ArrowUp') { e.preventDefault(); updateMoveDelta(state.moveOp.df, state.moveOp.dx, state.moveOp.dy - 1); return; }
       if (e.code === 'ArrowDown') { e.preventDefault(); updateMoveDelta(state.moveOp.df, state.moveOp.dx, state.moveOp.dy + 1); return; }
       if (e.code === 'ArrowLeft') { e.preventDefault(); updateMoveDelta(state.moveOp.df, state.moveOp.dx - 1, state.moveOp.dy); return; }
@@ -7462,10 +7983,13 @@ function bind2DEvents() {
         if (['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','PageUp','PageDown'].includes(e.code)) e.preventDefault();
       }
     }
-    if ((e.ctrlKey || e.metaKey) && e.code === 'KeyZ') { e.preventDefault(); undoAction(); }
+    if ((e.ctrlKey || e.metaKey) && e.code === 'KeyZ') { e.preventDefault(); if (e.shiftKey) redoAction(); else undoAction(); }
+    else if ((e.ctrlKey || e.metaKey) && e.code === 'KeyY') { e.preventDefault(); redoAction(); }
+    else if ((e.ctrlKey || e.metaKey) && e.code === 'KeyC') { if (getSelectedRefs().length) { e.preventDefault(); copySelection(); } }
+    else if ((e.ctrlKey || e.metaKey) && e.code === 'KeyV') { if (state.clipboard?.length || getSelectedRefs().length) { e.preventDefault(); pasteSelection(); } }
     else if ((e.ctrlKey || e.metaKey) && e.code === 'KeyA') { e.preventDefault(); selectAllVisible(); }
     else if (e.code === 'KeyR' && !e.ctrlKey && !e.metaKey) {
-      if (getSelectedRefs().length === 1) rotateSelected();
+      if (getSelectedRefs().length >= 1) rotateSelected();
       else rotateBrush();
     } else if (e.code === 'KeyM' && !e.ctrlKey && !e.metaKey) {
       if (getSelectedRefs().length) { e.preventDefault(); startMoveSelection(); }
@@ -7495,8 +8019,8 @@ window.RaftArchitectTests = {
       suites.push({ name, cases });
     };
 
-    run('1. 카탈로그 & 규격 무결성 (70종 전체 검증)', assert => {
-      assert('70종 아이템 등록됨', ITEMS.length === 70, `현재 ${ITEMS.length}종`);
+    run('1. 카탈로그 & 규격 무결성 (78종 전체 검증)', assert => {
+      assert('78종 아이템 등록됨', ITEMS.length === 78, `현재 ${ITEMS.length}종`);
       const ids = new Set(ITEMS.map(i => i.id));
       assert('모든 아이템 ID 중복 없음', ids.size === ITEMS.length);
       const validCats = new Set(CATEGORIES.map(c => c.id));
@@ -7646,7 +8170,7 @@ window.RaftArchitectTests = {
     });
 
     run('8. 3D 엔진, GLB 보정 & 인게임 아이콘 경로 검증', assert => {
-      assert('Three.js 및 GLTFLoader 로드됨', typeof THREE !== 'undefined' && !!THREE.GLTFLoader);
+      assert('Three.js, GLTFLoader 및 DRACOLoader 로드됨', typeof THREE !== 'undefined' && !!THREE.GLTFLoader && !!THREE.DRACOLoader);
       assert('Raft 네이티브 층고 비율 (FLOOR_H === 1.6)', FLOOR_H === 1.6);
       assert('GLB 파일명 별칭 매핑 동작', GlbManager.matchFilenameToItemId('engine.glb') === 'engine' && GlbManager.matchFilenameToItemId('electric_purifier.glb') === 'purifier_elec' && GlbManager.matchFilenameToItemId('stationary_anchor.glb') === 'anchor');
       assert('아이템 썸네일 인게임 아이콘 경로 반환', getThumbURL('engine') === './icons/engine.png' && getThumbURL('anchor') === './icons/anchor.png');
@@ -7696,7 +8220,7 @@ window.RaftArchitectTests = {
       const reqIds = ['canvas3D', 'canvas2D', 'canvasBP', 'btnRoom', 'btnRoomSave', 'btnGlb', 'snapFloorBadge', 'roomModal', 'saveModal', 'glbModal', 'specModal', 'testModal', 'catalogGrid'];
       const missing = reqIds.filter(id => !document.getElementById(id));
       assert('핵심 UI 요소 전체 존재', missing.length === 0, missing.join(', '));
-      assert('카탈로그 DOM 70개 아이템 렌더링', document.querySelectorAll('#catalogGrid .item-card').length === ITEMS.length || document.getElementById('searchInput').value.trim() !== '');
+      assert('카탈로그 DOM 78개 아이템 렌더링', document.querySelectorAll('#catalogGrid .item-card').length === ITEMS.length || document.getElementById('searchInput').value.trim() !== '');
       assert('페이지 런타임 JS 예외 0건', window.__raftRuntimeErrors.length === 0, window.__raftRuntimeErrors.join(' | '));
     });
 
@@ -7720,7 +8244,7 @@ window.RaftArchitectTests = {
       setFpHotbarSlot(4, 'engine');
       assert('1~9번 단축 슬롯 커스텀 자재 교체 반영', FP_HOTBAR[4] === 'engine' && state.brushId === 'engine');
       Raft3D.openFpMenu(false);
-      assert('인벤토리/설정 메뉴 오픈 및 70종 자재 + 9슬롯 렌더링', Raft3D.fp.menuOpen && document.getElementById('fpMenu').classList.contains('show') && document.querySelectorAll('#fpInvSlots .fp-inv-slot').length === 9 && document.querySelectorAll('#fpInvGrid .fp-inv-item').length === ITEMS.length);
+      assert('인벤토리/설정 메뉴 오픈 및 78종 자재 + 9슬롯 렌더링', Raft3D.fp.menuOpen && document.getElementById('fpMenu').classList.contains('show') && document.querySelectorAll('#fpInvSlots .fp-inv-slot').length === 9 && document.querySelectorAll('#fpInvGrid .fp-inv-item').length === ITEMS.length);
       assert('설정 메뉴에 별도 모니터 전체화면 토글 버튼 없음 (3D 뷰로 나가기 단일 출구)', !document.getElementById('fpMenu').textContent.includes('모니터 전체화면'));
       window.dispatchEvent(new KeyboardEvent('keydown', { code: 'Escape', key: 'Escape', bubbles: true }));
       assert('인벤토리에서 ESC 누를 시 1인칭 유지하며 인벤토리만 닫힘', !Raft3D.fp.menuOpen && state.viewMode === 'fp' && !document.getElementById('fpMenu').classList.contains('show'));
@@ -7941,6 +8465,96 @@ window.RaftArchitectTests = {
       undoAction();
       assert('백업 불러오기 후 실행 취소(Ctrl+Z) 원복 동작', JSON.stringify(state.floors) === snapF);
       state.floors = JSON.parse(snapF); state.nextUid = snapU; state.history = snapH;
+      for (let f = 0; f < MAX_FLOORS; f++) RaftCore.rebuildOcc(state.floors[f]);
+      clearSelection(); syncAllViews();
+    });
+
+    run('14. 리모델링 증감 BOM, 엔진 계산기, Redo, 다중 복제/회전 검증', assert => {
+      // 1) Nav / Engine calculation (186 foundations -> 2 engines, >6 engines warning)
+      const nf = RaftCore.createEmptyFloors();
+      for (let i = 0; i < 186; i++) nf[0].base[`${i % 20},${Math.floor(i / 20)}`] = { id: i < 3 ? 'reinforced' : 'foundation', rot: 0 };
+      nf[0].base['25,0'] = { id: 'net', rot: 0 }; // Nets do NOT count toward foundation engine limit
+      const ns0 = RaftCore.calcNavStats(nf);
+      assert('기초 186칸(강화 3, 그물 제외) → 권장 엔진 2대 계산', ns0.foundations === 186 && ns0.reinforced === 3 && ns0.neededEngines === 2 && !ns0.overEngines);
+      for (let e = 0; e < 7; e++) nf[0].objects.push({ uid: e + 1, id: 'engine', x: e * 4, y: 20, rot: 0 });
+      const nsOver = RaftCore.calcNavStats(nf);
+      assert('엔진 7대 이상 초과 경고 감지', nsOver.engines === 7 && nsOver.overEngines === true);
+
+      // 2) Diff BOM baseline vs additions/removals
+      const baseSnap = RaftCore.calcBOM(nf, 'all', 0);
+      nf[0].base['30,0'] = { id: 'foundation', rot: 0 };
+      delete nf[0].base['0,0']; // remove 1 reinforced
+      const diff = RaftCore.calcBomDiff(nf, baseSnap);
+      const expMetal = (ITEM_MAP.reinforced.cost.metal || 0) - (ITEM_MAP.foundation.cost.metal || 0);
+      const expNail = (ITEM_MAP.reinforced.cost.nail || 0) - (ITEM_MAP.foundation.cost.nail || 0);
+      assert('기준 대비 증감 재료 계산 (+추가 / -철거 정확 일치)', diff.hasBaseline && diff.deltaItems === 0 && (diff.removed.metal || 0) === expMetal && (diff.removed.nail || 0) === expNail);
+
+      // 3) Undo + Redo + Multi-select Copy/Paste + 90° Group Rotate
+      const snapF = JSON.stringify(state.floors), snapU = state.nextUid, snapH = [...state.history], snapR = [...state.redoHistory], snapClip = state.clipboard, snapBase = state.bomBaseline;
+      clearSelection();
+      const fl0 = state.floors[0];
+      fl0.base['24,24'] = { id: 'foundation', rot: 0 };
+      fl0.base['25,24'] = { id: 'foundation', rot: 0 };
+      const u1 = state.nextUid++;
+      fl0.objects.push({ uid: u1, id: 'chest_sm', x: 24, y: 24, rot: 0 });
+      RaftCore.rebuildOcc(fl0);
+      setMultiSelection([
+        makeSelRef(0, 24, 24, { kind: 'base', key: '24,24', id: 'foundation', rot: 0 }),
+        makeSelRef(0, 25, 24, { kind: 'base', key: '25,24', id: 'foundation', rot: 0 }),
+        makeSelRef(0, 24, 24, { kind: 'object', uid: u1, id: 'chest_sm', rot: 0 })
+      ], false);
+
+      // Copy & Paste (+4, 0)
+      copySelection();
+      const pasteStarted = pasteSelection(4, 0);
+      const pasteCommitted = commitMoveSelection();
+      const pastedOk = !!state.floors[0].base['24,24'] && !!state.floors[0].base['28,24'] && !!state.floors[0].base['29,24'] &&
+        state.floors[0].objects.some(o => o.id === 'chest_sm' && o.x === 28 && o.y === 24 && o.uid !== u1);
+      assert('다중 선택 복제/붙여넣기(원본 유지 + 새 UID 부여)', pasteStarted && pasteCommitted && pastedOk);
+
+      // Undo then Redo
+      undoAction();
+      const afterUndo = !state.floors[0].base['28,24'];
+      redoAction();
+      const afterRedo = !!state.floors[0].base['28,24'] && !!state.floors[0].base['29,24'];
+      assert('실행 취소(Ctrl+Z) 후 다시 실행(Ctrl+Y) 복원 동작', afterUndo && afterRedo);
+
+      // Group 90° CW rotate on the pasted 2x1 cluster at (28,24)-(29,24)
+      const pastedChest = state.floors[0].objects.find(o => o.id === 'chest_sm' && o.x === 28 && o.y === 24);
+      setMultiSelection([
+        makeSelRef(0, 28, 24, { kind: 'base', key: '28,24', id: 'foundation', rot: 0 }),
+        makeSelRef(0, 29, 24, { kind: 'base', key: '29,24', id: 'foundation', rot: 0 }),
+        makeSelRef(0, 28, 24, { kind: 'object', uid: pastedChest.uid, id: 'chest_sm', rot: 0 })
+      ], false);
+      rotateSelected();
+      const rotatedChest = state.floors[0].objects.find(o => o.uid === pastedChest.uid);
+      const rotBases = Object.keys(state.floors[0].base).filter(k => { const [x, y] = k.split(',').map(Number); return x >= 27 && x <= 30 && y >= 23 && y <= 26; });
+      const xsSet = new Set(rotBases.map(k => k.split(',')[0])), ysSet = new Set(rotBases.map(k => k.split(',')[1]));
+      assert('다중 선택 그룹 90° 통째 회전(가로 2×1 → 세로 1×2 + 방향 회전)', rotatedChest && rotatedChest.rot === 1 && xsSet.size === 1 && ysSet.size === 2);
+
+      state.floors = JSON.parse(snapF); state.nextUid = snapU; state.history = snapH; state.redoHistory = snapR;
+      state.clipboard = snapClip; state.bomBaseline = snapBase;
+      for (let f = 0; f < MAX_FLOORS; f++) RaftCore.rebuildOcc(state.floors[f]);
+      clearSelection(); syncAllViews();
+    });
+
+    run('15. 멀티플레이 방 스냅샷, 이름 변경 및 삭제 가드 검증', assert => {
+      assert('방 관리 메서드(renameRoom, deleteRoom, saveSnapshot, loadSnapshot, useSnapshotAsBaseline) 존재',
+        typeof RoomManager.renameRoom === 'function' &&
+        typeof RoomManager.deleteRoom === 'function' &&
+        typeof RoomManager.saveSnapshot === 'function' &&
+        typeof RoomManager.loadSnapshot === 'function' &&
+        typeof RoomManager.useSnapshotAsBaseline === 'function');
+      const sample = RaftCore.buildSampleFloors();
+      const rec = RoomManager.buildSnapshotRecord('시안 A', sample.floors, sample.nextUid);
+      assert('스냅샷 레코드 직렬화 및 아이템 개수 기록', rec.name === '시안 A' && rec.itemCount > 0 && typeof rec.payload === 'string');
+
+      const snapF = JSON.stringify(state.floors), snapU = state.nextUid, snapH = [...state.history], snapR = [...state.redoHistory];
+      const applied = RoomManager.applySnapshotRecord(rec);
+      assert('스냅샷 복원 적용 및 Ctrl+Z 원복 지원', applied && state.history.length > snapH.length);
+      undoAction();
+      assert('스냅샷 적용 후 실행 취소로 이전 상태 복구', JSON.stringify(state.floors) === snapF);
+      state.floors = JSON.parse(snapF); state.nextUid = snapU; state.history = snapH; state.redoHistory = snapR;
       for (let f = 0; f < MAX_FLOORS; f++) RaftCore.rebuildOcc(state.floors[f]);
       clearSelection(); syncAllViews();
     });

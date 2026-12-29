@@ -1,12 +1,12 @@
 {
-    "version":  5,
+    "version":  6,
     "raftTileUnits":  1.5,
     "floorHeight":  1.6,
-    "count":  70,
+    "count":  78,
     "models":  {
                    "foundation":  {
                                       "file":  "./models/foundation.glb",
-                                      "size":  72792,
+                                      "size":  61480,
                                       "autoFit":  false,
                                       "scale":  0.6667,
                                       "rotY":  0,
@@ -18,7 +18,7 @@
                                   },
                    "tri_foundation":  {
                                           "file":  "./models/tri_foundation.glb",
-                                          "size":  68584,
+                                          "size":  60832,
                                           "autoFit":  false,
                                           "scale":  0.6667,
                                           "rotY":  0,
@@ -30,7 +30,7 @@
                                       },
                    "reinforced":  {
                                       "file":  "./models/reinforced.glb",
-                                      "size":  175396,
+                                      "size":  134256,
                                       "autoFit":  false,
                                       "scale":  0.6667,
                                       "rotY":  0,
@@ -42,7 +42,7 @@
                                   },
                    "net":  {
                                "file":  "./models/net.glb",
-                               "size":  149744,
+                               "size":  81624,
                                "autoFit":  false,
                                "scale":  0.6667,
                                "rotY":  0,
@@ -54,7 +54,7 @@
                            },
                    "adv_net":  {
                                    "file":  "./models/adv_net.glb",
-                                   "size":  153156,
+                                   "size":  75212,
                                    "autoFit":  false,
                                    "scale":  0.6667,
                                    "rotY":  0,
@@ -66,7 +66,7 @@
                                },
                    "anchor":  {
                                   "file":  "./models/anchor.glb",
-                                  "size":  334256,
+                                  "size":  206932,
                                   "autoFit":  false,
                                   "scale":  0.6667,
                                   "rotY":  0,
@@ -78,7 +78,7 @@
                               },
                    "adv_anchor":  {
                                       "file":  "./models/adv_anchor.glb",
-                                      "size":  450528,
+                                      "size":  284256,
                                       "autoFit":  false,
                                       "scale":  0.6667,
                                       "rotY":  0,
@@ -90,7 +90,7 @@
                                   },
                    "engine":  {
                                   "file":  "./models/engine.glb",
-                                  "size":  705480,
+                                  "size":  439432,
                                   "autoFit":  false,
                                   "scale":  0.67,
                                   "rotY":  270,
@@ -102,7 +102,7 @@
                               },
                    "purifier_elec":  {
                                          "file":  "./models/purifier_elec.glb",
-                                         "size":  1498828,
+                                         "size":  1312640,
                                          "autoFit":  false,
                                          "scale":  0.78,
                                          "rotY":  180,
@@ -114,7 +114,7 @@
                                      },
                    "floor":  {
                                  "file":  "./models/floor.glb",
-                                 "size":  97176,
+                                 "size":  86168,
                                  "autoFit":  false,
                                  "scale":  0.6667,
                                  "rotY":  0,
@@ -126,7 +126,7 @@
                              },
                    "tri_floor":  {
                                      "file":  "./models/tri_floor.glb",
-                                     "size":  95172,
+                                     "size":  85960,
                                      "autoFit":  false,
                                      "scale":  0.6667,
                                      "rotY":  0,
@@ -138,7 +138,7 @@
                                  },
                    "pillar":  {
                                   "file":  "./models/pillar.glb",
-                                  "size":  99124,
+                                  "size":  97056,
                                   "autoFit":  false,
                                   "scale":  0.6667,
                                   "rotY":  0,
@@ -150,7 +150,7 @@
                               },
                    "half_pillar":  {
                                        "file":  "./models/half_pillar.glb",
-                                       "size":  99064,
+                                       "size":  97052,
                                        "autoFit":  false,
                                        "scale":  0.6667,
                                        "rotY":  0,
@@ -162,7 +162,7 @@
                                    },
                    "wall":  {
                                 "file":  "./models/wall.glb",
-                                "size":  475800,
+                                "size":  454944,
                                 "autoFit":  false,
                                 "scale":  0.6667,
                                 "rotY":  0,
@@ -174,7 +174,7 @@
                             },
                    "half_wall":  {
                                      "file":  "./models/half_wall.glb",
-                                     "size":  474836,
+                                     "size":  454920,
                                      "autoFit":  false,
                                      "scale":  0.6667,
                                      "rotY":  0,
@@ -186,7 +186,7 @@
                                  },
                    "window":  {
                                   "file":  "./models/window.glb",
-                                  "size":  476824,
+                                  "size":  455412,
                                   "autoFit":  false,
                                   "scale":  0.6667,
                                   "rotY":  0,
@@ -198,7 +198,7 @@
                               },
                    "door":  {
                                 "file":  "./models/door.glb",
-                                "size":  502376,
+                                "size":  460460,
                                 "autoFit":  false,
                                 "scale":  0.6667,
                                 "rotY":  0,
@@ -210,7 +210,7 @@
                             },
                    "railing":  {
                                    "file":  "./models/railing.glb",
-                                   "size":  128892,
+                                   "size":  102400,
                                    "autoFit":  false,
                                    "scale":  0.6667,
                                    "rotY":  0,
@@ -222,7 +222,7 @@
                                },
                    "ladder":  {
                                   "file":  "./models/ladder.glb",
-                                  "size":  301328,
+                                  "size":  262008,
                                   "autoFit":  false,
                                   "scale":  0.6667,
                                   "rotY":  0,
@@ -234,7 +234,7 @@
                               },
                    "lantern":  {
                                    "file":  "./models/lantern.glb",
-                                   "size":  76304,
+                                   "size":  55612,
                                    "autoFit":  false,
                                    "scale":  0.6667,
                                    "rotY":  0,
@@ -246,7 +246,7 @@
                                },
                    "sign":  {
                                 "file":  "./models/sign.glb",
-                                "size":  275396,
+                                "size":  256992,
                                 "autoFit":  false,
                                 "scale":  0.6667,
                                 "rotY":  180,
@@ -258,7 +258,7 @@
                             },
                    "roof":  {
                                 "file":  "./models/roof.glb",
-                                "size":  496604,
+                                "size":  459536,
                                 "autoFit":  false,
                                 "scale":  0.6667,
                                 "rotY":  0,
@@ -270,7 +270,7 @@
                             },
                    "roof_corner":  {
                                        "file":  "./models/roof_corner.glb",
-                                       "size":  517548,
+                                       "size":  463624,
                                        "autoFit":  false,
                                        "scale":  0.6667,
                                        "rotY":  0,
@@ -282,7 +282,7 @@
                                    },
                    "stair":  {
                                  "file":  "./models/stair.glb",
-                                 "size":  204192,
+                                 "size":  114136,
                                  "autoFit":  false,
                                  "scale":  0.6667,
                                  "rotY":  180,
@@ -294,7 +294,7 @@
                              },
                    "half_stair":  {
                                       "file":  "./models/half_stair.glb",
-                                      "size":  139712,
+                                      "size":  104396,
                                       "autoFit":  false,
                                       "scale":  0.6667,
                                       "rotY":  180,
@@ -306,7 +306,7 @@
                                   },
                    "sail":  {
                                 "file":  "./models/sail.glb",
-                                "size":  1077520,
+                                "size":  1021616,
                                 "autoFit":  false,
                                 "scale":  0.6667,
                                 "rotY":  0,
@@ -318,7 +318,7 @@
                             },
                    "wheel":  {
                                  "file":  "./models/wheel.glb",
-                                 "size":  168308,
+                                 "size":  83024,
                                  "autoFit":  false,
                                  "scale":  0.6667,
                                  "rotY":  0,
@@ -330,7 +330,7 @@
                              },
                    "engine_ctrl":  {
                                        "file":  "./models/engine_ctrl.glb",
-                                       "size":  259588,
+                                       "size":  123272,
                                        "autoFit":  false,
                                        "scale":  0.6667,
                                        "rotY":  0,
@@ -342,7 +342,7 @@
                                    },
                    "streamer":  {
                                     "file":  "./models/streamer.glb",
-                                    "size":  418308,
+                                    "size":  400016,
                                     "autoFit":  false,
                                     "scale":  0.6667,
                                     "rotY":  0,
@@ -354,7 +354,7 @@
                                 },
                    "throw_anchor":  {
                                         "file":  "./models/throw_anchor.glb",
-                                        "size":  439084,
+                                        "size":  378332,
                                         "autoFit":  false,
                                         "scale":  0.6667,
                                         "rotY":  0,
@@ -366,7 +366,7 @@
                                     },
                    "purifier_simple":  {
                                            "file":  "./models/purifier_simple.glb",
-                                           "size":  528932,
+                                           "size":  420552,
                                            "autoFit":  false,
                                            "scale":  0.6667,
                                            "rotY":  0,
@@ -378,7 +378,7 @@
                                        },
                    "purifier_adv":  {
                                         "file":  "./models/purifier_adv.glb",
-                                        "size":  434472,
+                                        "size":  387280,
                                         "autoFit":  false,
                                         "scale":  0.6667,
                                         "rotY":  0,
@@ -390,7 +390,7 @@
                                     },
                    "water_tank":  {
                                       "file":  "./models/water_tank.glb",
-                                      "size":  544376,
+                                      "size":  419328,
                                       "autoFit":  false,
                                       "scale":  0.42,
                                       "rotY":  0,
@@ -402,7 +402,7 @@
                                   },
                    "grill_simple":  {
                                         "file":  "./models/grill_simple.glb",
-                                        "size":  481772,
+                                        "size":  453608,
                                         "autoFit":  false,
                                         "scale":  0.6667,
                                         "rotY":  0,
@@ -414,7 +414,7 @@
                                     },
                    "grill_adv":  {
                                      "file":  "./models/grill_adv.glb",
-                                     "size":  573952,
+                                     "size":  470420,
                                      "autoFit":  false,
                                      "scale":  0.64,
                                      "rotY":  90,
@@ -426,7 +426,7 @@
                                  },
                    "grill_elec":  {
                                       "file":  "./models/grill_elec.glb",
-                                      "size":  451900,
+                                      "size":  213980,
                                       "autoFit":  false,
                                       "scale":  0.64,
                                       "rotY":  0,
@@ -438,7 +438,7 @@
                                   },
                    "cooking_pot":  {
                                        "file":  "./models/cooking_pot.glb",
-                                       "size":  805772,
+                                       "size":  763796,
                                        "autoFit":  false,
                                        "scale":  0.6667,
                                        "rotY":  0,
@@ -450,7 +450,7 @@
                                    },
                    "juicer":  {
                                   "file":  "./models/juicer.glb",
-                                  "size":  577144,
+                                  "size":  230048,
                                   "autoFit":  false,
                                   "scale":  0.6667,
                                   "rotY":  0,
@@ -462,7 +462,7 @@
                               },
                    "smelter":  {
                                    "file":  "./models/smelter.glb",
-                                   "size":  476540,
+                                   "size":  436860,
                                    "autoFit":  false,
                                    "scale":  0.6667,
                                    "rotY":  0,
@@ -474,7 +474,7 @@
                                },
                    "smelter_elec":  {
                                         "file":  "./models/smelter_elec.glb",
-                                        "size":  499780,
+                                        "size":  242304,
                                         "autoFit":  false,
                                         "scale":  0.6667,
                                         "rotY":  0,
@@ -486,7 +486,7 @@
                                     },
                    "research":  {
                                     "file":  "./models/research.glb",
-                                    "size":  874596,
+                                    "size":  768528,
                                     "autoFit":  false,
                                     "scale":  0.82,
                                     "rotY":  90,
@@ -498,7 +498,7 @@
                                 },
                    "recycler":  {
                                     "file":  "./models/recycler.glb",
-                                    "size":  503164,
+                                    "size":  303548,
                                     "autoFit":  false,
                                     "scale":  0.6,
                                     "rotY":  90,
@@ -510,7 +510,7 @@
                                 },
                    "biofuel":  {
                                    "file":  "./models/biofuel.glb",
-                                   "size":  134428,
+                                   "size":  73780,
                                    "autoFit":  false,
                                    "scale":  0.6667,
                                    "rotY":  0,
@@ -522,7 +522,7 @@
                                },
                    "fuel_tank":  {
                                      "file":  "./models/fuel_tank.glb",
-                                     "size":  207868,
+                                     "size":  123364,
                                      "autoFit":  false,
                                      "scale":  0.6667,
                                      "rotY":  0,
@@ -534,7 +534,7 @@
                                  },
                    "charger":  {
                                    "file":  "./models/charger.glb",
-                                   "size":  557408,
+                                   "size":  235620,
                                    "autoFit":  false,
                                    "scale":  0.6667,
                                    "rotY":  0,
@@ -546,7 +546,7 @@
                                },
                    "plot_sm":  {
                                    "file":  "./models/plot_sm.glb",
-                                   "size":  157696,
+                                   "size":  93308,
                                    "autoFit":  false,
                                    "scale":  0.6667,
                                    "rotY":  0,
@@ -558,7 +558,7 @@
                                },
                    "plot_md":  {
                                    "file":  "./models/plot_md.glb",
-                                   "size":  515468,
+                                   "size":  498040,
                                    "autoFit":  false,
                                    "scale":  0.84,
                                    "rotY":  0,
@@ -570,7 +570,7 @@
                                },
                    "plot_lg":  {
                                    "file":  "./models/plot_lg.glb",
-                                   "size":  241644,
+                                   "size":  171296,
                                    "autoFit":  false,
                                    "scale":  0.6667,
                                    "rotY":  0,
@@ -582,7 +582,7 @@
                                },
                    "grass_plot":  {
                                       "file":  "./models/grass_plot.glb",
-                                      "size":  117488,
+                                      "size":  110572,
                                       "autoFit":  false,
                                       "scale":  0.6667,
                                       "rotY":  0,
@@ -594,7 +594,7 @@
                                   },
                    "sprinkler":  {
                                      "file":  "./models/sprinkler.glb",
-                                     "size":  296576,
+                                     "size":  147276,
                                      "autoFit":  false,
                                      "scale":  0.6667,
                                      "rotY":  0,
@@ -606,7 +606,7 @@
                                  },
                    "beehive":  {
                                    "file":  "./models/beehive.glb",
-                                   "size":  362856,
+                                   "size":  109848,
                                    "autoFit":  false,
                                    "scale":  0.6667,
                                    "rotY":  0,
@@ -618,7 +618,7 @@
                                },
                    "chest_sm":  {
                                     "file":  "./models/chest_sm.glb",
-                                    "size":  495212,
+                                    "size":  445940,
                                     "autoFit":  false,
                                     "scale":  0.6667,
                                     "rotY":  0,
@@ -630,7 +630,7 @@
                                 },
                    "chest_lg":  {
                                     "file":  "./models/chest_lg.glb",
-                                    "size":  510932,
+                                    "size":  405296,
                                     "autoFit":  false,
                                     "scale":  0.6667,
                                     "rotY":  0,
@@ -642,7 +642,7 @@
                                 },
                    "bed":  {
                                "file":  "./models/bed.glb",
-                               "size":  468048,
+                               "size":  433992,
                                "autoFit":  false,
                                "scale":  0.75,
                                "rotY":  90,
@@ -654,7 +654,7 @@
                            },
                    "hammock":  {
                                    "file":  "./models/hammock.glb",
-                                   "size":  544536,
+                                   "size":  446632,
                                    "autoFit":  false,
                                    "scale":  0.56,
                                    "rotY":  0,
@@ -666,7 +666,7 @@
                                },
                    "receiver":  {
                                     "file":  "./models/receiver.glb",
-                                    "size":  2412124,
+                                    "size":  2057368,
                                     "autoFit":  false,
                                     "scale":  0.6667,
                                     "rotY":  0,
@@ -678,7 +678,7 @@
                                 },
                    "antenna":  {
                                    "file":  "./models/antenna.glb",
-                                   "size":  414848,
+                                   "size":  369864,
                                    "autoFit":  false,
                                    "scale":  0.6667,
                                    "rotY":  0,
@@ -690,7 +690,7 @@
                                },
                    "wind_turbine":  {
                                         "file":  "./models/wind_turbine.glb",
-                                        "size":  1770412,
+                                        "size":  1354184,
                                         "autoFit":  false,
                                         "scale":  0.6667,
                                         "rotY":  0,
@@ -702,7 +702,7 @@
                                     },
                    "half_floor":  {
                                       "file":  "./models/half_floor.glb",
-                                      "size":  105244,
+                                      "size":  87216,
                                       "autoFit":  false,
                                       "scale":  0.6667,
                                       "rotY":  0,
@@ -714,7 +714,7 @@
                                   },
                    "half_window":  {
                                        "file":  "./models/half_window.glb",
-                                       "size":  461416,
+                                       "size":  452384,
                                        "autoFit":  false,
                                        "scale":  0.6667,
                                        "rotY":  0,
@@ -726,7 +726,7 @@
                                    },
                    "horiz_pillar":  {
                                         "file":  "./models/horiz_pillar.glb",
-                                        "size":  100952,
+                                        "size":  97472,
                                         "autoFit":  false,
                                         "scale":  0.6667,
                                         "rotY":  0,
@@ -738,7 +738,7 @@
                                     },
                    "slope_wall":  {
                                       "file":  "./models/slope_wall.glb",
-                                      "size":  464860,
+                                      "size":  453388,
                                       "autoFit":  false,
                                       "scale":  0.6667,
                                       "rotY":  0,
@@ -750,7 +750,7 @@
                                   },
                    "roof_pyramid":  {
                                         "file":  "./models/roof_pyramid.glb",
-                                        "size":  518268,
+                                        "size":  463656,
                                         "autoFit":  false,
                                         "scale":  0.6667,
                                         "rotY":  0,
@@ -762,7 +762,7 @@
                                     },
                    "chest_md":  {
                                     "file":  "./models/chest_md.glb",
-                                    "size":  263936,
+                                    "size":  155304,
                                     "autoFit":  false,
                                     "scale":  0.6667,
                                     "rotY":  0,
@@ -774,7 +774,7 @@
                                 },
                    "bird_nest":  {
                                      "file":  "./models/bird_nest.glb",
-                                     "size":  1009960,
+                                     "size":  935984,
                                      "autoFit":  false,
                                      "scale":  0.6667,
                                      "rotY":  0,
@@ -786,7 +786,7 @@
                                  },
                    "water_pipe":  {
                                       "file":  "./models/water_pipe.glb",
-                                      "size":  40996,
+                                      "size":  34804,
                                       "autoFit":  false,
                                       "scale":  0.6667,
                                       "rotY":  0,
@@ -798,7 +798,7 @@
                                   },
                    "fuel_pipe":  {
                                      "file":  "./models/fuel_pipe.glb",
-                                     "size":  54744,
+                                     "size":  39904,
                                      "autoFit":  false,
                                      "scale":  0.6667,
                                      "rotY":  0,
@@ -810,7 +810,7 @@
                                  },
                    "zipline":  {
                                    "file":  "./models/zipline.glb",
-                                   "size":  61176,
+                                   "size":  32236,
                                    "autoFit":  false,
                                    "scale":  0.6667,
                                    "rotY":  0,
@@ -822,7 +822,7 @@
                                },
                    "scarecrow":  {
                                      "file":  "./models/scarecrow.glb",
-                                     "size":  505092,
+                                     "size":  426360,
                                      "autoFit":  false,
                                      "scale":  0.6667,
                                      "rotY":  0,
@@ -834,7 +834,7 @@
                                  },
                    "paint_mill":  {
                                       "file":  "./models/paint_mill.glb",
-                                      "size":  262020,
+                                      "size":  134720,
                                       "autoFit":  false,
                                       "scale":  0.6667,
                                       "rotY":  0,
@@ -843,6 +843,102 @@
                                       "offsetX":  0,
                                       "offsetY":  0.54,
                                       "offsetZ":  0
-                                  }
+                                  },
+                   "chair":  {
+                                 "file":  "./models/chair.glb",
+                                 "size":  107168,
+                                 "autoFit":  false,
+                                 "scale":  0.6667,
+                                 "rotY":  0,
+                                 "cx":  0.000,
+                                 "cz":  0.013,
+                                 "offsetX":  0,
+                                 "offsetY":  0,
+                                 "offsetZ":  0
+                             },
+                   "table":  {
+                                 "file":  "./models/table.glb",
+                                 "size":  104488,
+                                 "autoFit":  false,
+                                 "scale":  0.6667,
+                                 "rotY":  0,
+                                 "cx":  0.000,
+                                 "cz":  0.0,
+                                 "offsetX":  0,
+                                 "offsetY":  0,
+                                 "offsetZ":  0
+                             },
+                   "sofa":  {
+                                "file":  "./models/sofa.glb",
+                                "size":  99004,
+                                "autoFit":  false,
+                                "scale":  0.8,
+                                "rotY":  0,
+                                "cx":  0.004,
+                                "cz":  -0.020,
+                                "offsetX":  0,
+                                "offsetY":  0,
+                                "offsetZ":  0
+                            },
+                   "cupboard":  {
+                                    "file":  "./models/cupboard.glb",
+                                    "size":  68864,
+                                    "autoFit":  false,
+                                    "scale":  0.6667,
+                                    "rotY":  0,
+                                    "cx":  0.000,
+                                    "cz":  0.040,
+                                    "offsetX":  0,
+                                    "offsetY":  0,
+                                    "offsetZ":  0
+                                },
+                   "plant_pot":  {
+                                     "file":  "./models/plant_pot.glb",
+                                     "size":  339124,
+                                     "autoFit":  false,
+                                     "scale":  0.6667,
+                                     "rotY":  0,
+                                     "cx":  -0.053,
+                                     "cz":  -0.068,
+                                     "offsetX":  0,
+                                     "offsetY":  0,
+                                     "offsetZ":  0
+                                 },
+                   "clock":  {
+                                 "file":  "./models/clock.glb",
+                                 "size":  471788,
+                                 "autoFit":  false,
+                                 "scale":  0.6667,
+                                 "rotY":  0,
+                                 "cx":  0.000,
+                                 "cz":  0.076,
+                                 "offsetX":  0,
+                                 "offsetY":  0,
+                                 "offsetZ":  0
+                             },
+                   "radio":  {
+                                 "file":  "./models/radio.glb",
+                                 "size":  108284,
+                                 "autoFit":  false,
+                                 "scale":  0.6667,
+                                 "rotY":  0,
+                                 "cx":  0.016,
+                                 "cz":  -0.002,
+                                 "offsetX":  0,
+                                 "offsetY":  0,
+                                 "offsetZ":  0
+                             },
+                   "piano":  {
+                                 "file":  "./models/piano.glb",
+                                 "size":  463292,
+                                 "autoFit":  false,
+                                 "scale":  0.72,
+                                 "rotY":  0,
+                                 "cx":  -0.008,
+                                 "cz":  -0.178,
+                                 "offsetX":  0,
+                                 "offsetY":  0,
+                                 "offsetZ":  0
+                             }
                }
 }

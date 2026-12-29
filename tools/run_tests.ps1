@@ -12,7 +12,7 @@ function Check([string]$label, [bool]$cond, [string]$detail = '') {
 Write-Host "=== 1. Asset, Manifest, Icon & Config Integrity ===" -ForegroundColor Cyan
 $html = Get-Content (Join-Path $root 'index.html') -Raw -Encoding UTF8
 $itemIds = ([regex]"\{\s*id:\s*'([a-z0-9_]+)',\s*name:\s*'[^']+',\s*cat:").Matches($html) | ForEach-Object { $_.Groups[1].Value } | Where-Object { $_ -ne 'decor_prop' }
-Check "Catalog item IDs parsed ($($itemIds.Count) items)" ($itemIds.Count -eq 70) "found $($itemIds.Count)"
+Check "Catalog item IDs parsed ($($itemIds.Count) items)" ($itemIds.Count -eq 78) "found $($itemIds.Count)"
 
 $manifestBytes = [System.IO.File]::ReadAllBytes((Join-Path $root 'models\manifest.json'))
 $noBom = -not ($manifestBytes.Length -ge 3 -and $manifestBytes[0] -eq 0xEF -and $manifestBytes[1] -eq 0xBB -and $manifestBytes[2] -eq 0xBF)
@@ -57,10 +57,10 @@ foreach ($id in $itemIds) {
     if ($ph.Length -lt 200 -or $ph[0] -ne 0x89 -or $ph[1] -ne 0x50 -or $ph[2] -ne 0x4E -or $ph[3] -ne 0x47) { $badIcon += $id }
   }
 }
-Check "All 70 models/*.glb present & valid glTF (<5MB)" ($missingGlb.Count -eq 0 -and $badGlb.Count -eq 0) "missing=[$($missingGlb -join ',')] bad=[$($badGlb -join ',')]"
-Check "All 70 models/manifest.json entries present" ($missingManifest.Count -eq 0) "missing=[$($missingManifest -join ',')]"
-Check "All 70 model_map.json entries present" ($missingMap.Count -eq 0) "missing=[$($missingMap -join ',')]"
-Check "All 70 icons/*.png present & valid PNG" ($missingIcon.Count -eq 0 -and $badIcon.Count -eq 0) "missing=[$($missingIcon -join ',')] bad=[$($badIcon -join ',')]"
+Check "All 78 models/*.glb present & valid glTF (<5MB)" ($missingGlb.Count -eq 0 -and $badGlb.Count -eq 0) "missing=[$($missingGlb -join ',')] bad=[$($badGlb -join ',')]"
+Check "All 78 models/manifest.json entries present" ($missingManifest.Count -eq 0) "missing=[$($missingManifest -join ',')]"
+Check "All 78 model_map.json entries present" ($missingMap.Count -eq 0) "missing=[$($missingMap -join ',')]"
+Check "All 78 icons/*.png present & valid PNG" ($missingIcon.Count -eq 0 -and $badIcon.Count -eq 0) "missing=[$($missingIcon -join ',')] bad=[$($badIcon -join ',')]"
 
 $rulesOk = $false
 try { $null = Get-Content (Join-Path $root 'database.rules.json') -Raw -Encoding UTF8 | ConvertFrom-Json; $rulesOk = $true } catch {}

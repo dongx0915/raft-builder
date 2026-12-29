@@ -71,6 +71,14 @@
     "fuel_pipe":       { "prefab": "Placeable_Pipe_Fuel", "priority": 2 },
     "zipline":         { "prefab": "Placeable_ZiplineBase_Floor", "priority": 2 },
     "scarecrow":       { "prefab": "Placeable_ScareCrow", "priority": 2 },
-    "paint_mill":      { "prefab": "Placeable_CookingStand_PaintMill", "priority": 2 }
+    "paint_mill":      { "prefab": "Placeable_CookingStand_PaintMill", "priority": 2 },
+    "chair":           { "prefab": "Placeable_Chair_Wood", "priority": 2 },
+    "table":           { "prefab": "Placeable_Table_Square_Floor", "priority": 2 },
+    "sofa":            { "prefab": "Placeable_Sofa_2Seat", "priority": 2 },
+    "cupboard":        { "prefab": "Placeable_Cupboard_Medium_Floor", "priority": 2 },
+    "plant_pot":       { "prefab": "Placeable_Flower_Monstera_Floor", "priority": 2 },
+    "clock":           { "prefab": "Placeable_Clock_Basic_Floor", "priority": 2 },
+    "radio":           { "prefab": "Placeable_Radio", "priority": 2 },
+    "piano":           { "prefab": "Placeable_Piano", "priority": 2 }
   }
 }

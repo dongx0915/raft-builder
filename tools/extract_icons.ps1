@@ -83,6 +83,14 @@ $spriteIcons = [ordered]@{
   zipline         = 'ItemZiplineBase'
   scarecrow       = 'Item_ScareCrow'
   paint_mill      = 'Item_PaintMill'
+  chair           = 'Item_DecoChair01'
+  table           = 'Item_DecoSofaTableSquare'
+  sofa            = 'Item_DecoSofa'
+  cupboard        = 'Item_DecoCupboard03'
+  plant_pot       = 'Item_DecoPlantMonstera'
+  clock           = 'Item_Clock'
+  radio           = 'Item_Radio'
+  piano           = 'Item_Piano'
 }
 
 function Save-ResizedPng([System.Drawing.Image]$src, [System.Drawing.Rectangle]$srcRect, [string]$dstPath, [int]$size = 128) {
