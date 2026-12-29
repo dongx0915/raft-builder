@@ -732,98 +732,163 @@
   }
   .fp-mob-controls.show { display: block; }
   .fp-joy-zone {
-    position: absolute; left: var(--safe-left); top: calc(56px + var(--safe-top)); bottom: calc(76px + var(--safe-bot)); width: 46%;
+    position: absolute; left: var(--safe-left); top: calc(52px + var(--safe-top)); bottom: calc(74px + var(--safe-bot)); width: 45%;
     pointer-events: auto; touch-action: none; -webkit-tap-highlight-color: transparent;
   }
   .fp-joy {
-    width: 116px; height: 116px; border-radius: 50%; position: absolute; left: 24px; bottom: 22px;
-    pointer-events: none; opacity: 0.38; transition: opacity 0.14s ease, box-shadow 0.14s ease;
-    background: rgba(16, 16, 18, 0.42); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
-    box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.22), 0 8px 24px rgba(0, 0, 0, 0.35);
+    width: 118px; height: 118px; border-radius: 50%; position: absolute; left: 22px; bottom: 20px;
+    pointer-events: none; opacity: 0.28; transition: opacity 0.14s ease, box-shadow 0.14s ease;
+    background: rgba(14, 14, 18, 0.38);
+    box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.24), 0 8px 24px rgba(0, 0, 0, 0.32);
     display: flex; align-items: center; justify-content: center;
   }
   .fp-joy::before {
-    content: ''; position: absolute; inset: 14px; border-radius: 50%;
+    content: ''; position: absolute; inset: 15px; border-radius: 50%;
     border: 1px dashed rgba(255, 255, 255, 0.16); pointer-events: none;
   }
   .fp-joy.active {
-    opacity: 1;
-    background: rgba(16, 16, 18, 0.56);
-    box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.38), 0 12px 30px rgba(0, 0, 0, 0.45);
+    opacity: 0.96;
+    background: rgba(14, 14, 18, 0.54);
+    box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.42), 0 12px 30px rgba(0, 0, 0, 0.45);
   }
   .fp-joy.sprint {
-    box-shadow: inset 0 0 0 2px var(--select), 0 0 20px rgba(33, 110, 244, 0.42);
+    box-shadow: inset 0 0 0 2px #60a5fa, 0 0 22px rgba(59, 130, 246, 0.45);
   }
+  .fp-joy-lock {
+    position: absolute; top: -46px; left: 50%; transform: translateX(-50%) scale(0.86);
+    display: inline-flex; align-items: center; gap: 4px; padding: 4px 9px; border-radius: 999px;
+    background: rgba(16, 16, 20, 0.82); color: rgba(255, 255, 255, 0.78);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.24), 0 6px 16px rgba(0, 0, 0, 0.4);
+    font-size: 10px; font-weight: 600; white-space: nowrap; opacity: 0; pointer-events: none;
+    transition: opacity 0.14s ease, transform 0.14s ease, background 0.14s ease;
+  }
+  .fp-joy.sprint .fp-joy-lock { opacity: 0.92; transform: translateX(-50%) scale(1); }
+  .fp-joy.lock-ready .fp-joy-lock { background: #2563eb; color: #fff; transform: translateX(-50%) scale(1.08); box-shadow: 0 0 18px rgba(37, 99, 235, 0.65); }
+  .fp-autorun-pill {
+    display: none; position: absolute; left: calc(18px + var(--safe-left)); bottom: calc(154px + var(--safe-bot));
+    pointer-events: auto; align-items: center; gap: 5px; height: 28px; padding: 0 11px; border-radius: 999px;
+    background: rgba(37, 99, 235, 0.92); color: #fff; font-size: 11px; font-weight: 600;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.42); z-index: 18;
+  }
+  .fp-autorun-pill.show { display: inline-flex; }
   .fp-joy-hint {
     position: absolute; bottom: -20px; left: 50%; transform: translateX(-50%);
-    font-size: 10px; font-weight: 500; color: rgba(255, 255, 255, 0.72);
-    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.8); white-space: nowrap; pointer-events: none;
+    font-size: 10px; font-weight: 500; color: rgba(255, 255, 255, 0.75);
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85); white-space: nowrap; pointer-events: none;
     transition: opacity 0.14s ease;
   }
   .fp-joy.active .fp-joy-hint { opacity: 0; }
   .fp-joy-knob {
-    width: 48px; height: 48px; border-radius: 50%; position: absolute; left: 34px; top: 34px;
-    background: var(--grad-primary); box-shadow: var(--shadow-btn-primary), 0 4px 12px rgba(0, 0, 0, 0.4);
+    width: 48px; height: 48px; border-radius: 50%; position: absolute; left: 35px; top: 35px;
+    background: var(--grad-primary); box-shadow: var(--shadow-btn-primary), 0 4px 12px rgba(0, 0, 0, 0.42);
     pointer-events: none; will-change: transform;
   }
   .fp-mob-pad {
-    position: absolute; right: calc(16px + var(--safe-right)); bottom: calc(82px + var(--safe-bot));
-    width: 176px; height: 196px; pointer-events: none;
+    position: absolute; right: calc(14px + var(--safe-right)); bottom: calc(76px + var(--safe-bot));
+    width: 184px; height: 206px; pointer-events: none;
   }
   .fp-pad-btn {
     position: absolute; border-radius: 50%; pointer-events: auto; touch-action: none;
     -webkit-tap-highlight-color: transparent;
     display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
-    background: rgba(18, 18, 22, 0.62); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
-    color: #f4f4f5; font-size: 11px; font-weight: 600; letter-spacing: -0.01em;
-    box-shadow: inset 0 0 0 1.2px rgba(255, 255, 255, 0.22), 0 8px 20px rgba(0, 0, 0, 0.42);
+    background: rgba(18, 18, 22, 0.68);
+    color: #f4f4f5; font-size: 10.5px; font-weight: 600; letter-spacing: -0.01em;
+    box-shadow: inset 0 0 0 1.2px rgba(255, 255, 255, 0.24), 0 8px 20px rgba(0, 0, 0, 0.42);
     transition: transform 0.08s ease, background 0.12s ease, box-shadow 0.12s ease;
   }
-  .fp-pad-btn svg { width: 20px; height: 20px; stroke-width: 2; pointer-events: none; }
+  .fp-pad-btn svg { width: 19px; height: 19px; stroke-width: 2.1; pointer-events: none; }
   .fp-pad-btn span { line-height: 1; pointer-events: none; }
-  .fp-pad-btn:active, .fp-pad-btn.pressed { transform: scale(0.91); }
+  .fp-pad-btn:active, .fp-pad-btn.pressed { transform: scale(0.9); }
+  .fp-pad-btn.repeating { box-shadow: inset 0 0 0 2px #4ade80, 0 0 18px rgba(74, 222, 128, 0.55); }
   .fp-pad-place {
-    width: 72px; height: 72px; right: 2px; bottom: 2px; font-size: 12px;
+    width: 74px; height: 74px; right: 2px; bottom: 2px; font-size: 12px;
     background: var(--grad-primary); color: #111113;
-    box-shadow: var(--shadow-btn-primary), 0 10px 26px rgba(0, 0, 0, 0.48);
+    box-shadow: var(--shadow-btn-primary), 0 10px 26px rgba(0, 0, 0, 0.5);
   }
-  .fp-pad-place svg { width: 24px; height: 24px; stroke-width: 2.3; }
+  .fp-pad-place svg { width: 25px; height: 25px; stroke-width: 2.4; }
   .fp-pad-jump {
     width: 60px; height: 60px; right: 6px; bottom: 88px;
-    background: rgba(24, 24, 28, 0.72);
-    box-shadow: inset 0 0 0 1.4px rgba(125, 211, 252, 0.45), 0 8px 22px rgba(0, 0, 0, 0.42);
+    background: rgba(20, 24, 32, 0.78);
+    box-shadow: inset 0 0 0 1.5px rgba(125, 211, 252, 0.5), 0 8px 22px rgba(0, 0, 0, 0.44);
+  }
+  .fp-pad-jump.fly-on {
+    background: rgba(14, 116, 144, 0.85); color: #fff;
+    box-shadow: inset 0 0 0 1.5px rgba(186, 230, 253, 0.8), 0 0 18px rgba(56, 189, 248, 0.4);
   }
   .fp-pad-rotate {
-    width: 54px; height: 54px; right: 88px; bottom: 10px; font-size: 10.5px;
+    width: 52px; height: 52px; right: 90px; bottom: 8px; font-size: 10px;
   }
   .fp-pad-delete {
-    width: 54px; height: 54px; right: 82px; bottom: 76px; font-size: 10.5px;
-    background: rgba(127, 29, 29, 0.62); color: #fecaca;
-    box-shadow: inset 0 0 0 1.2px rgba(248, 113, 113, 0.45), 0 8px 20px rgba(0, 0, 0, 0.42);
+    width: 56px; height: 56px; right: 84px; bottom: 72px; font-size: 10.5px;
+    background: rgba(127, 29, 29, 0.72); color: #fecaca;
+    box-shadow: inset 0 0 0 1.2px rgba(248, 113, 113, 0.52), 0 8px 20px rgba(0, 0, 0, 0.42);
   }
+  .fp-pad-delete.repeating { box-shadow: inset 0 0 0 2px #f87171, 0 0 18px rgba(248, 113, 113, 0.6); }
+  .fp-pad-undo {
+    width: 44px; height: 44px; right: 14px; bottom: 158px; font-size: 9.5px;
+    background: rgba(20, 20, 24, 0.72); color: #e4e4e7;
+  }
+  .fp-pad-undo svg { width: 17px; height: 17px; }
   .fp-pad-down {
-    width: 50px; height: 50px; right: 76px; bottom: 142px; font-size: 10px; display: none;
-    background: rgba(24, 24, 28, 0.72);
-    box-shadow: inset 0 0 0 1.2px rgba(255, 255, 255, 0.25), 0 8px 20px rgba(0, 0, 0, 0.42);
+    width: 50px; height: 50px; right: 78px; bottom: 140px; font-size: 10px; display: none;
+    background: rgba(20, 24, 32, 0.78);
+    box-shadow: inset 0 0 0 1.2px rgba(125, 211, 252, 0.38), 0 8px 20px rgba(0, 0, 0, 0.42);
   }
   .fp-pad-down.show { display: flex; }
+  .fp-item-banner {
+    position: absolute; left: 50%; bottom: calc(74px + var(--safe-bot)); transform: translate(-50%, 6px);
+    padding: 4px 12px; border-radius: 999px; background: rgba(16, 16, 20, 0.86);
+    color: #fafafa; font-size: 11.5px; font-weight: 600; letter-spacing: -0.01em;
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.16), 0 6px 16px rgba(0, 0, 0, 0.4);
+    pointer-events: none; z-index: 19; opacity: 0; transition: opacity 0.18s ease, transform 0.18s ease;
+    white-space: nowrap;
+  }
+  .fp-item-banner.show { opacity: 1; transform: translate(-50%, 0); }
+  .fp-slot-more {
+    width: 44px; height: 44px; flex: 0 0 44px; border-radius: 12px; background: var(--subtle);
+    color: var(--fg-strong); font-size: 16px; font-weight: 700; letter-spacing: 1px;
+    display: inline-flex; align-items: center; justify-content: center;
+  }
+  .fp-slot-more:hover { background: var(--raised); }
+  .fp-touch-hints { display: none; flex-wrap: wrap; gap: 6px; align-items: center; justify-content: center; }
+  .fp-touch-chip {
+    display: inline-flex; align-items: center; gap: 5px; padding: 4px 9px; border-radius: 999px;
+    background: var(--subtle); box-shadow: inset 0 0 0 1px var(--hairline);
+    font-size: 11px; color: var(--fg-body);
+  }
+  .fp-touch-chip strong { color: var(--fg-strong); font-weight: 600; }
   @media (max-width: 900px), (max-height: 540px) and (max-width: 1024px) {
-    .fp-hotbar { bottom: calc(10px + var(--safe-bot)); padding: 5px; gap: 4px; }
-    .fp-slot { width: 42px; height: 42px; flex: 0 0 42px; border-radius: 12px; }
-    .fp-slot img { width: 30px; height: 30px; }
+    .fp-hotbar { bottom: calc(8px + var(--safe-bot)); padding: 4px; gap: 3px; border-radius: 16px; max-width: calc(100% - 14px); }
+    .fp-slot { width: 38px; height: 38px; flex: 0 0 38px; border-radius: 10px; }
+    .fp-slot img { width: 26px; height: 26px; }
+    .fp-slot-more { width: 38px; height: 38px; flex: 0 0 38px; border-radius: 10px; position: sticky; right: 0; background: var(--surface); }
+    .fp-item-banner { bottom: calc(60px + var(--safe-bot)); }
+    .fp-menu-ftr .fp-kbd-group, .fp-menu-ftr .fp-kbd-div { display: none; }
+    .fp-touch-hints { display: flex; }
+  }
+  @media (max-width: 480px) {
+    .fp-hotbar { padding: 3px; gap: 2px; border-radius: 14px; }
+    .fp-slot { width: 33px; height: 33px; flex: 0 0 33px; border-radius: 9px; }
+    .fp-slot img { width: 22px; height: 22px; }
+    .fp-slot-num { top: 3px; left: 4px; font-size: 8px; }
+    .fp-slot-more { width: 33px; height: 33px; flex: 0 0 33px; border-radius: 9px; font-size: 13px; }
+    .fp-item-banner { bottom: calc(52px + var(--safe-bot)); }
   }
   @media (max-height: 540px) and (max-width: 1024px) {
     body.fp-fullscreen .top-bar { top: calc(6px + var(--safe-top)); padding: 2px 5px; }
-    body.fp-fullscreen .top-bar .btn.sm { height: 24px; padding: 0 8px; font-size: 11px; }
-    .fp-hotbar { bottom: calc(6px + var(--safe-bot)); padding: 3px 5px; gap: 3px; border-radius: 15px; }
-    .fp-slot { width: 34px; height: 34px; flex: 0 0 34px; border-radius: 10px; }
+    body.fp-fullscreen .top-bar .btn.sm { height: 24px; padding: 0 7px; font-size: 11px; }
+    .fp-hotbar { bottom: calc(5px + var(--safe-bot)); padding: 3px 4px; gap: 3px; border-radius: 14px; }
+    .fp-slot { width: 34px; height: 34px; flex: 0 0 34px; border-radius: 9px; }
     .fp-slot img { width: 24px; height: 24px; }
+    .fp-slot-more { width: 34px; height: 34px; flex: 0 0 34px; border-radius: 9px; font-size: 14px; }
     .fp-hotbar .btn.sm { height: 26px !important; padding: 0 7px !important; font-size: 11px !important; }
+    .fp-item-banner { bottom: calc(48px + var(--safe-bot)); font-size: 11px; }
     .fp-joy-zone { top: calc(36px + var(--safe-top)); bottom: calc(46px + var(--safe-bot)); }
-    .fp-joy { width: 96px; height: 96px; left: 16px; bottom: 12px; }
-    .fp-joy-knob { width: 40px; height: 40px; left: 28px; top: 28px; }
+    .fp-joy { width: 98px; height: 98px; left: 16px; bottom: 12px; }
+    .fp-joy-knob { width: 40px; height: 40px; left: 29px; top: 29px; }
     .fp-joy-hint { display: none; }
-    .fp-mob-pad { bottom: calc(48px + var(--safe-bot)); right: calc(10px + var(--safe-right)); transform: scale(0.8); transform-origin: bottom right; }
+    .fp-autorun-pill { left: calc(14px + var(--safe-left)); bottom: calc(122px + var(--safe-bot)); }
+    .fp-mob-pad { bottom: calc(48px + var(--safe-bot)); right: calc(10px + var(--safe-right)); transform: scale(0.82); transform-origin: bottom right; }
     .fp-menu-bg { padding: 8px; }
     .fp-menu-card { max-height: calc(var(--app-h, 100dvh) - 16px); border-radius: 18px; }
     .fp-menu-hdr { padding: 10px 14px; }
@@ -1115,11 +1180,11 @@
         <div class="bar-sep desk-only"></div>
         <button class="btn sm" id="btnFpFly" onclick="Raft3D.toggleFpFly()">걷기 (F)</button>
         <button class="btn sm" id="btnFpQuality" onclick="Raft3D.cycleFpQuality()" title="1인칭 그래픽 품질 전환 (쾌적 / 표준 / 고화질)">화질: 표준</button>
-        <button class="btn sm" onclick="Raft3D.openFpMenu()">인벤토리 / 설정</button>
+        <button class="btn sm" id="btnFpMenuTop" onclick="Raft3D.openFpMenu()">인벤토리 / 설정</button>
         <span id="fpSensHud" class="desk-only" style="font-size:11px;color:var(--muted);padding:0 4px;font-variant-numeric:tabular-nums;">1.00x</span>
         <span id="fpFpsHud" style="font-size:11px;color:var(--muted);padding:0 4px;font-variant-numeric:tabular-nums;min-width:44px;text-align:right;">60 FPS</span>
         <div class="bar-sep"></div>
-        <button class="btn sm" onclick="setViewMode('3d')">3D 뷰로 나가기</button>
+        <button class="btn sm" id="btnFpExitTop" onclick="setViewMode('3d')">3D 뷰로 나가기</button>
       </div>
 
       <div class="fp-menu-bg" id="fpMenu" onclick="if(event.target===this)Raft3D.resumeFpFromMenu()">
@@ -1197,6 +1262,12 @@
               <span class="fp-kbd-item"><kbd>F</kbd> 비행</span>
               <span class="fp-kbd-item"><kbd>ESC</kbd> 메뉴</span>
             </div>
+            <div class="fp-touch-hints">
+              <span class="fp-touch-chip"><strong>왼쪽 드래그</strong> 이동 및 위로 밀어 자동달리기</span>
+              <span class="fp-touch-chip"><strong>오른쪽 드래그</strong> 시점 회전</span>
+              <span class="fp-touch-chip"><strong>점프 2연타</strong> 비행 전환</span>
+              <span class="fp-touch-chip"><strong>배치 / 삭제 길게</strong> 연속 작업</span>
+            </div>
           </div>
         </div>
       </div>
@@ -1214,20 +1285,26 @@
       <div class="fp-mob-controls" id="fpMobControls">
         <div class="fp-joy-zone" id="fpJoyZone">
           <div class="fp-joy" id="fpJoy">
+            <div class="fp-joy-lock" id="fpJoyLock">자동 달리기</div>
             <div class="fp-joy-knob" id="fpJoyKnob"></div>
-            <span class="fp-joy-hint">왼쪽 화면 터치 이동</span>
+            <span class="fp-joy-hint">터치하여 이동</span>
           </div>
         </div>
+        <button class="fp-autorun-pill" id="fpAutoRunBadge" onclick="Raft3D.cancelFpAutoRun()">자동 달리기 중 ✕</button>
         <div class="fp-mob-pad">
+          <button class="fp-pad-btn fp-pad-undo" id="fpMobUndo" aria-label="실행 취소">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M20 20v-7a4 4 0 0 0-4-4H4"/></svg>
+            <span>취소</span>
+          </button>
           <button class="fp-pad-btn fp-pad-down" id="fpMobDown" aria-label="하강">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12l7 7 7-7"/></svg>
             <span>하강</span>
           </button>
-          <button class="fp-pad-btn fp-pad-jump" id="fpMobJump" aria-label="점프 또는 상승">
+          <button class="fp-pad-btn fp-pad-jump" id="fpMobJump" aria-label="점프 또는 2연타 비행">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
             <span id="fpMobJumpLbl">점프</span>
           </button>
-          <button class="fp-pad-btn fp-pad-delete" id="fpMobDelete" aria-label="삭제">
+          <button class="fp-pad-btn fp-pad-delete" id="fpMobDelete" aria-label="삭제 (길게 연속 삭제)">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></svg>
             <span>삭제</span>
           </button>
@@ -1235,13 +1312,14 @@
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.6-6.4L21 8"/><path d="M21 3v5h-5"/></svg>
             <span id="fpMobRotLbl">0°</span>
           </button>
-          <button class="fp-pad-btn fp-pad-place" id="fpMobPlace" aria-label="배치">
+          <button class="fp-pad-btn fp-pad-place" id="fpMobPlace" aria-label="배치 (길게 연속 배치)">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
             <span>배치</span>
           </button>
         </div>
       </div>
 
+      <div class="fp-item-banner" id="fpItemBanner"></div>
       <div class="fp-hotbar" id="fpHotbar"></div>
 
       <div class="sel-marquee" id="selMarquee"></div>
@@ -2768,8 +2846,8 @@ const Raft3D = {
     radius: 0.26, height: 1.38, stepH: 0.56,
     fly: false, locked: false, menuOpen: false, _skipAutoMenu: false,
     sensitivity: 1.0, quality: 'balanced', qualityPinned: false,
-    keys: {}, joyX: 0, joyY: 0, joySprint: false, mobUp: false, mobDown: false,
-    lastTime: 0, lastTargetKey: '', target: null, ghostDirty: true,
+    keys: {}, joyX: 0, joyY: 0, joySprint: false, autoRun: false, mobUp: false, mobDown: false,
+    lastTime: 0, lastTargetKey: '', target: null, ghostDirty: true, _lastJumpTap: 0,
     _lastChCls: '', _lastPillTxt: '', _fpsFrames: 0, _fpsLastSample: 0, _fpsShown: -1, _lowFpsStreak: 0
   },
   cullChunks: [],
@@ -4117,11 +4195,45 @@ const Raft3D = {
     const names = { fast: '쾌적 (최고 프레임)', balanced: '표준 (권장)', high: '고화질 (PBR)' };
     showToast(`1인칭 그래픽: ${names[next]}`);
   },
+  haptic(ms = 10) {
+    try { if (navigator && typeof navigator.vibrate === 'function') navigator.vibrate(ms); } catch (_) {}
+  },
+  applyFpTouchLook(dx, dy) {
+    if (!dx && !dy) return;
+    const sens = this.fp.sensitivity || 1.0;
+    // Mobile game nonlinear look acceleration: surgical precision at low speed, swift 180-deg flick at high speed
+    const spd = Math.hypot(dx, dy);
+    const accel = 1.0 + Math.min(1.35, spd * 0.032);
+    const k = 0.0036 * sens * accel;
+    this.fp.yaw -= dx * k;
+    this.fp.pitch = Math.max(-1.42, Math.min(1.42, this.fp.pitch - dy * k));
+    this.fp.ghostDirty = true;
+  },
+  setFpAutoRun(on) {
+    this.fp.autoRun = !!on;
+    document.getElementById('fpAutoRunBadge')?.classList.toggle('show', this.fp.autoRun);
+  },
+  cancelFpAutoRun() {
+    if (this.fp.autoRun) this.setFpAutoRun(false);
+  },
+  handleFpJumpTap(now = performance.now()) {
+    const prev = this.fp._lastJumpTap || 0;
+    this.fp._lastJumpTap = now;
+    if (now - prev > 0 && now - prev < 300) {
+      this.fp._lastJumpTap = 0;
+      this.toggleFpFly();
+      this.haptic(16);
+      return true;
+    }
+    this.fpJumpOrUp();
+    this.haptic(8);
+    return false;
+  },
   syncQualityUI() {
     const q = this.fp.quality || 'balanced';
     const lbl = { fast: '쾌적', balanced: '표준', high: '고화질' }[q] || '표준';
     const btn = document.getElementById('btnFpQuality');
-    if (btn) btn.textContent = `화질: ${lbl}`;
+    if (btn) btn.textContent = isMobileLayout() ? lbl : `화질: ${lbl}`;
     document.getElementById('fpQualFast')?.classList.toggle('active', q === 'fast');
     document.getElementById('fpQualBal')?.classList.toggle('active', q === 'balanced');
     document.getElementById('fpQualHigh')?.classList.toggle('active', q === 'high');
@@ -4253,6 +4365,7 @@ const Raft3D = {
   },
   openFpMenu(unlockPointer = true) {
     this.fp.menuOpen = true;
+    this.cancelFpAutoRun();
     this.fp.keys = {}; this.fp.joyX = 0; this.fp.joyY = 0; this.fp.joySprint = false; this.fp.mobUp = false; this.fp.mobDown = false;
     if (unlockPointer && document.pointerLockElement === this.renderer?.domElement) {
       this.fp._skipAutoMenu = true;
@@ -4309,7 +4422,7 @@ const Raft3D = {
         if (p && p.catch) p.catch(() => {});
       } catch (_) {}
     }
-    this.fp.locked = false; this.fp.keys = {}; this.fp.joyX = 0; this.fp.joyY = 0; this.fp.joySprint = false; this.fp.mobUp = false; this.fp.mobDown = false;
+    this.fp.locked = false; this.cancelFpAutoRun(); this.fp.keys = {}; this.fp.joyX = 0; this.fp.joyY = 0; this.fp.joySprint = false; this.fp.mobUp = false; this.fp.mobDown = false;
     if (this.camera) {
       this.camera.fov = 44;
       this.camera.far = 320;
@@ -4331,7 +4444,11 @@ const Raft3D = {
     this.fp.fly = !this.fp.fly;
     this.fp.vy = 0;
     this.updateFpBarUI();
-    showToast(this.fp.fly ? '비행 모드 (Space 상승, C 하강)' : '걷기 모드 (Space 점프, 계단 이동)');
+    if (isMobileLayout()) {
+      showToast(this.fp.fly ? '비행 모드 (상승/하강 버튼, 점프 2연타로 해제)' : '걷기 모드 (점프 2연타로 비행 전환)');
+    } else {
+      showToast(this.fp.fly ? '비행 모드 (Space 상승, C 하강)' : '걷기 모드 (Space 점프, 계단 이동)');
+    }
   },
   fpJumpOrUp() {
     if (this.fp.fly) { this.fp.y = Math.min(MAX_FLOORS * FLOOR_H + 3, this.fp.y + 1.2); this.fp.ghostDirty = true; return; }
@@ -4345,17 +4462,22 @@ const Raft3D = {
       lockBtn.classList.toggle('active', !this.fp.locked);
     }
     const isMob = isMobileLayout();
-    const flyText = this.fp.fly ? (isMob ? '비행 ON' : '비행 ON (F)') : (isMob ? '걷기' : '걷기 (F)');
+    const flyText = this.fp.fly ? (isMob ? '비행' : '비행 ON (F)') : (isMob ? '걷기' : '걷기 (F)');
     const flyBtn = document.getElementById('btnFpFly');
     if (flyBtn) { flyBtn.textContent = flyText; flyBtn.classList.toggle('active', this.fp.fly); }
     const flyMenuBtn = document.getElementById('btnFpFlyMenu');
     if (flyMenuBtn) { flyMenuBtn.textContent = flyText; flyMenuBtn.classList.toggle('active', this.fp.fly); }
+    const menuTopBtn = document.getElementById('btnFpMenuTop');
+    if (menuTopBtn) menuTopBtn.textContent = isMob ? '설정' : '인벤토리 / 설정';
+    const exitTopBtn = document.getElementById('btnFpExitTop');
+    if (exitTopBtn) exitTopBtn.textContent = isMob ? '나가기' : '3D 뷰로 나가기';
     const modeBadge = document.getElementById('fpMenuModeBadge');
     if (modeBadge) modeBadge.textContent = this.fp.fly ? '비행' : '걷기';
     const saveBtn = document.getElementById('btnFpRoomSave');
     if (saveBtn) saveBtn.style.display = (typeof RoomManager !== 'undefined' && RoomManager.roomId && RoomManager.canEdit()) ? '' : 'none';
     const mobJumpLbl = document.getElementById('fpMobJumpLbl');
     if (mobJumpLbl) mobJumpLbl.textContent = this.fp.fly ? '상승' : '점프';
+    document.getElementById('fpMobJump')?.classList.toggle('fly-on', this.fp.fly);
     const mobDownBtn = document.getElementById('fpMobDown');
     if (mobDownBtn) mobDownBtn.classList.toggle('show', this.fp.fly);
     const mobRotLbl = document.getElementById('fpMobRotLbl');
@@ -4363,15 +4485,19 @@ const Raft3D = {
     const iosHint = document.getElementById('fpIosHint');
     if (iosHint) iosHint.style.display = this.isIOSNonStandalone() ? 'block' : 'none';
     this.syncSensitivityUI();
+    this.syncQualityUI();
   },
   fpStep(dt) {
     const fp = this.fp, k = fp.keys;
     let fwd = (k.KeyW || k.ArrowUp ? 1 : 0) - (k.KeyS || k.ArrowDown ? 1 : 0) - fp.joyY;
     let strafe = (k.KeyD || k.ArrowRight ? 1 : 0) - (k.KeyA || k.ArrowLeft ? 1 : 0) + fp.joyX;
+    if (fp.autoRun && Math.abs(fwd) < 0.05 && Math.abs(strafe) < 0.05) {
+      fwd = 1;
+    }
     const mag = Math.hypot(fwd, strafe);
     if (mag > 1) { fwd /= mag; strafe /= mag; }
 
-    const speed = (k.ShiftLeft || k.ShiftRight || fp.joySprint ? 6.2 : 3.9);
+    const speed = (k.ShiftLeft || k.ShiftRight || fp.joySprint || fp.autoRun ? 6.2 : 3.9);
     const sinY = Math.sin(fp.yaw), cosY = Math.cos(fp.yaw);
     const dxTotal = (-sinY * fwd + cosY * strafe) * speed * dt;
     const dzTotal = (-cosY * fwd - sinY * strafe) * speed * dt;
@@ -4904,6 +5030,8 @@ const Raft3D = {
     const pointers = new Map();
     let primaryId = null, btn = 0, sx = 0, sy = 0, lx = 0, ly = 0, moved = false, wasPinch = false, marquee = false;
     let pinchDist = 0, pinchMidX = 0, pinchMidY = 0;
+    // Dedicated independent right-thumb look pointer for true multi-touch FP controls (never stalled by left joystick or button taps)
+    let fpLookId = null, fpLookLx = 0, fpLookLy = 0, fpLookSx = 0, fpLookSy = 0, fpLookMoved = false;
     const marqueeEl = document.getElementById('selMarquee');
     const hideMarquee = () => { marquee = false; if (marqueeEl) marqueeEl.style.display = 'none'; };
 
@@ -4925,10 +5053,11 @@ const Raft3D = {
           return;
         }
         try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
-        pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
-        if (pointers.size === 1) {
-          primaryId = e.pointerId; btn = e.button;
-          sx = lx = e.clientX; sy = ly = e.clientY; moved = false; wasPinch = false;
+        if (fpLookId === null) {
+          fpLookId = e.pointerId;
+          fpLookSx = fpLookLx = e.clientX;
+          fpLookSy = fpLookLy = e.clientY;
+          fpLookMoved = false;
         }
         return;
       }
@@ -4962,14 +5091,12 @@ const Raft3D = {
           this.fp.ghostDirty = true;
           return;
         }
-        if (!pointers.has(e.pointerId) || e.pointerId !== primaryId) return;
-        const dx = e.clientX - lx, dy = e.clientY - ly;
-        lx = e.clientX; ly = e.clientY;
-        if (Math.hypot(e.clientX - sx, e.clientY - sy) > 6) moved = true;
-        if (!moved) return;
-        this.fp.yaw -= dx * 0.004 * sens;
-        this.fp.pitch = Math.max(-1.42, Math.min(1.42, this.fp.pitch - dy * 0.004 * sens));
-        this.fp.ghostDirty = true;
+        if (e.pointerId !== fpLookId) return;
+        const dx = e.clientX - fpLookLx, dy = e.clientY - fpLookLy;
+        fpLookLx = e.clientX; fpLookLy = e.clientY;
+        if (Math.hypot(e.clientX - fpLookSx, e.clientY - fpLookSy) > 4) fpLookMoved = true;
+        if (!fpLookMoved) return;
+        this.applyFpTouchLook(dx, dy);
         return;
       }
       if (state.viewMode !== '3d') return;
@@ -5025,6 +5152,17 @@ const Raft3D = {
     });
 
     const endPointer = e => {
+      if (e.pointerId === fpLookId) {
+        const wasTap = !fpLookMoved && e.type === 'pointerup' && state.viewMode === 'fp';
+        fpLookId = null; fpLookMoved = false;
+        try { if (canvas.hasPointerCapture && canvas.hasPointerCapture(e.pointerId)) canvas.releasePointerCapture(e.pointerId); } catch (_) {}
+        if (wasTap && e.pointerType !== 'touch') {
+          if (!this.fp.locked && e.button === 0) this.enterFpFullscreenAndLock();
+          else if (e.button === 2) this.fpDeleteAtCrosshair();
+          else this.fpPlaceAtCrosshair();
+        }
+        return;
+      }
       if (!pointers.has(e.pointerId)) return;
       pointers.delete(e.pointerId);
       try { if (canvas.hasPointerCapture && canvas.hasPointerCapture(e.pointerId)) canvas.releasePointerCapture(e.pointerId); } catch (_) {}
@@ -5101,11 +5239,11 @@ const Raft3D = {
       this.zoomBy(e.deltaY > 0 ? 1.15 : -1.15);
     }, { passive: false });
 
-    // Mobile FP floating virtual joystick (spawns dynamically wherever left thumb touches!)
+    // Mobile FP floating virtual joystick (spawns dynamically + nonlinear precision curve + upward Auto-Sprint Lock!)
     const joyZone = document.getElementById('fpJoyZone');
     const joy = document.getElementById('fpJoy'), knob = document.getElementById('fpJoyKnob');
     if (joyZone && joy && knob) {
-      let jId = null, originX = 0, originY = 0;
+      let jId = null, originX = 0, originY = 0, lockReady = false;
       const maxR = 46;
       const updateJoy = (cx, cy) => {
         const dx = cx - originX, dy = cy - originY;
@@ -5113,29 +5251,45 @@ const Raft3D = {
         const cl = d > maxR ? maxR / d : 1;
         const ox = dx * cl, oy = dy * cl;
         knob.style.transform = `translate(${ox}px, ${oy}px)`;
-        const nx = ox / maxR, ny = oy / maxR;
-        const dead = 0.08;
-        this.fp.joyX = Math.abs(nx) < dead ? 0 : nx;
-        this.fp.joyY = Math.abs(ny) < dead ? 0 : ny;
-        this.fp.joySprint = (ny < -0.86 && d >= maxR * 0.86);
+        const rawMag = Math.min(1, d / maxR);
+        const dead = 0.09;
+        if (rawMag < dead) {
+          this.fp.joyX = 0; this.fp.joyY = 0; this.fp.joySprint = false;
+          lockReady = false;
+        } else {
+          // Smooth curved sensitivity for pinpoint stepping on narrow beams & stairs
+          const curved = Math.pow((rawMag - dead) / (1 - dead), 1.35);
+          const ux = dx / (d || 1), uy = dy / (d || 1);
+          this.fp.joyX = ux * curved;
+          this.fp.joyY = uy * curved;
+          this.fp.joySprint = (uy < -0.82 && rawMag >= 0.85);
+          lockReady = (dy < -maxR * 1.18 && Math.abs(dx) < maxR * 0.72);
+        }
         joy.classList.toggle('sprint', this.fp.joySprint);
+        joy.classList.toggle('lock-ready', lockReady);
       };
-      const resetJoy = () => {
-        jId = null;
+      const resetJoy = (commitLock = false) => {
+        const shouldLock = commitLock && lockReady;
+        jId = null; lockReady = false;
         knob.style.transform = '';
-        joy.classList.remove('active', 'sprint');
+        joy.classList.remove('active', 'sprint', 'lock-ready');
         joy.style.left = '';
         joy.style.top = '';
         joy.style.bottom = '';
         this.fp.joyX = 0; this.fp.joyY = 0; this.fp.joySprint = false;
+        if (shouldLock) {
+          this.setFpAutoRun(true);
+          this.haptic(15);
+        }
       };
       joyZone.addEventListener('pointerdown', e => {
         if (this.fp.menuOpen || jId !== null) return;
         e.stopPropagation(); e.preventDefault();
+        this.cancelFpAutoRun();
         jId = e.pointerId;
         try { joyZone.setPointerCapture(jId); } catch (_) {}
         const zr = joyZone.getBoundingClientRect();
-        const half = joy.offsetWidth * 0.5 || 58;
+        const half = joy.offsetWidth * 0.5 || 59;
         const lx = Math.max(half + 6, Math.min(zr.width - half - 6, e.clientX - zr.left));
         const ly = Math.max(half + 6, Math.min(zr.height - half - 6, e.clientY - zr.top));
         originX = zr.left + lx;
@@ -5151,34 +5305,82 @@ const Raft3D = {
         e.stopPropagation(); e.preventDefault();
         updateJoy(e.clientX, e.clientY);
       });
-      const endJoy = e => { if (e.pointerId !== jId) return; resetJoy(); };
-      joyZone.addEventListener('pointerup', endJoy);
-      joyZone.addEventListener('pointercancel', endJoy);
+      joyZone.addEventListener('pointerup', e => { if (e.pointerId === jId) resetJoy(true); });
+      joyZone.addEventListener('pointercancel', e => { if (e.pointerId === jId) resetJoy(false); });
     }
 
-    // Mobile FP ergonomic right-thumb action buttons (hold-friendly jump/fly + crisp tap actions)
-    const bindMobBtn = (id, onDown, onUp) => {
+    // Mobile FP ergonomic right-thumb action buttons:
+    // Supports Aim-While-Pressing (slide thumb on button to turn camera!) + Hold-to-Repeat Build/Destroy + Double-Tap Jump to Fly
+    const bindMobBtn = (id, opts) => {
       const el = document.getElementById(id);
       if (!el) return;
+      let activeId = null, lastX = 0, lastY = 0, delayT = 0, repT = 0;
+      const clearTimers = () => {
+        if (delayT) { clearTimeout(delayT); delayT = 0; }
+        if (repT) { clearInterval(repT); repT = 0; }
+        el.classList.remove('repeating');
+      };
       el.addEventListener('pointerdown', e => {
         e.stopPropagation(); e.preventDefault();
+        if (activeId !== null) return;
+        activeId = e.pointerId;
+        lastX = e.clientX; lastY = e.clientY;
         el.classList.add('pressed');
         try { el.setPointerCapture(e.pointerId); } catch (_) {}
-        onDown?.();
+        opts.onDown?.();
+        if (opts.repeatMs) {
+          delayT = setTimeout(() => {
+            el.classList.add('repeating');
+            repT = setInterval(() => { opts.onRepeat?.(); }, opts.repeatMs);
+          }, opts.repeatDelay || 330);
+        }
       });
+      if (opts.allowLook) {
+        el.addEventListener('pointermove', e => {
+          if (e.pointerId !== activeId) return;
+          e.stopPropagation(); e.preventDefault();
+          const dx = e.clientX - lastX, dy = e.clientY - lastY;
+          lastX = e.clientX; lastY = e.clientY;
+          this.applyFpTouchLook(dx, dy);
+        });
+      }
       const release = e => {
+        if (e.pointerId !== activeId) return;
         e.stopPropagation();
+        activeId = null;
+        clearTimers();
         el.classList.remove('pressed');
-        onUp?.();
+        opts.onUp?.();
       };
       el.addEventListener('pointerup', release);
       el.addEventListener('pointercancel', release);
     };
-    bindMobBtn('fpMobPlace', () => this.fpPlaceAtCrosshair());
-    bindMobBtn('fpMobDelete', () => this.fpDeleteAtCrosshair());
-    bindMobBtn('fpMobRotate', () => rotateBrush());
-    bindMobBtn('fpMobJump', () => { this.fp.mobUp = true; this.fpJumpOrUp(); }, () => { this.fp.mobUp = false; });
-    bindMobBtn('fpMobDown', () => { this.fp.mobDown = true; }, () => { this.fp.mobDown = false; });
+    bindMobBtn('fpMobPlace', {
+      allowLook: true, repeatDelay: 320, repeatMs: 240,
+      onDown: () => { this.fpPlaceAtCrosshair(); this.haptic(10); },
+      onRepeat: () => { this.fpPlaceAtCrosshair(); this.haptic(8); }
+    });
+    bindMobBtn('fpMobDelete', {
+      allowLook: true, repeatDelay: 360, repeatMs: 280,
+      onDown: () => { this.fpDeleteAtCrosshair(); this.haptic(14); },
+      onRepeat: () => { this.fpDeleteAtCrosshair(); this.haptic(10); }
+    });
+    bindMobBtn('fpMobRotate', {
+      onDown: () => { rotateBrush(); this.haptic(8); }
+    });
+    bindMobBtn('fpMobUndo', {
+      onDown: () => { undoAction(); this.haptic(10); }
+    });
+    bindMobBtn('fpMobJump', {
+      allowLook: true,
+      onDown: () => { this.fp.mobUp = true; this.handleFpJumpTap(); },
+      onUp: () => { this.fp.mobUp = false; }
+    });
+    bindMobBtn('fpMobDown', {
+      allowLook: true,
+      onDown: () => { this.fp.mobDown = true; this.haptic(8); },
+      onUp: () => { this.fp.mobDown = false; }
+    });
 
     window.addEventListener('keydown', e => {
       if (state.viewMode !== 'fp') return;
@@ -6167,20 +6369,33 @@ function syncFloorPanelVisibility() {
     sec.style.display = (state.viewMode === '3d' || state.viewMode === 'fp') ? 'none' : 'block';
   }
 }
+let fpBannerTimer = null;
+function flashFpItemBanner(name) {
+  const el = document.getElementById('fpItemBanner');
+  if (!el || !name) return;
+  el.textContent = name;
+  el.classList.add('show');
+  if (fpBannerTimer) clearTimeout(fpBannerTimer);
+  fpBannerTimer = setTimeout(() => el.classList.remove('show'), 1400);
+}
 function renderFpHotbar() {
   const el = document.getElementById('fpHotbar');
   if (!el) return;
+  const isMob = isMobileLayout();
   const curIt = ITEM_MAP[state.brushId];
   const inHotbar = FP_HOTBAR.includes(state.brushId);
   const slots = FP_HOTBAR.map((id, i) => {
     const it = ITEM_MAP[id] || ITEM_MAP[DEFAULT_FP_HOTBAR[i]];
     const act = state.brushId === it.id ? 'active' : '';
-    return `<button class="fp-slot ${act}" title="${i + 1}. ${it.name} (I 키로 슬롯 교체)" onclick="pickBrush('${it.id}')"><span class="fp-slot-num">${i + 1}</span><img src="${getThumbURL(it.id)}" onerror="this.onerror=null;this.src=getThumbFallbackURL('${it.id}')" alt="${it.name}" /></button>`;
+    return `<button class="fp-slot ${act}" title="${i + 1}. ${it.name} (I 키로 슬롯 교체)" onclick="pickBrush('${it.id}');Raft3D.haptic(6);"><span class="fp-slot-num">${i + 1}</span><img src="${getThumbURL(it.id)}" onerror="this.onerror=null;this.src=getThumbFallbackURL('${it.id}')" alt="${it.name}" /></button>`;
   }).join('');
   const extra = (!inHotbar && curIt)
     ? `<div class="bar-sep"></div><button class="fp-slot active" title="${curIt.name}"><span class="fp-slot-num">★</span><img src="${getThumbURL(curIt.id)}" onerror="this.onerror=null;this.src=getThumbFallbackURL('${curIt.id}')" alt="${curIt.name}" /></button>`
     : '';
-  el.innerHTML = slots + extra + `<div class="bar-sep"></div><button class="btn sm" onclick="rotateBrush()" title="회전 (R)" style="height:32px;padding:0 10px;">R ${state.brushRot * 90}°</button><button class="btn sm" onclick="Raft3D.openFpMenu()" title="단축 슬롯 1~9 편집 및 마우스 감도 (I)" style="height:32px;padding:0 10px;">I 슬롯</button>`;
+  const tail = isMob
+    ? `<button class="fp-slot-more" onclick="Raft3D.openFpMenu()" aria-label="전체 자재 및 슬롯 편집" title="전체 자재 및 슬롯 편집">···</button>`
+    : `<div class="bar-sep"></div><button class="btn sm" onclick="rotateBrush()" title="회전 (R)" style="height:32px;padding:0 10px;">R ${state.brushRot * 90}°</button><button class="btn sm" onclick="Raft3D.openFpMenu()" title="단축 슬롯 1~9 편집 및 마우스 감도 (I)" style="height:32px;padding:0 10px;">I 슬롯</button>`;
+  el.innerHTML = slots + extra + tail;
 }
 function setViewMode(mode, opts = {}) {
   const prev = state.viewMode;
@@ -6267,7 +6482,11 @@ function renderCatalog() {
 function pickBrush(id) {
   state.brushId = id; setTool('place'); renderCatalog(); renderMobileSelectedBadge();
   GlbManager.ensureModelLoaded(id, true);
-  if (state.viewMode === 'fp') { renderFpHotbar(); Raft3D.updateFpCrosshair(true); }
+  if (state.viewMode === 'fp') {
+    renderFpHotbar();
+    Raft3D.updateFpCrosshair(true);
+    if (ITEM_MAP[id]) flashFpItemBanner(ITEM_MAP[id].name);
+  }
   if (isMobileLayout()) closeSheets();
 }
 function renderMobileSelectedBadge() {
@@ -8824,10 +9043,33 @@ window.RaftArchitectTests = {
         );
       }
 
-      // Mobile floating joystick & ergonomic thumb-arc controls DOM verification
+      // Mobile floating joystick, ergonomic thumb-arc controls & game-grade touch gestures verification
       const joyZoneEl = document.getElementById('fpJoyZone');
-      const padIds = ['fpMobPlace', 'fpMobJump', 'fpMobDelete', 'fpMobRotate', 'fpMobDown'];
-      assert('모바일 플로팅 조이스틱 존(#fpJoyZone) 및 대형 원형 액션 버튼 5종 존재', !!(joyZoneEl && padIds.every(id => !!document.getElementById(id))));
+      const padIds = ['fpMobPlace', 'fpMobJump', 'fpMobDelete', 'fpMobRotate', 'fpMobDown', 'fpMobUndo'];
+      assert('모바일 플로팅 조이스틱 존(#fpJoyZone), 자동달리기 배지, 아이템 배너 및 액션 버튼 6종 존재',
+        !!(joyZoneEl && document.getElementById('fpAutoRunBadge') && document.getElementById('fpItemBanner') && padIds.every(id => !!document.getElementById(id)))
+      );
+
+      const prevFlyMob = Raft3D.fp.fly;
+      Raft3D.fp._lastJumpTap = 0;
+      Raft3D.handleFpJumpTap(1000);
+      const toggledFlyOn = Raft3D.handleFpJumpTap(1180);
+      const flyAfterDouble = Raft3D.fp.fly;
+      Raft3D.handleFpJumpTap(2000);
+      Raft3D.handleFpJumpTap(2150);
+      const flyAfterSecondDouble = Raft3D.fp.fly;
+      Raft3D.fp.fly = prevFlyMob;
+      assert('모바일 점프 버튼 2연타(Double-Tap)로 비행 모드 즉시 전환', toggledFlyOn && flyAfterDouble !== prevFlyMob && flyAfterSecondDouble === prevFlyMob);
+
+      const yawBeforeLook = Raft3D.fp.yaw;
+      Raft3D.applyFpTouchLook(30, -12);
+      const lookChanged = Raft3D.fp.yaw < yawBeforeLook;
+      Raft3D.setFpAutoRun(true);
+      const arX0 = Raft3D.fp.x, arZ0 = Raft3D.fp.z;
+      Raft3D.fpStep(0.06);
+      const arMoved = Math.hypot(Raft3D.fp.x - arX0, Raft3D.fp.z - arZ0) > 0.1;
+      Raft3D.cancelFpAutoRun();
+      assert('모바일 가속 터치 시점 회전 및 자동 달리기 잠금/해제 동작', lookChanged && arMoved && !Raft3D.fp.autoRun);
 
       setViewMode(prevMode);
       assert('3D 뷰 복귀 시 전체화면 해제 및 카메라 FOV(44°) 복원', state.viewMode === prevMode && !document.body.classList.contains('fp-fullscreen') && (!Raft3D.camera || Raft3D.camera.fov === 44));
@@ -9180,7 +9422,7 @@ window.onload = function () {
     syncAppViewportHeight();
     syncFloorPanelVisibility();
     syncFpMobControls();
-    if (state.viewMode === '3d' || state.viewMode === 'fp') { Raft3D.resize(); if (state.viewMode === 'fp') Raft3D.updateFpBarUI(); }
+    if (state.viewMode === '3d' || state.viewMode === 'fp') { Raft3D.resize(); if (state.viewMode === 'fp') { Raft3D.updateFpBarUI(); renderFpHotbar(); } }
     else if (state.viewMode === '2d') render2D();
     else renderBlueprint();
   };
