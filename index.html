@@ -2176,35 +2176,35 @@ const GlbManager = {
     this._staticPromise = (async () => {
       let manifest = null;
       try {
-        const mr = await fetch('./models/manifest.json?v=4', { cache: 'no-cache' });
+        const mr = await fetch('./models/manifest.json?v=5', { cache: 'no-cache' });
         if (mr.ok) {
           manifest = await mr.json();
           if (manifest && manifest.models) this.manifestDefaults = manifest.models;
         }
       } catch (e) {}
 
-      // Prioritize items currently placed on the raft so 3D view updates almost instantly
-      const activeIds = new Set();
-      for (let f = 0; f < MAX_FLOORS; f++) {
-        const fl = state.floors[f]; if (!fl) continue;
-        Object.values(fl.base).forEach(v => activeIds.add(v.id));
-        Object.values(fl.edge).forEach(v => activeIds.add(v.id));
-        Object.values(fl.attach).forEach(v => activeIds.add(v.id));
-        Object.values(fl.pillar).forEach(v => activeIds.add(v.id));
-        fl.objects.forEach(o => activeIds.add(o.id));
-      }
+      const getActiveIds = () => {
+        const s = new Set();
+        for (let f = 0; f < MAX_FLOORS; f++) {
+          const fl = state.floors[f]; if (!fl) continue;
+          Object.values(fl.base).forEach(v => s.add(v.id));
+          Object.values(fl.edge).forEach(v => s.add(v.id));
+          Object.values(fl.attach).forEach(v => s.add(v.id));
+          Object.values(fl.pillar).forEach(v => s.add(v.id));
+          fl.objects.forEach(o => s.add(o.id));
+        }
+        return s;
+      };
 
-      const entries = manifest && manifest.models
+      const remaining = manifest && manifest.models
         ? Object.entries(manifest.models).filter(([id]) => ITEM_MAP[id] && !this.loaded[id])
         : ITEMS.filter(it => !this.loaded[it.id]).map(it => [it.id, { file: `./models/${it.id}.glb` }]);
-
-      entries.sort(([a], [b]) => (activeIds.has(b) ? 1 : 0) - (activeIds.has(a) ? 1 : 0));
 
       let count = 0;
       const loadOne = async ([id, cfg]) => {
         try {
           const res = await fetch(cfg.file || `./models/${id}.glb`);
-          if (!res.ok) return;
+          if (!res.ok) return null;
           const buf = await res.arrayBuffer();
           const metaOverride = manifest ? {
             autoFit: !!cfg.autoFit,
@@ -2218,17 +2218,19 @@ const GlbManager = {
           } : null;
           await this.bindBufferToItem(id, buf, `${id}.glb`, buf.byteLength, metaOverride, false, false);
           count++;
-        } catch (e) {}
+          return id;
+        } catch (e) { return null; }
       };
 
-      const BATCH = 6;
-      let rebuiltVisible = false;
-      for (let i = 0; i < entries.length; i += BATCH) {
-        await Promise.all(entries.slice(i, i + BATCH).map(loadOne));
-        if (!rebuiltVisible && i + BATCH >= activeIds.size) {
-          rebuiltVisible = true;
-          Raft3D.rebuildScene();
-        }
+      const BATCH = 8;
+      while (remaining.length > 0) {
+        const activeNow = getActiveIds();
+        remaining.sort(([a], [b]) => (activeNow.has(b) ? 1 : 0) - (activeNow.has(a) ? 1 : 0));
+        const chunk = remaining.splice(0, BATCH);
+        const loadedIds = (await Promise.all(chunk.map(loadOne))).filter(Boolean);
+        this.updateBadge();
+        const activeAfter = getActiveIds();
+        if (loadedIds.some(id => activeAfter.has(id))) Raft3D.rebuildScene();
       }
       Raft3D.rebuildScene();
       this.renderModal();
@@ -3271,21 +3273,28 @@ const Raft3D = {
       const fl = state.floors[f];
       const yBase = f * FLOOR_H;
 
-      const placeMesh = (item, x, y, rot, meta) => {
+      const placeMesh = (item, x, y, rot, meta, extraY = 0) => {
+        if (!item) return;
         const mesh = this.createItemMesh3D(item, rot, null);
         const { rw, rh } = RaftCore.getDims(item, rot);
         const wp = RaftCore.gridToWorld(x, y, f);
-        mesh.position.set(wp.wx + (rw - 1) * 0.5, yBase, wp.wz + (rh - 1) * 0.5);
+        mesh.position.set(wp.wx + (rw - 1) * 0.5, yBase + extraY, wp.wz + (rh - 1) * 0.5);
         mesh.userData.pick = meta;
         mesh.traverse(ch => { if (ch.isMesh) ch.userData.pick = meta; });
         this.worldGroup.add(mesh);
       };
 
       for (const [k, v] of Object.entries(fl.base)) { const [x, y] = k.split(',').map(Number); placeMesh(ITEM_MAP[v.id], x, y, v.rot, { f, x, y, kind: 'base', key: k }); }
-      for (const [k, v] of Object.entries(fl.edge)) { const [x, y, r] = k.split(',').map(Number); placeMesh(ITEM_MAP[v.id], x, y, r, { f, x, y, kind: 'edge', key: k }); }
+      for (const [k, v] of Object.entries(fl.edge)) {
+        const [x, y, r] = k.split(',').map(Number);
+        placeMesh(ITEM_MAP[v.id], x, y, r, { f, x, y, kind: 'edge', key: k }, v.upperHalf ? FLOOR_H * 0.5 : 0);
+      }
       for (const [k, v] of Object.entries(fl.attach)) { const [x, y, r] = k.split(',').map(Number); placeMesh(ITEM_MAP[v.id], x, y, r, { f, x, y, kind: 'attach', key: k }); }
       for (const [k, v] of Object.entries(fl.pillar)) { const [x, y] = k.split(',').map(Number); placeMesh(ITEM_MAP[v.id], x, y, v.rot, { f, x, y, kind: 'pillar', key: k }); }
-      for (const obj of fl.objects) { placeMesh(ITEM_MAP[obj.id], obj.x, obj.y, obj.rot, { f, x: obj.x, y: obj.y, kind: 'object', uid: obj.uid }); }
+      for (const obj of fl.objects) {
+        const onHalfFloor = f >= 1 && fl.base[`${obj.x},${obj.y}`]?.id === 'half_floor';
+        placeMesh(ITEM_MAP[obj.id], obj.x, obj.y, obj.rot, { f, x: obj.x, y: obj.y, kind: 'object', uid: obj.uid }, onHalfFloor ? -FLOOR_H * 0.5 : 0);
+      }
     }
     this.gridPlane.position.y = 0.02;
     this.gridPlane.visible = (state.viewMode !== 'fp');
@@ -3456,7 +3465,10 @@ const Raft3D = {
         const fl = state.floors[f];
         if (!fl) continue;
         const y0 = f * FLOOR_H;
-        if (fl.base[k] && y0 <= feetY + stepH && y0 > best) best = y0;
+        if (fl.base[k]) {
+          const baseH = (f >= 1 && fl.base[k].id === 'half_floor') ? (y0 - FLOOR_H * 0.5) : y0;
+          if (baseH <= feetY + stepH && baseH > best) best = baseH;
+        }
         const uid = fl.occ[k];
         if (uid) {
           const o = fl.objects.find(obj => obj.uid === uid);
@@ -6218,7 +6230,9 @@ const RgdImporter = {
     for (const e of edges) {
       const rotIdx = normRot(e.rotY);
       const isHoriz = (rotIdx % 2 === 0); // 0° or 180° -> runs along X on integer Z line
-      let f = Math.max(0, Math.min(MAX_FLOORS - 1, Math.floor((e.y + 0.35) / FLOOR_STEP)));
+      const yRatio = e.y / FLOOR_STEP;
+      const isUpperHalf = Math.abs((((yRatio % 1) + 1) % 1) - 0.5) < 0.2;
+      const f = Math.max(0, Math.min(MAX_FLOORS - 1, Math.floor((e.y + 0.35) / FLOOR_STEP)));
       let c1, c2;
       if (isHoriz) {
         const gx = Math.floor(e.x / TILE) + shiftX;
@@ -6238,13 +6252,19 @@ const RgdImporter = {
       if (!hasBase1 && hasBase2) chosen = c2;
       if (!inBounds(chosen[0], chosen[1])) { stats.skipped++; continue; }
 
-      let key = `${chosen[0]},${chosen[1]},${chosen[2]}`;
-      // Stacked half-wall + half-window (e.g. y=2.42 + y=3.63) -> promote upper edge to f+1 if occupied
-      if (floors[f].edge[key] && f + 1 < MAX_FLOORS && !floors[f + 1].edge[key]) {
-        f = f + 1;
-      }
-      if (!floors[f].edge[key]) {
-        floors[f].edge[key] = { id: e.id, rot: chosen[2] };
+      const key = `${chosen[0]},${chosen[1]},${chosen[2]}`;
+      const existing = floors[f].edge[key];
+      if (!existing) {
+        const edgeObj = { id: e.id, rot: chosen[2] };
+        if (isUpperHalf && (e.id === 'half_wall' || e.id === 'half_window' || e.id === 'slope_wall')) {
+          edgeObj.upperHalf = true;
+        }
+        floors[f].edge[key] = edgeObj;
+        stats.mapped++;
+      } else if (isUpperHalf && (existing.id === 'half_wall' || existing.id === 'half_window') && (e.id === 'half_wall' || e.id === 'half_window')) {
+        // Merge stacked lower half-wall + upper half-wall/half-window into a single clean full-height wall/window on floor f
+        const mergedId = (existing.id === 'half_window' || e.id === 'half_window') ? 'window' : 'wall';
+        floors[f].edge[key] = { id: mergedId, rot: chosen[2] };
         stats.mapped++;
       } else {
         stats.skipped++;
@@ -6298,20 +6318,53 @@ const RgdImporter = {
       const baseZ = (rh > 1) ? Math.round(cz - (rh - 1) * 0.5) : Math.floor(-e.z / TILE) + shiftZ;
 
       const fl = floors[f];
-      const fitsAt = (tx, ty) => {
+      const needsFloorBase = (e.it.placeRule === 'floor' || e.it.placeRule === 'upper_only');
+      const fitsAt = (tx, ty, baseMode) => {
         const cells = RaftCore.getCells(tx, ty, e.it, rot);
+        let baseHits = 0;
         for (const c of cells) {
           if (!inBounds(c.x, c.y)) return false;
           if (fl.occ[`${c.x},${c.y}`]) return false;
+          if (fl.base[`${c.x},${c.y}`]) baseHits++;
         }
+        if (baseMode === 'all') return baseHits === cells.length;
+        if (baseMode === 'any') return baseHits > 0;
         return true;
       };
 
-      let px = baseX, py = baseZ, placed = false;
-      for (const [dx, dz] of spiral) {
-        if (fitsAt(baseX + dx, baseZ + dz)) {
-          px = baseX + dx; py = baseZ + dz; placed = true; break;
+      // For decor_prop: never spiral across the room (prevents wall-mounted recipes from exploding onto walkways)
+      if (e.id === 'decor_prop') {
+        if (!inBounds(baseX, baseZ) || !fl.base[`${baseX},${baseZ}`]) { stats.skipped++; continue; }
+        const occUid = fl.occ[`${baseX},${baseZ}`];
+        if (occUid) {
+          const prev = fl.objects.find(o => o.uid === occUid);
+          if (prev && prev.id === 'decor_prop') {
+            prev._extra = (prev._extra || 0) + 1;
+            const rootLbl = prev._baseLabel || prev.label || '장식 소품';
+            prev._baseLabel = rootLbl;
+            prev.label = `${rootLbl} 외 ${prev._extra}개`;
+            stats.decor++;
+          } else {
+            stats.skipped++;
+          }
+          continue;
         }
+        const obj = { uid: nextUid++, id: e.id, x: baseX, y: baseZ, rot, label: e.label };
+        fl.objects.push(obj);
+        fl.occ[`${baseX},${baseZ}`] = obj.uid;
+        stats.decor++;
+        continue;
+      }
+
+      let px = baseX, py = baseZ, placed = false;
+      const modes = needsFloorBase ? ['all', 'any'] : ['none'];
+      for (const mode of modes) {
+        for (const [dx, dz] of spiral) {
+          if (fitsAt(baseX + dx, baseZ + dz, mode)) {
+            px = baseX + dx; py = baseZ + dz; placed = true; break;
+          }
+        }
+        if (placed) break;
       }
       if (!placed) { stats.skipped++; continue; }
 
@@ -6319,11 +6372,13 @@ const RgdImporter = {
       if (e.label) obj.label = e.label;
       fl.objects.push(obj);
       for (const c of RaftCore.getCells(px, py, e.it, rot)) fl.occ[`${c.x},${c.y}`] = obj.uid;
-      if (e.id === 'decor_prop') stats.decor++;
-      else stats.mapped++;
+      stats.mapped++;
     }
 
-    for (let f = 0; f < MAX_FLOORS; f++) RaftCore.rebuildOcc(floors[f]);
+    for (let f = 0; f < MAX_FLOORS; f++) {
+      floors[f].objects.forEach(o => { delete o._extra; delete o._baseLabel; });
+      RaftCore.rebuildOcc(floors[f]);
+    }
     const worldName = String(fileName || '래프트 백업').replace(/\.rgd$/i, '');
     return { worldName, floors, nextUid, stats };
   },

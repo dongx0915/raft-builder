@@ -24,7 +24,8 @@ $overrides = @{
   water_tank    = @{ scale=0.42 }
   hammock       = @{ scale=0.56 }
   plot_md       = @{ scale=0.84 }
-  plot_lg       = @{ scale=0.78; offsetY=0.07 }
+  plot_lg       = @{ scale=0.6667; offsetY=0.07 }
+  half_floor    = @{ offsetY=-1.6 }
   throw_anchor  = @{ offsetY=0.14 }
   horiz_pillar  = @{ offsetY=1.52 }
   water_pipe    = @{ offsetY=0.16 }
@@ -69,7 +70,7 @@ foreach ($p in $rep.PSObject.Properties) {
 }
 
 $manifest = [ordered]@{
-  version = 4
+  version = 5
   raftTileUnits = 1.5
   floorHeight = 1.6
   count = $models.Count

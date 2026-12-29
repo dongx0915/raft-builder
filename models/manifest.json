@@ -1,5 +1,5 @@
 {
-    "version":  4,
+    "version":  5,
     "raftTileUnits":  1.5,
     "floorHeight":  1.6,
     "count":  70,
@@ -572,7 +572,7 @@
                                    "file":  "./models/plot_lg.glb",
                                    "size":  241644,
                                    "autoFit":  false,
-                                   "scale":  0.78,
+                                   "scale":  0.6667,
                                    "rotY":  0,
                                    "cx":  -0.002,
                                    "cz":  0.000,
@@ -709,7 +709,7 @@
                                       "cx":  0,
                                       "cz":  0,
                                       "offsetX":  0,
-                                      "offsetY":  0,
+                                      "offsetY":  -1.6,
                                       "offsetZ":  0
                                   },
                    "half_window":  {
