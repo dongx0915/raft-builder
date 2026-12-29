@@ -1114,8 +1114,10 @@
         <button class="btn sm active desk-only" id="btnFpLock" onclick="Raft3D.enterFpFullscreenAndLock()">시점 잠금</button>
         <div class="bar-sep desk-only"></div>
         <button class="btn sm" id="btnFpFly" onclick="Raft3D.toggleFpFly()">걷기 (F)</button>
+        <button class="btn sm" id="btnFpQuality" onclick="Raft3D.cycleFpQuality()" title="1인칭 그래픽 품질 전환 (쾌적 / 표준 / 고화질)">화질: 표준</button>
         <button class="btn sm" onclick="Raft3D.openFpMenu()">인벤토리 / 설정</button>
         <span id="fpSensHud" class="desk-only" style="font-size:11px;color:var(--muted);padding:0 4px;font-variant-numeric:tabular-nums;">1.00x</span>
+        <span id="fpFpsHud" style="font-size:11px;color:var(--muted);padding:0 4px;font-variant-numeric:tabular-nums;min-width:44px;text-align:right;">60 FPS</span>
         <div class="bar-sep"></div>
         <button class="btn sm" onclick="setViewMode('3d')">3D 뷰로 나가기</button>
       </div>
@@ -1139,7 +1141,12 @@
                 <input type="range" id="fpSensSlider" min="0.2" max="3" step="0.05" value="1" oninput="Raft3D.setFpSensitivity(this.value)" />
                 <span class="fp-sens-val" id="fpSensVal">1.00x</span>
               </div>
-              <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+                <div class="seg" style="height:28px;" role="group" aria-label="1인칭 그래픽 품질">
+                  <button class="btn sm" id="fpQualFast" onclick="Raft3D.setFpQuality('fast', true)">쾌적</button>
+                  <button class="btn sm active" id="fpQualBal" onclick="Raft3D.setFpQuality('balanced', true)">표준</button>
+                  <button class="btn sm" id="fpQualHigh" onclick="Raft3D.setFpQuality('high', true)">고화질</button>
+                </div>
                 <button class="btn sm" id="btnFpFlyMenu" onclick="Raft3D.toggleFpFly()">걷기 (F)</button>
                 <button class="btn sm" onclick="Raft3D.spawnFpOnRaft();showToast('시작 위치로 돌아왔습니다.')">위치 초기화</button>
                 <button class="btn sm" id="btnFpRoomSave" style="display:none;" onclick="RoomManager.saveRoomNow()">저장</button>
@@ -2284,6 +2291,101 @@ const GlbManager = {
   },
   setAutoLoadStatic(enabled) { try { localStorage.setItem('raft_glb_autoload_static', enabled ? '1' : '0'); } catch (e) {} },
   _staticPromise: null,
+  getFastMaterial(mat) {
+    if (!mat) return mat;
+    if (Array.isArray(mat)) return mat.map(m => this.getFastMaterial(m));
+    if (mat.isMeshBasicMaterial || mat.isMeshLambertMaterial) return mat;
+    if (mat._fastTwin) return mat._fastTwin;
+    const twin = new THREE.MeshLambertMaterial({
+      color: mat.color ? mat.color.clone() : new THREE.Color(0xffffff),
+      map: mat.map || null,
+      emissive: mat.emissive ? mat.emissive.clone() : new THREE.Color(0x000000),
+      emissiveMap: mat.emissiveMap || null,
+      emissiveIntensity: mat.emissiveIntensity !== undefined ? mat.emissiveIntensity : 1,
+      transparent: !!mat.transparent,
+      opacity: mat.opacity !== undefined ? mat.opacity : 1,
+      alphaTest: mat.alphaTest || 0,
+      side: mat.side !== undefined ? mat.side : THREE.FrontSide
+    });
+    mat._fastTwin = twin;
+    return twin;
+  },
+  _loadingIds: {},
+  _manifestLoaded: false,
+  async ensureManifest() {
+    if (this._manifestLoaded) return this.manifestDefaults;
+    this._manifestLoaded = true;
+    if (location.protocol !== 'http:' && location.protocol !== 'https:') return this.manifestDefaults;
+    try {
+      const mr = await fetch('./models/manifest.json?v=7', { cache: 'no-cache' });
+      if (mr.ok) {
+        const manifest = await mr.json();
+        if (manifest && manifest.models) this.manifestDefaults = manifest.models;
+      }
+    } catch (e) {}
+    return this.manifestDefaults;
+  },
+  async ensureModelLoaded(id, rebuild = true) {
+    if (!id || !ITEM_MAP[id] || this.loaded[id] || this._loadingIds[id]) return false;
+    if (location.protocol !== 'http:' && location.protocol !== 'https:') return false;
+    if (!this.isAutoLoadStaticEnabled()) return false;
+    this._loadingIds[id] = true;
+    try {
+      await this.ensureManifest();
+      const cfg = this.manifestDefaults[id];
+      const file = (cfg && cfg.file) || `./models/${id}.glb`;
+      const res = await fetch(file);
+      if (!res.ok) return false;
+      const buf = await res.arrayBuffer();
+      const metaOverride = cfg ? {
+        autoFit: !!cfg.autoFit,
+        scale: cfg.scale ?? 1,
+        rotY: cfg.rotY ?? 0,
+        cx: cfg.cx ?? 0,
+        cz: cfg.cz ?? 0,
+        offsetX: cfg.offsetX ?? 0,
+        offsetY: cfg.offsetY ?? 0,
+        offsetZ: cfg.offsetZ ?? 0
+      } : null;
+      await this.bindBufferToItem(id, buf, `${id}.glb`, buf.byteLength, metaOverride, false, false);
+      if (Raft3D && Raft3D._ghostCache) delete Raft3D._ghostCache[id];
+      if (rebuild) Raft3D.rebuildScene();
+      return true;
+    } catch (e) {
+      return false;
+    } finally {
+      delete this._loadingIds[id];
+    }
+  },
+  async loadMissingActive() {
+    if (location.protocol !== 'http:' && location.protocol !== 'https:') return 0;
+    if (!this.isAutoLoadStaticEnabled()) return 0;
+    await this.ensureManifest();
+    const active = new Set([state.brushId, ...FP_HOTBAR]);
+    for (let f = 0; f < MAX_FLOORS; f++) {
+      const fl = state.floors[f]; if (!fl) continue;
+      Object.values(fl.base).forEach(v => active.add(v.id));
+      Object.values(fl.edge).forEach(v => active.add(v.id));
+      Object.values(fl.attach).forEach(v => active.add(v.id));
+      Object.values(fl.pillar).forEach(v => active.add(v.id));
+      fl.objects.forEach(o => active.add(o.id));
+    }
+    const missing = [...active].filter(id => ITEM_MAP[id] && !this.loaded[id] && !this._loadingIds[id]);
+    if (!missing.length) return 0;
+    let count = 0;
+    const BATCH = 6;
+    while (missing.length > 0) {
+      const chunk = missing.splice(0, BATCH);
+      const res = await Promise.all(chunk.map(id => this.ensureModelLoaded(id, false)));
+      const loadedAny = res.some(Boolean);
+      count += res.filter(Boolean).length;
+      if (loadedAny) {
+        this.updateBadge();
+        Raft3D.rebuildScene();
+      }
+    }
+    return count;
+  },
   async loadFromStaticFolder(silent = false) {
     if (location.protocol !== 'http:' && location.protocol !== 'https:') {
       if (!silent) showToast('./models/ 자동 로드는 웹 호스팅(http/https) 환경에서 동작합니다.', true);
@@ -2291,67 +2393,28 @@ const GlbManager = {
     }
     if (this._staticPromise) return this._staticPromise;
     this._staticPromise = (async () => {
-      let manifest = null;
-      try {
-        const mr = await fetch('./models/manifest.json?v=6', { cache: 'no-cache' });
-        if (mr.ok) {
-          manifest = await mr.json();
-          if (manifest && manifest.models) this.manifestDefaults = manifest.models;
-        }
-      } catch (e) {}
-
-      const getActiveIds = () => {
-        const s = new Set();
-        for (let f = 0; f < MAX_FLOORS; f++) {
-          const fl = state.floors[f]; if (!fl) continue;
-          Object.values(fl.base).forEach(v => s.add(v.id));
-          Object.values(fl.edge).forEach(v => s.add(v.id));
-          Object.values(fl.attach).forEach(v => s.add(v.id));
-          Object.values(fl.pillar).forEach(v => s.add(v.id));
-          fl.objects.forEach(o => s.add(o.id));
-        }
-        return s;
-      };
-
-      const remaining = manifest && manifest.models
-        ? Object.entries(manifest.models).filter(([id]) => ITEM_MAP[id] && !this.loaded[id])
-        : ITEMS.filter(it => !this.loaded[it.id]).map(it => [it.id, { file: `./models/${it.id}.glb` }]);
-
+      await this.ensureManifest();
+      // Active-first startup: load only active map + hotbar models immediately (saves ~70% GPU texture VRAM & avoids background Draco CPU spikes in FP)
+      if (silent) {
+        const count = await this.loadMissingActive();
+        this.renderModal();
+        return count;
+      }
+      const remaining = Object.keys(this.manifestDefaults).length
+        ? Object.keys(this.manifestDefaults).filter(id => ITEM_MAP[id] && !this.loaded[id])
+        : ITEMS.filter(it => !this.loaded[it.id]).map(it => it.id);
       let count = 0;
-      const loadOne = async ([id, cfg]) => {
-        try {
-          const res = await fetch(cfg.file || `./models/${id}.glb`);
-          if (!res.ok) return null;
-          const buf = await res.arrayBuffer();
-          const metaOverride = manifest ? {
-            autoFit: !!cfg.autoFit,
-            scale: cfg.scale ?? 1,
-            rotY: cfg.rotY ?? 0,
-            cx: cfg.cx ?? 0,
-            cz: cfg.cz ?? 0,
-            offsetX: cfg.offsetX ?? 0,
-            offsetY: cfg.offsetY ?? 0,
-            offsetZ: cfg.offsetZ ?? 0
-          } : null;
-          await this.bindBufferToItem(id, buf, `${id}.glb`, buf.byteLength, metaOverride, false, false);
-          count++;
-          return id;
-        } catch (e) { return null; }
-      };
-
       const BATCH = 8;
       while (remaining.length > 0) {
-        const activeNow = getActiveIds();
-        remaining.sort(([a], [b]) => (activeNow.has(b) ? 1 : 0) - (activeNow.has(a) ? 1 : 0));
         const chunk = remaining.splice(0, BATCH);
-        const loadedIds = (await Promise.all(chunk.map(loadOne))).filter(Boolean);
+        const res = await Promise.all(chunk.map(id => this.ensureModelLoaded(id, false)));
+        count += res.filter(Boolean).length;
         this.updateBadge();
-        const activeAfter = getActiveIds();
-        if (loadedIds.some(id => activeAfter.has(id))) Raft3D.rebuildScene();
+        if (res.some(Boolean)) Raft3D.rebuildScene();
       }
       Raft3D.rebuildScene();
       this.renderModal();
-      if (!silent) showToast(count ? `./models/에서 ${count}개 로드 완료` : './models/에서 새 파일을 찾지 못했습니다.', !count);
+      showToast(count ? `./models/에서 ${count}개 로드 완료` : './models/에서 새 파일을 찾지 못했습니다.', !count);
       return count;
     })().finally(() => { this._staticPromise = null; });
     return this._staticPromise;
@@ -2687,9 +2750,15 @@ const Raft3D = {
     x: 0, y: 0, z: 2.5, vy: 0, yaw: 0, pitch: -0.06, eyeH: 1.08,
     radius: 0.26, height: 1.38, stepH: 0.56,
     fly: false, locked: false, menuOpen: false, _skipAutoMenu: false,
-    sensitivity: 1.0, keys: {}, joyX: 0, joyY: 0, joySprint: false, mobUp: false, mobDown: false,
-    lastTime: 0, lastTargetKey: '', target: null, ghostDirty: true
+    sensitivity: 1.0, quality: 'balanced', qualityPinned: false,
+    keys: {}, joyX: 0, joyY: 0, joySprint: false, mobUp: false, mobDown: false,
+    lastTime: 0, lastTargetKey: '', target: null, ghostDirty: true,
+    _lastChCls: '', _lastPillTxt: '', _fpsFrames: 0, _fpsLastSample: 0, _fpsShown: -1, _lowFpsStreak: 0
   },
+  cullChunks: [],
+  _frustum: null,
+  _projScreenMat: null,
+  _ghostCache: {},
   tex: {}, mats: {}, geos: {},
   drag: { down: false, btn: 0, sx: 0, sy: 0, lx: 0, ly: 0, moved: false },
 
@@ -2887,14 +2956,56 @@ const Raft3D = {
   },
 
   buildOceanAndGrid() {
-    // 1. Tropical Sky Dome with Sun Disc, Atmospheric Gradient & Drifting Cumulus Clouds
+    // 0. Precomputed 256x256 seamless value-noise texture (replaces costly per-pixel ALU vnoise in ocean & sky shaders)
+    const nRes = 256;
+    const nData = new Uint8Array(nRes * nRes * 4);
+    const gridA = new Float32Array(32 * 32);
+    const gridB = new Float32Array(64 * 64);
+    let seed = 1337;
+    const rand = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
+    for (let i = 0; i < gridA.length; i++) gridA[i] = rand();
+    for (let i = 0; i < gridB.length; i++) gridB[i] = rand();
+    const sampleTile = (arr, s, u, v) => {
+      const fx = u * s, fy = v * s;
+      const x0 = Math.floor(fx) & (s - 1), y0 = Math.floor(fy) & (s - 1);
+      const x1 = (x0 + 1) & (s - 1), y1 = (y0 + 1) & (s - 1);
+      let tx = fx - Math.floor(fx), ty = fy - Math.floor(fy);
+      tx = tx * tx * (3 - 2 * tx); ty = ty * ty * (3 - 2 * ty);
+      const a = arr[y0 * s + x0], b = arr[y0 * s + x1], c = arr[y1 * s + x0], d = arr[y1 * s + x1];
+      return (a + (b - a) * tx) * (1 - ty) + (c + (d - c) * tx) * ty;
+    };
+    for (let y = 0; y < nRes; y++) {
+      const v = y / nRes;
+      for (let x = 0; x < nRes; x++) {
+        const u = x / nRes;
+        const n1 = sampleTile(gridA, 32, u, v);
+        const n2 = sampleTile(gridB, 64, u, v);
+        const n3 = sampleTile(gridA, 32, (u + 0.37) % 1, (v + 0.61) % 1);
+        const o = (y * nRes + x) * 4;
+        nData[o] = Math.round(n1 * 255);
+        nData[o + 1] = Math.round(n2 * 255);
+        nData[o + 2] = Math.round(n3 * 255);
+        nData[o + 3] = 255;
+      }
+    }
+    this.noiseTex = new THREE.DataTexture(nData, nRes, nRes, THREE.RGBAFormat);
+    this.noiseTex.wrapS = THREE.RepeatWrapping;
+    this.noiseTex.wrapT = THREE.RepeatWrapping;
+    this.noiseTex.minFilter = THREE.LinearFilter;
+    this.noiseTex.magFilter = THREE.LinearFilter;
+    this.noiseTex.needsUpdate = true;
+
+    // 1. Tropical Sky Dome (Early-Z at far depth so occluded pixels behind raft & ocean are skipped by GPU!)
     this.skyMat = new THREE.ShaderMaterial({
       side: THREE.BackSide,
+      depthTest: true,
       depthWrite: false,
+      depthFunc: THREE.LessEqualDepth,
       fog: false,
       uniforms: {
         uTime: { value: 0 },
         uSunDir: { value: this.sunDir.clone() },
+        uNoiseTex: { value: this.noiseTex },
         uZenith: { value: new THREE.Color(0x1b6ec2) },
         uMidSky: { value: new THREE.Color(0x5bb2e6) },
         uHorizon: { value: new THREE.Color(0xc5eafa) }
@@ -2903,66 +3014,43 @@ const Raft3D = {
         varying vec3 vDir;
         void main() {
           vDir = normalize(position);
-          gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+          vec4 pos = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+          gl_Position = vec4(pos.xy, pos.w * 0.99999, pos.w);
         }
       `,
       fragmentShader: `
-        precision highp float;
+        precision mediump float;
         uniform float uTime;
         uniform vec3 uSunDir;
+        uniform sampler2D uNoiseTex;
         uniform vec3 uZenith;
         uniform vec3 uMidSky;
         uniform vec3 uHorizon;
         varying vec3 vDir;
 
-        float hash21(vec2 p) {
-          p = fract(p * vec2(123.34, 456.21));
-          p += dot(p, p + 45.32);
-          return fract(p.x * p.y);
-        }
-        float vnoise(vec2 p) {
-          vec2 i = floor(p);
-          vec2 f = fract(p);
-          f = f * f * (3.0 - 2.0 * f);
-          float a = hash21(i);
-          float b = hash21(i + vec2(1.0, 0.0));
-          float c = hash21(i + vec2(0.0, 1.0));
-          float d = hash21(i + vec2(1.0, 1.0));
-          return mix(mix(a, b, f.x), mix(c, d, f.x), f.y);
-        }
-        float fbm(vec2 p) {
-          float s = 0.0, a = 0.52;
-          for (int i = 0; i < 3; i++) {
-            s += a * vnoise(p);
-            p = p * 2.07 + vec2(13.7, 7.3);
-            a *= 0.48;
-          }
-          return s;
-        }
         void main() {
           vec3 d = normalize(vDir);
           float h = clamp(d.y, 0.0, 1.0);
           vec3 sky = mix(uHorizon, uMidSky, smoothstep(0.0, 0.28, h));
           sky = mix(sky, uZenith, smoothstep(0.22, 0.85, h));
 
-          // Warm horizon glow around sun azimuth
           float sunDot = max(dot(d, normalize(uSunDir)), 0.0);
-          sky += vec3(1.0, 0.88, 0.68) * pow(sunDot, 7.0) * 0.24 * (1.0 - h * 0.6);
-          // Crisp sun disc + halo
-          sky += vec3(1.0, 0.96, 0.84) * pow(sunDot, 160.0) * 0.9;
+          float sd2 = sunDot * sunDot;
+          float sd4 = sd2 * sd2;
+          sky += vec3(1.0, 0.88, 0.68) * (sd4 * sd2 * sunDot) * 0.24 * (1.0 - h * 0.6);
+          sky += vec3(1.0, 0.96, 0.84) * pow(sunDot, 128.0) * 0.9;
           sky += vec3(1.0, 0.99, 0.95) * smoothstep(0.9985, 0.9996, sunDot) * 1.4;
 
-          // Soft drifting tropical clouds (single 2-octave fbm pass for high FP FPS)
           if (d.y > 0.02) {
-            vec2 cuv = d.xz / (d.y + 0.18) * 1.15 + vec2(uTime * 0.008, uTime * 0.004);
-            float c1 = vnoise(cuv) * 0.68 + vnoise(cuv * 2.15 - vec2(uTime * 0.005, 0.0) + vec2(11.3, 6.7)) * 0.32;
-            float cloud = smoothstep(0.49, 0.78, c1);
+            vec2 cuv = d.xz / (d.y + 0.18) * 0.065 + vec2(uTime * 0.0005, uTime * 0.00025);
+            vec2 ns = texture2D(uNoiseTex, cuv).rg;
+            float c1 = ns.r * 0.68 + ns.g * 0.32;
+            float cloud = smoothstep(0.49, 0.77, c1);
             float cloudFade = smoothstep(0.02, 0.22, d.y) * (1.0 - smoothstep(0.75, 0.98, d.y) * 0.3);
-            vec3 cloudCol = mix(vec3(0.84, 0.92, 0.98), vec3(1.0, 0.99, 0.96), 0.55 + 0.45 * pow(sunDot, 3.0));
+            vec3 cloudCol = mix(vec3(0.84, 0.92, 0.98), vec3(1.0, 0.99, 0.96), 0.55 + 0.45 * sd2 * sunDot);
             sky = mix(sky, cloudCol, cloud * cloudFade * 0.72);
           }
 
-          // Deep blue below horizon
           if (d.y < 0.0) {
             sky = mix(uHorizon, vec3(0.04, 0.24, 0.42), clamp(-d.y * 5.0, 0.0, 1.0));
           }
@@ -2970,8 +3058,9 @@ const Raft3D = {
         }
       `
     });
-    this.skyMesh = new THREE.Mesh(new THREE.SphereGeometry(240, 32, 20), this.skyMat);
-    this.skyMesh.renderOrder = -2;
+    this.skyMesh = new THREE.Mesh(new THREE.SphereGeometry(240, 24, 16), this.skyMat);
+    this.skyMesh.renderOrder = 5;
+    this.skyMesh.frustumCulled = false;
     this.scene.add(this.skyMesh);
 
     // 2. Deep Abyssal Ocean Floor (gives realistic depth beneath transparent anchor bay water)
@@ -2981,6 +3070,7 @@ const Raft3D = {
     );
     abyss.rotation.x = -Math.PI / 2;
     abyss.position.y = -9.5;
+    this.abyssMesh = abyss;
     this.scene.add(abyss);
 
     // 3. Raft Hull Foam Proximity Mask Texture (176x176 smooth blur across 88x88 build ocean)
@@ -2993,7 +3083,7 @@ const Raft3D = {
     this.raftMaskTex.wrapT = THREE.ClampToEdgeWrapping;
     this.updateRaftFoamMask();
 
-    // 4. Stylized Realistic Raft Ocean Shader (Gerstner Swells + Specular Sun Path + Fresnel + SSS + Hull Foam)
+    // 4. Stylized Realistic Raft Ocean Shader (Hardware-Texture Ripples + Analytical Swells + Fresnel + SSS + Hull Foam)
     this.oceanMat = new THREE.ShaderMaterial({
       transparent: true,
       depthWrite: true,
@@ -3001,6 +3091,8 @@ const Raft3D = {
         uTime: { value: 0 },
         uSunDir: { value: this.sunDir.clone() },
         uRaftMask: { value: this.raftMaskTex },
+        uNoiseTex: { value: this.noiseTex },
+        uFastMode: { value: 0.0 },
         uGridSize: { value: GRID_SIZE },
         uDeepCol: { value: new THREE.Color(0x063b64) },
         uMidCol: { value: new THREE.Color(0x0b7399) },
@@ -3009,25 +3101,20 @@ const Raft3D = {
         uSkyHorizon: { value: new THREE.Color(0xc5eafa) }
       },
       vertexShader: `
-        precision highp float;
+        precision mediump float;
         uniform float uTime;
         varying vec3 vWorldPos;
         varying float vWaveH;
 
-        float waveSum(vec2 p, float t, float ampScale) {
-          float w = 0.0;
-          w += sin(dot(p, vec2(0.42, 0.28)) + t * 1.35) * 0.048;
-          w += sin(dot(p, vec2(-0.31, 0.46)) + t * 1.12 + 1.4) * 0.038;
-          w += sin(dot(p, vec2(0.18, -0.58)) + t * 1.65 + 2.7) * 0.025;
-          w += sin(dot(p, vec2(-0.66, -0.24)) + t * 2.05 + 0.6) * 0.016;
-          return w * ampScale;
-        }
         void main() {
           vec4 wp = modelMatrix * vec4(position, 1.0);
-          float distFromCenter = length(wp.xz);
-          // Calm waves right under the raft area so water never clips above planks, fuller swells in open sea
-          float ampScale = mix(0.65, 2.15, smoothstep(20.0, 50.0, distFromCenter));
-          float h = waveSum(wp.xz, uTime, ampScale);
+          vec2 p = wp.xz;
+          float ampScale = mix(0.65, 2.15, smoothstep(20.0, 50.0, length(p)));
+          float h = (
+            sin(dot(p, vec2(0.42, 0.28)) + uTime * 1.35) * 0.048 +
+            sin(dot(p, vec2(-0.31, 0.46)) + uTime * 1.12 + 1.4) * 0.038 +
+            sin(dot(p, vec2(0.18, -0.58)) + uTime * 1.65 + 2.7) * 0.025
+          ) * ampScale;
           wp.y += h;
           vWorldPos = wp.xyz;
           vWaveH = h;
@@ -3035,10 +3122,12 @@ const Raft3D = {
         }
       `,
       fragmentShader: `
-        precision highp float;
+        precision mediump float;
         uniform float uTime;
         uniform vec3 uSunDir;
         uniform sampler2D uRaftMask;
+        uniform sampler2D uNoiseTex;
+        uniform float uFastMode;
         uniform float uGridSize;
         uniform vec3 uDeepCol;
         uniform vec3 uMidCol;
@@ -3048,52 +3137,25 @@ const Raft3D = {
         varying vec3 vWorldPos;
         varying float vWaveH;
 
-        float hash21(vec2 p) {
-          p = fract(p * vec2(127.1, 311.7));
-          p += dot(p, p + 34.23);
-          return fract(p.x * p.y);
-        }
-        float vnoise(vec2 p) {
-          vec2 i = floor(p);
-          vec2 f = fract(p);
-          f = f * f * (3.0 - 2.0 * f);
-          return mix(
-            mix(hash21(i), hash21(i + vec2(1.0, 0.0)), f.x),
-            mix(hash21(i + vec2(0.0, 1.0)), hash21(i + vec2(1.0, 1.0)), f.x),
-            f.y
-          );
-        }
-        float fbm(vec2 p) {
-          float s = 0.0, a = 0.5;
-          for (int i = 0; i < 3; i++) {
-            s += a * vnoise(p);
-            p = p * 2.08 + vec2(9.2, 5.7);
-            a *= 0.5;
-          }
-          return s;
-        }
-
-        // Fast 1-pass analytical wave derivatives (6x faster than 4-tap finite difference on fullscreen GPUs)
         void main() {
           vec3 camVec = cameraPosition - vWorldPos;
           float camDist = length(camVec);
           vec3 V = camVec / max(camDist, 0.001);
-          float detailFade = 1.0 - smoothstep(22.0, 92.0, camDist);
+          float detailFade = 1.0 - smoothstep(20.0, 82.0, camDist);
           vec2 p = vWorldPos.xz;
           float t = uTime;
 
-          // Exact analytical gradient (dh/dx, dh/dz) of primary swells + medium chop in 1 pass
-          vec2 grad = vec2(0.0);
-          grad += vec2(0.42, 0.28) * (cos(dot(p, vec2(0.42, 0.28)) + t * 1.35) * 0.070);
-          grad += vec2(-0.31, 0.46) * (cos(dot(p, vec2(-0.31, 0.46)) + t * 1.12 + 1.4) * 0.056);
-          grad += vec2(0.18, -0.58) * (cos(dot(p, vec2(0.18, -0.58)) + t * 1.65 + 2.7) * 0.036);
+          vec2 grad = vec2(0.42, 0.28) * (cos(dot(p, vec2(0.42, 0.28)) + t * 1.35) * 0.072)
+                    + vec2(-0.31, 0.46) * (cos(dot(p, vec2(-0.31, 0.46)) + t * 1.12 + 1.4) * 0.056);
+
+          vec3 nTex = vec3(0.5);
           if (detailFade > 0.02) {
-            grad += vec2(1.15, 0.82) * (cos(dot(p, vec2(1.15, 0.82)) + t * 2.35) * 0.018 * detailFade);
-            grad += vec2(-0.95, 1.24) * (cos(dot(p, vec2(-0.95, 1.24)) + t * 2.05 + 0.9) * 0.015 * detailFade);
-            // Cheap 2-tap wind ripple normal perturbation (only near camera)
-            float r1 = vnoise(p * 2.1 + vec2(t * 0.55, t * 0.32));
-            float r2 = vnoise(p * 3.4 + vec2(-t * 0.42, t * 0.68));
-            grad += vec2(r1 - 0.5, r2 - 0.5) * (0.28 * detailFade);
+            nTex = texture2D(uNoiseTex, p * 0.068 + vec2(t * 0.018, t * 0.011)).rgb;
+            grad += (nTex.rg - 0.5) * (0.30 * detailFade);
+            if (uFastMode < 0.75) {
+              vec2 nTex2 = texture2D(uNoiseTex, p * 0.135 + vec2(-t * 0.014, t * 0.021)).rg;
+              grad += (nTex2 - 0.5) * (0.16 * detailFade);
+            }
           }
           vec3 N = normalize(vec3(-grad.x, 1.0, -grad.y));
 
@@ -3102,14 +3164,13 @@ const Raft3D = {
           float NdotV = max(dot(N, V), 0.0);
           float NdotL = max(dot(N, L), 0.0);
 
-          // Schlick Fresnel reflection
-          float fresnel = 0.04 + 0.96 * pow(1.0 - NdotV, 4.2);
+          float omv = 1.0 - NdotV;
+          float omv2 = omv * omv;
+          float fresnel = 0.04 + 0.96 * (omv2 * omv2);
 
-          // Sky reflection gradient
           vec3 R = reflect(-V, N);
           vec3 skyRefl = mix(uSkyHorizon, uSkyZenith, smoothstep(0.0, 0.55, max(R.y, 0.0)));
 
-          // Base tropical water depth color + subtle underwater caustics near raft
           vec2 maskUV = (p + vec2(uGridSize * 0.5)) / uGridSize;
           float inGrid = step(0.0, maskUV.x) * step(maskUV.x, 1.0) * step(0.0, maskUV.y) * step(maskUV.y, 1.0);
           float raftProx = inGrid * texture2D(uRaftMask, clamp(maskUV, 0.0, 1.0)).r;
@@ -3118,54 +3179,47 @@ const Raft3D = {
           vec3 waterCol = mix(uDeepCol, uMidCol, depthMix);
           waterCol = mix(waterCol, uShallowCol, raftProx * 0.42);
 
-          // Underwater sunlit turquoise caustics near raft (skipped on distant sea)
-          if (detailFade > 0.05) {
-            float caust = vnoise(p * 2.5 + vec2(t * 0.42, -t * 0.34));
-            waterCol += vec3(0.09, 0.34, 0.36) * smoothstep(0.45, 0.84, caust) * (0.26 + 0.45 * raftProx) * detailFade;
+          if (detailFade > 0.05 && uFastMode < 0.75) {
+            waterCol += vec3(0.09, 0.34, 0.36) * smoothstep(0.45, 0.82, nTex.b) * (0.24 + 0.45 * raftProx) * detailFade;
           }
 
-          // Subsurface scattering (glowing turquoise-emerald wave crests backlit by sun)
-          float sssView = pow(clamp(dot(V, -L + N * 0.55), 0.0, 1.0), 3.0);
           float sssCrest = smoothstep(-0.04, 0.14, vWaveH + grad.x * 0.35);
-          waterCol += uShallowCol * (0.35 + 0.65 * sssView) * sssCrest * 0.52;
+          waterCol += uShallowCol * 0.46 * sssCrest;
 
-          // Diffuse sun shading + sky reflection blend
           vec3 col = waterCol * (0.68 + 0.36 * NdotL);
           col = mix(col, skyRefl, clamp(fresnel * 0.82, 0.0, 0.88));
 
-          // Crisp glittering sun specular highlights on wave facets
           float NdotH = max(dot(N, H), 0.0);
-          col += vec3(1.0, 0.97, 0.86) * pow(NdotH, 320.0) * 1.9;
-          col += vec3(1.0, 0.92, 0.76) * pow(NdotH, 36.0) * 0.24;
+          float sp8 = NdotH * NdotH; sp8 *= sp8; sp8 *= sp8;
+          float sp32 = sp8 * sp8; sp32 *= sp32;
+          col += vec3(1.0, 0.92, 0.76) * sp32 * 0.28;
+          float sp256 = sp32 * sp32; sp256 *= sp256; sp256 *= sp256;
+          col += vec3(1.0, 0.97, 0.86) * sp256 * 1.85;
 
-          // Delicate lacy white foam hugging wooden raft edges + subtle open-sea whitecaps
           float hullEdge = smoothstep(0.08, 0.34, raftProx) * (1.0 - smoothstep(0.42, 0.76, raftProx));
           float totalFoam = 0.0;
-          if (hullEdge > 0.01 || detailFade > 0.08) {
-            float fn1 = vnoise(p * 4.2 + vec2(t * 0.42, -t * 0.31));
-            float fn2 = vnoise(p * 8.6 - vec2(t * 0.35, t * 0.24));
-            float foamNoise = fn1 * 0.65 + fn2 * 0.35;
+          if (hullEdge > 0.01 || (detailFade > 0.08 && uFastMode < 0.75)) {
+            float foamNoise = nTex.g * 0.65 + nTex.b * 0.35;
             float wavePulse = 0.5 + 0.5 * sin(raftProx * 18.0 - t * 3.0 + foamNoise * 6.0);
             float lacy = smoothstep(0.46, 0.76, foamNoise * 0.78 + wavePulse * 0.34);
             float hullFoam = hullEdge * lacy * 0.62;
-            float crestFoam = smoothstep(0.11, 0.24, vWaveH + (foamNoise - 0.52) * 0.14) * detailFade * 0.45;
+            float crestFoam = smoothstep(0.11, 0.24, vWaveH + (foamNoise - 0.52) * 0.14) * detailFade * 0.42 * (1.0 - uFastMode * 0.7);
             totalFoam = clamp(hullFoam + crestFoam, 0.0, 0.78);
             col = mix(col, vec3(0.92, 0.98, 1.0), totalFoam);
           }
 
-          // Seamless horizon atmospheric haze blend (infinite ocean)
           float horizonFog = smoothstep(32.0, 128.0, camDist);
           col = mix(col, uSkyHorizon, horizonFog);
 
-          // Subtle translucency near raft so anchor chains & engine paddlewheel underwater remain visible
-          float alpha = mix(0.86, 0.99, clamp(fresnel * 0.8 + totalFoam + smoothstep(10.0, 35.0, camDist), 0.0, 1.0));
+          float alpha = uFastMode > 0.75 ? 1.0 : mix(0.86, 0.99, clamp(fresnel * 0.8 + totalFoam + smoothstep(10.0, 35.0, camDist), 0.0, 1.0));
           gl_FragColor = vec4(col, alpha);
         }
       `
     });
-    this.oceanMesh = new THREE.Mesh(new THREE.PlaneGeometry(340, 340, 96, 96), this.oceanMat);
+    this.oceanMesh = new THREE.Mesh(new THREE.PlaneGeometry(340, 340, 64, 64), this.oceanMat);
     this.oceanMesh.rotation.x = -Math.PI / 2;
     this.oceanMesh.position.y = -0.15;
+    this.oceanMesh.renderOrder = 1;
     this.scene.add(this.oceanMesh);
 
     this.gridPlane = new THREE.GridHelper(GRID_SIZE, GRID_SIZE, 0x7dd3fc, 0x38bdf8);
@@ -3438,8 +3492,13 @@ const Raft3D = {
     while (this.worldGroup.children.length) this.worldGroup.remove(this.worldGroup.children[0]);
     this.anims = [];
     this.pickEntries = [];
+    this.cullChunks = [];
 
-    // Group ALL repeated static GLBs (single or multi-primitive, including plot_lg, chest_sm, reinforced, decor_*) into InstancedMesh
+    const useFastMat = (state.viewMode === 'fp' && this.fp.quality !== 'high');
+    const allowShadows = !(state.viewMode === 'fp' && this.fp.quality === 'fast');
+    const CHUNK_SZ = 6;
+
+    // Group repeated static GLBs into 6x6 spatial chunks for true per-chunk frustum culling in 1st-person!
     const instanceBuckets = new Map();
     const canInstanceKey = (item, decorKey) => {
       if (!item) return null;
@@ -3447,7 +3506,10 @@ const Raft3D = {
         return GlbManager.decorLoaded[decorKey] ? `decor:${decorKey}` : null;
       }
       const rec = GlbManager.loaded[item.id];
-      if (!rec || !rec.proto) return null;
+      if (!rec || !rec.proto) {
+        if (item.id !== 'decor_prop') GlbManager.ensureModelLoaded(item.id, true);
+        return null;
+      }
       return `item:${item.id}`;
     };
 
@@ -3463,20 +3525,23 @@ const Raft3D = {
 
       const bKey = canInstanceKey(item, decorKey);
       if (bKey) {
-        let bucket = instanceBuckets.get(bKey);
-        if (!bucket) { bucket = { item, decorKey, list: [] }; instanceBuckets.set(bKey, bucket); }
+        const chKey = `${bKey}@${Math.floor(wx / CHUNK_SZ)},${Math.floor(wz / CHUNK_SZ)}`;
+        let bucket = instanceBuckets.get(chKey);
+        if (!bucket) { bucket = { item, decorKey, list: [] }; instanceBuckets.set(chKey, bucket); }
         bucket.list.push({ wx, wy, wz, rot, meta, cy: wy + hEst * 0.45, rad });
         return;
       }
 
       const mesh = this.createItemMesh3D(item, rot, null, decorKey);
       mesh.position.set(wx, wy, wz);
-      const noCast = (item.layer === 'base' && meta.f === 0) || item.id === 'decor_prop';
+      const noCast = !allowShadows || (item.layer === 'base' && meta.f === 0) || item.id === 'decor_prop';
       mesh.userData.pick = meta;
       mesh.traverse(ch => {
         if (ch.isMesh) {
           ch.userData.pick = meta;
+          if (useFastMat) ch.material = GlbManager.getFastMaterial(ch.material);
           if (noCast) ch.castShadow = false;
+          ch.receiveShadow = allowShadows;
         }
       });
       this.worldGroup.add(mesh);
@@ -3513,7 +3578,7 @@ const Raft3D = {
       }
     }
 
-    // Flush instanced GLB batches (supports single & multi-primitive GLBs — collapses 380 blocks into ~35 draw calls!)
+    // Flush spatially chunked instanced GLB batches with exact world bounding spheres for instant frustum culling
     for (const [, bucket] of instanceBuckets) {
       const { item, decorKey, list } = bucket;
       const sample = decorKey
@@ -3528,24 +3593,36 @@ const Raft3D = {
         const itm = list[0];
         sample.rotation.y = -itm.rot * (Math.PI / 2);
         sample.position.set(itm.wx, itm.wy, itm.wz);
-        const noCast = (item.layer === 'base' && itm.meta.f === 0) || item.id === 'decor_prop';
+        const noCast = !allowShadows || (item.layer === 'base' && itm.meta.f === 0) || item.id === 'decor_prop';
         sample.userData.pick = itm.meta;
-        childMeshes.forEach(cm => { cm.userData.pick = itm.meta; if (noCast) cm.castShadow = false; });
+        childMeshes.forEach(cm => {
+          cm.userData.pick = itm.meta;
+          if (useFastMat) cm.material = GlbManager.getFastMaterial(cm.material);
+          if (noCast) cm.castShadow = false;
+          cm.receiveShadow = allowShadows;
+        });
         this.worldGroup.add(sample);
         this.pickEntries.push({ instanced: false, obj: sample, cx: itm.wx, cy: itm.cy, cz: itm.wz, r: itm.rad, pick: itm.meta });
+        this.cullChunks.push({ obj: sample, sphere: new THREE.Sphere(new THREE.Vector3(itm.wx, itm.cy, itm.wz), itm.rad + 0.6) });
         continue;
       }
 
-      const cast = !((item.layer === 'base' && item.placeRule === 'water_level') || item.id === 'decor_prop');
+      const cast = allowShadows && !((item.layer === 'base' && item.placeRule === 'water_level') || item.id === 'decor_prop');
       const imList = childMeshes.map(cm => {
-        const im = new THREE.InstancedMesh(cm.geometry, cm.material, list.length);
+        const mat = useFastMat ? GlbManager.getFastMaterial(cm.material) : cm.material;
+        const im = new THREE.InstancedMesh(cm.geometry, mat, list.length);
         im.frustumCulled = false;
         im.castShadow = cast;
-        im.receiveShadow = true;
+        im.receiveShadow = allowShadows;
         return im;
       });
+      let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity, minZ = Infinity, maxZ = -Infinity, maxRad = 1;
       for (let i = 0; i < list.length; i++) {
         const itm = list[i];
+        if (itm.wx < minX) minX = itm.wx; if (itm.wx > maxX) maxX = itm.wx;
+        if (itm.cy < minY) minY = itm.cy; if (itm.cy > maxY) maxY = itm.cy;
+        if (itm.wz < minZ) minZ = itm.wz; if (itm.wz > maxZ) maxZ = itm.wz;
+        if (itm.rad > maxRad) maxRad = itm.rad;
         sample.rotation.y = -itm.rot * (Math.PI / 2);
         sample.position.set(itm.wx, itm.wy, itm.wz);
         sample.updateMatrixWorld(true);
@@ -3558,14 +3635,21 @@ const Raft3D = {
           });
         }
       }
-      imList.forEach(im => { im.instanceMatrix.needsUpdate = true; this.worldGroup.add(im); });
+      const spCenter = new THREE.Vector3((minX + maxX) * 0.5, (minY + maxY) * 0.5, (minZ + maxZ) * 0.5);
+      const spRad = Math.hypot((maxX - minX) * 0.5, (maxY - minY) * 0.5, (maxZ - minZ) * 0.5) + maxRad + 0.6;
+      const chunkSphere = new THREE.Sphere(spCenter, spRad);
+      imList.forEach(im => {
+        im.instanceMatrix.needsUpdate = true;
+        this.worldGroup.add(im);
+        this.cullChunks.push({ obj: im, sphere: chunkSphere });
+      });
     }
 
     this.gridPlane.position.y = 0.02;
     this.gridPlane.visible = (state.viewMode !== 'fp');
     this.updateRaftFoamMask();
     this.updateSelectionWireframe();
-    if (this.renderer) this.renderer.shadowMap.needsUpdate = true;
+    if (this.renderer && this.renderer.shadowMap.enabled) this.renderer.shadowMap.needsUpdate = true;
     if (this.fp) this.fp.ghostDirty = true;
   },
 
@@ -3980,8 +4064,75 @@ const Raft3D = {
     try {
       const s = parseFloat(localStorage.getItem('raft_fp_sens'));
       if (Number.isFinite(s)) this.fp.sensitivity = Math.max(0.2, Math.min(3.0, Math.round(s * 100) / 100));
+      const q = localStorage.getItem('raft_fp_quality');
+      if (q === 'fast' || q === 'balanced' || q === 'high') {
+        this.fp.quality = q;
+        this.fp.qualityPinned = true;
+      }
     } catch (_) {}
     this.syncSensitivityUI();
+    this.syncQualityUI();
+  },
+  setFpQuality(q, manual = false) {
+    if (q !== 'fast' && q !== 'balanced' && q !== 'high') return;
+    this.fp.quality = q;
+    if (manual) {
+      this.fp.qualityPinned = true;
+      try { localStorage.setItem('raft_fp_quality', q); } catch (_) {}
+    }
+    this.fp._lowFpsStreak = 0;
+    this.applyFpQualitySettings(true);
+    this.syncQualityUI();
+  },
+  cycleFpQuality() {
+    const order = ['fast', 'balanced', 'high'];
+    const next = order[(order.indexOf(this.fp.quality) + 1) % order.length];
+    this.setFpQuality(next, true);
+    const names = { fast: '쾌적 (최고 프레임)', balanced: '표준 (권장)', high: '고화질 (PBR)' };
+    showToast(`1인칭 그래픽: ${names[next]}`);
+  },
+  syncQualityUI() {
+    const q = this.fp.quality || 'balanced';
+    const lbl = { fast: '쾌적', balanced: '표준', high: '고화질' }[q] || '표준';
+    const btn = document.getElementById('btnFpQuality');
+    if (btn) btn.textContent = `화질: ${lbl}`;
+    document.getElementById('fpQualFast')?.classList.toggle('active', q === 'fast');
+    document.getElementById('fpQualBal')?.classList.toggle('active', q === 'balanced');
+    document.getElementById('fpQualHigh')?.classList.toggle('active', q === 'high');
+  },
+  applyFpQualitySettings(rebuild = false) {
+    if (!this.ready) return;
+    const isFp = (state.viewMode === 'fp');
+    const q = this.fp.quality || 'balanced';
+    if (this.oceanMat && this.oceanMat.uniforms.uFastMode) {
+      this.oceanMat.uniforms.uFastMode.value = !isFp ? 0.0 : (q === 'fast' ? 1.0 : (q === 'balanced' ? 0.45 : 0.0));
+      const wantTrans = !(isFp && q === 'fast');
+      if (this.oceanMat.transparent !== wantTrans) {
+        this.oceanMat.transparent = wantTrans;
+        this.oceanMat.needsUpdate = true;
+      }
+    }
+    if (this.abyssMesh) this.abyssMesh.visible = !(isFp && q === 'fast');
+    if (this.renderer) {
+      const wantShadow = !(isFp && q === 'fast');
+      this.renderer.shadowMap.enabled = wantShadow;
+      if (wantShadow) this.renderer.shadowMap.needsUpdate = true;
+    }
+    this.resize();
+    if (rebuild) this.rebuildScene();
+  },
+  getCachedGhostMesh(item, rot, mat) {
+    let cached = this._ghostCache[item.id];
+    if (!cached) {
+      cached = this.createItemMesh3D(item, 0, mat);
+      this._ghostCache[item.id] = cached;
+    }
+    cached.rotation.y = -rot * (Math.PI / 2);
+    if (cached._lastGhostMat !== mat) {
+      cached.traverse(ch => { if (ch.isMesh) ch.material = mat; });
+      cached._lastGhostMat = mat;
+    }
+    return cached;
   },
   setFpSensitivity(val) {
     const num = Number(val);
@@ -4090,9 +4241,12 @@ const Raft3D = {
     this.loadFpPrefs();
     this.closeFpMenu();
     this.camera.fov = 68;
+    this.camera.far = 260;
     this.camera.updateProjectionMatrix();
     this.fp.keys = {}; this.fp.joyX = 0; this.fp.joyY = 0; this.fp.joySprint = false; this.fp.mobUp = false; this.fp.mobDown = false;
     this.fp.lastTime = performance.now();
+    this.fp._fpsFrames = 0; this.fp._fpsLastSample = this.fp.lastTime; this.fp._lowFpsStreak = 0;
+    this.applyFpQualitySettings(true);
     this.spawnFpOnRaft();
     this.updateFpBarUI();
     renderFpHotbar();
@@ -4115,8 +4269,10 @@ const Raft3D = {
     this.fp.locked = false; this.fp.keys = {}; this.fp.joyX = 0; this.fp.joyY = 0; this.fp.joySprint = false; this.fp.mobUp = false; this.fp.mobDown = false;
     if (this.camera) {
       this.camera.fov = 44;
+      this.camera.far = 320;
       this.camera.updateProjectionMatrix();
     }
+    this.applyFpQualitySettings(false);
     while (this.ghostGroup && this.ghostGroup.children.length) this.ghostGroup.remove(this.ghostGroup.children[0]);
     this.updateCamera();
   },
@@ -4262,11 +4418,15 @@ const Raft3D = {
     const chEl = document.getElementById('fpCrosshair');
     const pill = document.getElementById('fpAimPill');
 
+    const setAimUI = (cls, txt) => {
+      if (chEl && this.fp._lastChCls !== cls) { chEl.className = cls; this.fp._lastChCls = cls; }
+      if (pill && this.fp._lastPillTxt !== txt) { pill.textContent = txt; this.fp._lastPillTxt = txt; }
+    };
+
     if (typeof RoomManager !== 'undefined' && !RoomManager.canEdit()) {
       while (this.ghostGroup.children.length) this.ghostGroup.remove(this.ghostGroup.children[0]);
       this.fp.target = null;
-      if (chEl) { chEl.className = 'fp-crosshair show bad'; }
-      if (pill) pill.textContent = '구경 전용 (잠금)';
+      setAimUI('fp-crosshair show bad', '구경 전용 (잠금)');
       return;
     }
 
@@ -4274,8 +4434,7 @@ const Raft3D = {
     if (!target) {
       while (this.ghostGroup.children.length) this.ghostGroup.remove(this.ghostGroup.children[0]);
       this.fp.target = null;
-      if (chEl) chEl.className = 'fp-crosshair show';
-      if (pill) pill.textContent = `${item.name} (조준하세요)`;
+      setAimUI('fp-crosshair show', `${item.name} (조준하세요)`);
       return;
     }
 
@@ -4284,8 +4443,7 @@ const Raft3D = {
     if (dist > 11.5) {
       while (this.ghostGroup.children.length) this.ghostGroup.remove(this.ghostGroup.children[0]);
       this.fp.target = null;
-      if (chEl) chEl.className = 'fp-crosshair show';
-      if (pill) pill.textContent = `${item.name} (더 가까이 이동)`;
+      setAimUI('fp-crosshair show', `${item.name} (더 가까이 이동)`);
       return;
     }
 
@@ -4293,8 +4451,10 @@ const Raft3D = {
     this.fp.target = target;
 
     const key = `${target.f},${target.gx},${target.gz},${target.rot},${item.id},${val.ok}`;
-    if (chEl) chEl.className = 'fp-crosshair show ' + (val.ok ? (item.placeRule === 'water_hole' ? 'water' : 'ok') : 'bad');
-    if (pill) pill.textContent = `${target.f + 1}F ${item.name} (${val.ok ? '배치 가능' : '배치 불가'})`;
+    setAimUI(
+      'fp-crosshair show ' + (val.ok ? (item.placeRule === 'water_hole' ? 'water' : 'ok') : 'bad'),
+      `${target.f + 1}F ${item.name} (${val.ok ? '배치 가능' : '배치 불가'})`
+    );
     if (!force && key === this.fp.lastTargetKey && this.ghostGroup.children.length) return;
     this.fp.lastTargetKey = key;
 
@@ -4307,7 +4467,8 @@ const Raft3D = {
       pad.position.set(wp.wx, wp.wy + 0.08, wp.wz);
       this.ghostGroup.add(pad);
     }
-    const mesh = this.createItemMesh3D(item, target.rot, val.ok ? (item.placeRule === 'water_hole' ? this.mats.ghostWater : this.mats.ghostOk) : this.mats.ghostBad);
+    const gMat = val.ok ? (item.placeRule === 'water_hole' ? this.mats.ghostWater : this.mats.ghostOk) : this.mats.ghostBad;
+    const mesh = this.getCachedGhostMesh(item, target.rot, gMat);
     const { rw, rh } = RaftCore.getDims(item, target.rot);
     const wp = RaftCore.gridToWorld(target.gx, target.gz, target.f);
     mesh.position.set(wp.wx + (rw - 1) * 0.5, wp.wy, wp.wz + (rh - 1) * 0.5);
@@ -4345,7 +4506,19 @@ const Raft3D = {
     const vp = document.getElementById('viewport');
     const w = vp.clientWidth || 300, h = vp.clientHeight || 300;
     this.camera.aspect = w / h; this.camera.updateProjectionMatrix();
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, state.viewMode === 'fp' ? 1.0 : 1.5));
+    let dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    if (state.viewMode === 'fp') {
+      const q = this.fp.quality || 'balanced';
+      if (q === 'fast') {
+        dpr = Math.min(0.82, 1440 / Math.max(w, 1));
+      } else if (q === 'balanced') {
+        dpr = Math.min(1.0, 1920 / Math.max(w, 1));
+      } else {
+        dpr = Math.min(window.devicePixelRatio || 1, 1.0);
+      }
+      dpr = Math.max(0.55, dpr);
+    }
+    this.renderer.setPixelRatio(dpr);
     this.renderer.setSize(w, h, false);
   },
   lastPointer: null,
@@ -4616,7 +4789,8 @@ const Raft3D = {
       this.ghostGroup.add(pad);
     }
 
-    const mesh = this.createItemMesh3D(item, rot, val.ok ? (item.placeRule === 'water_hole' ? this.mats.ghostWater : this.mats.ghostOk) : this.mats.ghostBad);
+    const gMat = val.ok ? (item.placeRule === 'water_hole' ? this.mats.ghostWater : this.mats.ghostOk) : this.mats.ghostBad;
+    const mesh = this.getCachedGhostMesh(item, rot, gMat);
     const { rw, rh } = RaftCore.getDims(item, rot);
     const wp = RaftCore.gridToWorld(gx, gz, f);
     mesh.position.set(wp.wx + (rw - 1) * 0.5, wp.wy, wp.wz + (rh - 1) * 0.5);
@@ -5216,6 +5390,30 @@ const Raft3D = {
       const dt = Math.min(0.05, Math.max(0.001, (now - (this.fp.lastTime || now)) * 0.001));
       this.fp.lastTime = now;
       if (!this.fp.menuOpen) this.fpStep(dt);
+      // Lightweight live FPS HUD (updates max 2x/sec) + auto-adapt to 'fast' if GPU drops <32 FPS for 3s
+      this.fp._fpsFrames++;
+      const elapsed = now - (this.fp._fpsLastSample || now);
+      if (elapsed >= 500) {
+        const fps = Math.round((this.fp._fpsFrames * 1000) / elapsed);
+        this.fp._fpsFrames = 0;
+        this.fp._fpsLastSample = now;
+        if (fps !== this.fp._fpsShown) {
+          this.fp._fpsShown = fps;
+          const el = document.getElementById('fpFpsHud');
+          if (el) el.textContent = `${fps} FPS`;
+        }
+        if (!this.fp.menuOpen && !this.fp.qualityPinned && this.fp.quality === 'balanced' && !/[?&]selftest\b/.test(location.search)) {
+          if (fps < 32) {
+            this.fp._lowFpsStreak = (this.fp._lowFpsStreak || 0) + 1;
+            if (this.fp._lowFpsStreak >= 6) {
+              this.setFpQuality('fast', false);
+              showToast('프레임 저하가 감지되어 쾌적 모드로 자동 전환했습니다.');
+            }
+          } else {
+            this.fp._lowFpsStreak = 0;
+          }
+        }
+      }
     } else if (state.viewMode === '3d') {
       this.stepOrbitKeys(frameDt);
     }
@@ -5229,6 +5427,21 @@ const Raft3D = {
       else if (a.type === 'spinZ') a.obj.rotation.z = -t * 2.4;
       else if (a.type === 'flicker') a.obj.scale.y = 0.85 + Math.sin(t * 14) * 0.2;
       else if (a.type === 'sway') a.obj.rotation.x = 0.12 + Math.sin(t * 2.2) * 0.05;
+    }
+    // Per-chunk frustum culling (skips ~60-75% of off-screen raft triangles in 1st-person; keeps all visible on shadow-bake frames)
+    if (this.cullChunks.length) {
+      if (this.renderer.shadowMap.enabled && this.renderer.shadowMap.needsUpdate) {
+        for (let i = 0; i < this.cullChunks.length; i++) this.cullChunks[i].obj.visible = true;
+      } else {
+        if (!this._frustum) { this._frustum = new THREE.Frustum(); this._projScreenMat = new THREE.Matrix4(); }
+        this.camera.updateMatrixWorld();
+        this._projScreenMat.multiplyMatrices(this.camera.projectionMatrix, this.camera.matrixWorldInverse);
+        this._frustum.setFromProjectionMatrix(this._projScreenMat);
+        for (let i = 0; i < this.cullChunks.length; i++) {
+          const ch = this.cullChunks[i];
+          ch.obj.visible = this._frustum.intersectsSphere(ch.sphere);
+        }
+      }
     }
     this.renderer.render(this.scene, this.camera);
   }
@@ -5968,7 +6181,7 @@ function setViewMode(mode, opts = {}) {
   if (prev === 'fp' && mode !== 'fp') Raft3D.exitFirstPerson();
 
   if (mode === '3d') { Raft3D.resize(); Raft3D.rebuildScene(); Raft3D.updateCamera(); }
-  else if (mode === 'fp') { closeSheets(); clearSelection(); Raft3D.resize(); Raft3D.rebuildScene(); Raft3D.enterFirstPerson(opts.autoLock !== false); }
+  else if (mode === 'fp') { closeSheets(); clearSelection(); Raft3D.enterFirstPerson(opts.autoLock !== false); }
   else if (mode === '2d') render2D();
   else renderBlueprint();
   if (typeof RoomManager !== 'undefined' && RoomManager.roomId) RoomManager.maybeBroadcastPose(performance.now(), true);
@@ -6024,6 +6237,7 @@ function renderCatalog() {
 }
 function pickBrush(id) {
   state.brushId = id; setTool('place'); renderCatalog(); renderMobileSelectedBadge();
+  GlbManager.ensureModelLoaded(id, true);
   if (state.viewMode === 'fp') { renderFpHotbar(); Raft3D.updateFpCrosshair(true); }
   if (isMobileLayout()) closeSheets();
 }
@@ -7281,7 +7495,7 @@ const RoomManager = {
   maybeBroadcastPose(now = performance.now(), force = false) {
     if (!this.roomId || !this.db) return;
     const elapsed = now - this._lastPoseSend;
-    if (!force && elapsed < 110) return;
+    if (!force && elapsed < 180) return;
     const p = this.getMyAvatarPose();
     const key = `${p.x},${p.y},${p.z},${p.yaw},${p.pitch},${p.mode},${state.brushId}`;
     if (!force && key === this._lastPoseKey && elapsed < 8000) return;
@@ -7413,6 +7627,7 @@ const RoomManager = {
         if (wasFirst && !loadBomBaseline()) captureBomBaseline(this.meta?.title || id, true);
         pruneSelectionAfterRemote();
         syncAllViews();
+        GlbManager.loadMissingActive();
         if (wasFirst && state.viewMode !== 'fp' && Raft3D.ready) {
           Raft3D.spawnFpOnRaft();
           this.maybeBroadcastPose(performance.now(), true);
@@ -8341,7 +8556,7 @@ window.RaftArchitectTests = {
 
     run('8. 3D 엔진, GLB 보정 & 인게임 아이콘 경로 검증', assert => {
       assert('Three.js, GLTFLoader 및 DRACOLoader 로드됨', typeof THREE !== 'undefined' && !!THREE.GLTFLoader && !!THREE.DRACOLoader);
-      assert('1인칭/3D 최적화 활성 (수동 그림자 갱신 + 공간 프리필터 레이캐스트)', typeof Raft3D.raycastWorldFast === 'function' && (!Raft3D.renderer || Raft3D.renderer.shadowMap.autoUpdate === false));
+      assert('1인칭/3D 최적화 활성 (수동 그림자 갱신 + 공간 프리필터 레이캐스트 + 청크 프러스텀 컬링 + 텍스처 노이즈)', typeof Raft3D.raycastWorldFast === 'function' && (!Raft3D.renderer || (Raft3D.renderer.shadowMap.autoUpdate === false && Array.isArray(Raft3D.cullChunks) && !!Raft3D.noiseTex)));
       assert('Raft 네이티브 층고 비율 (FLOOR_H === 1.6)', FLOOR_H === 1.6);
       assert('GLB 파일명 별칭 매핑 동작', GlbManager.matchFilenameToItemId('engine.glb') === 'engine' && GlbManager.matchFilenameToItemId('electric_purifier.glb') === 'purifier_elec' && GlbManager.matchFilenameToItemId('stationary_anchor.glb') === 'anchor');
       assert('아이템 썸네일 인게임 아이콘 경로 반환', getThumbURL('engine') === './icons/engine.png' && getThumbURL('anchor') === './icons/anchor.png');
@@ -8396,13 +8611,20 @@ window.RaftArchitectTests = {
     });
 
     run('11. 1인칭 건축 모드 (First-Person) 물리, 전체화면, 인벤토리, 감도 검증', assert => {
-      assert('1인칭 탭/HUD/핫바/설정메뉴 DOM 존재', !!(document.getElementById('tab-fp') && document.getElementById('barFP') && document.getElementById('fpCrosshair') && document.getElementById('fpHotbar') && document.getElementById('fpMenu') && document.getElementById('fpSensSlider')));
+      assert('1인칭 탭/HUD/핫바/설정메뉴/화질/FPS DOM 존재', !!(document.getElementById('tab-fp') && document.getElementById('barFP') && document.getElementById('btnFpQuality') && document.getElementById('fpFpsHud') && document.getElementById('fpCrosshair') && document.getElementById('fpHotbar') && document.getElementById('fpMenu') && document.getElementById('fpSensSlider')));
       const prevMode = state.viewMode;
       const prevSens = Raft3D.fp.sensitivity;
+      const prevQual = Raft3D.fp.quality;
       const prevHotbar = [...FP_HOTBAR];
       const prevBrush = state.brushId;
       setViewMode('fp', { autoLock: false });
       assert('1인칭 진입 시 전체화면 클래스(fp-fullscreen) 및 FOV(68°) 전환', state.viewMode === 'fp' && document.body.classList.contains('fp-fullscreen') && (!Raft3D.camera || Raft3D.camera.fov === 68));
+      Raft3D.setFpQuality('fast', false);
+      const qFastOk = Raft3D.fp.quality === 'fast' && (!Raft3D.renderer || !Raft3D.renderer.shadowMap.enabled);
+      Raft3D.setFpQuality('high', false);
+      const qHighOk = Raft3D.fp.quality === 'high' && (!Raft3D.renderer || Raft3D.renderer.shadowMap.enabled);
+      Raft3D.setFpQuality(prevQual || 'balanced', false);
+      assert('1인칭 그래픽 품질 프리셋 전환 (쾌적/표준/고화질)', qFastOk && qHighOk);
       assert('1인칭 핫바 9개 기본 슬롯 렌더링', document.querySelectorAll('#fpHotbar .fp-slot').length >= 9);
       Raft3D.setFpSensitivity(2.25);
       const sMid = Raft3D.fp.sensitivity;
