@@ -3273,27 +3273,39 @@ const Raft3D = {
       const fl = state.floors[f];
       const yBase = f * FLOOR_H;
 
-      const placeMesh = (item, x, y, rot, meta, extraY = 0) => {
+      const placeMesh = (item, x, y, rot, meta, extraY = 0, exactPos = null) => {
         if (!item) return;
         const mesh = this.createItemMesh3D(item, rot, null);
         const { rw, rh } = RaftCore.getDims(item, rot);
         const wp = RaftCore.gridToWorld(x, y, f);
-        mesh.position.set(wp.wx + (rw - 1) * 0.5, yBase + extraY, wp.wz + (rh - 1) * 0.5);
+        const wx = exactPos ? (exactPos.fx - GRID_ORIGIN) : (wp.wx + (rw - 1) * 0.5);
+        const wz = exactPos ? (exactPos.fz - GRID_ORIGIN) : (wp.wz + (rh - 1) * 0.5);
+        mesh.position.set(wx, yBase + extraY, wz);
         mesh.userData.pick = meta;
         mesh.traverse(ch => { if (ch.isMesh) ch.userData.pick = meta; });
         this.worldGroup.add(mesh);
       };
 
-      for (const [k, v] of Object.entries(fl.base)) { const [x, y] = k.split(',').map(Number); placeMesh(ITEM_MAP[v.id], x, y, v.rot, { f, x, y, kind: 'base', key: k }); }
+      for (const [k, v] of Object.entries(fl.base)) {
+        const [x, y] = k.split(',').map(Number);
+        placeMesh(ITEM_MAP[v.id], x, y, v.rot, { f, x, y, kind: 'base', key: k }, v.halfHeight ? -FLOOR_H * 0.5 : 0);
+      }
       for (const [k, v] of Object.entries(fl.edge)) {
         const [x, y, r] = k.split(',').map(Number);
         placeMesh(ITEM_MAP[v.id], x, y, r, { f, x, y, kind: 'edge', key: k }, v.upperHalf ? FLOOR_H * 0.5 : 0);
       }
       for (const [k, v] of Object.entries(fl.attach)) { const [x, y, r] = k.split(',').map(Number); placeMesh(ITEM_MAP[v.id], x, y, r, { f, x, y, kind: 'attach', key: k }); }
-      for (const [k, v] of Object.entries(fl.pillar)) { const [x, y] = k.split(',').map(Number); placeMesh(ITEM_MAP[v.id], x, y, v.rot, { f, x, y, kind: 'pillar', key: k }); }
+      for (const [k, v] of Object.entries(fl.pillar)) {
+        const [x, y] = k.split(',').map(Number);
+        const ep = (v.fx !== undefined && v.fz !== undefined) ? { fx: v.fx, fz: v.fz } : null;
+        placeMesh(ITEM_MAP[v.id], x, y, v.rot, { f, x, y, kind: 'pillar', key: k }, 0, ep);
+      }
       for (const obj of fl.objects) {
-        const onHalfFloor = f >= 1 && fl.base[`${obj.x},${obj.y}`]?.id === 'half_floor';
-        placeMesh(ITEM_MAP[obj.id], obj.x, obj.y, obj.rot, { f, x: obj.x, y: obj.y, kind: 'object', uid: obj.uid }, onHalfFloor ? -FLOOR_H * 0.5 : 0);
+        const baseCell = fl.base[`${obj.x},${obj.y}`];
+        const onHalfFloor = f >= 1 && (baseCell?.id === 'half_floor' || baseCell?.halfHeight);
+        const extraY = (obj.fy !== undefined) ? obj.fy : (onHalfFloor ? -FLOOR_H * 0.5 : 0);
+        const ep = (obj.fx !== undefined && obj.fz !== undefined) ? { fx: obj.fx, fz: obj.fz } : null;
+        placeMesh(ITEM_MAP[obj.id], obj.x, obj.y, obj.rot, { f, x: obj.x, y: obj.y, kind: 'object', uid: obj.uid }, extraY, ep);
       }
     }
     this.gridPlane.position.y = 0.02;
@@ -3318,6 +3330,17 @@ const Raft3D = {
       if (r === 0 || r === 2) { sx = 1.04; sz = thick; pz = wp.wz + (r === 0 ? -0.45 : 0.45); }
       else { sx = thick; sz = 1.04; px = wp.wx + (r === 1 ? 0.45 : -0.45); }
     } else if (it.layer === 'object' || it.layer === 'pillar') {
+      const flRef = state.floors[ref.f];
+      if (flRef) {
+        if (ref.kind === 'object') {
+          const oRef = flRef.objects.find(o => o.uid === ref.uid);
+          if (oRef && oRef.fx !== undefined && oRef.fz !== undefined) {
+            px = oRef.fx - GRID_ORIGIN; pz = oRef.fz - GRID_ORIGIN;
+          }
+        } else if (ref.kind === 'pillar' && flRef.pillar[ref.key]?.fx !== undefined) {
+          px = flRef.pillar[ref.key].fx - GRID_ORIGIN; pz = flRef.pillar[ref.key].fz - GRID_ORIGIN;
+        }
+      }
       const hitMesh = this.worldGroup.children.find(m => {
         const pk = m.userData && m.userData.pick;
         if (!pk || pk.f !== ref.f || pk.kind !== ref.kind) return false;
@@ -3466,7 +3489,7 @@ const Raft3D = {
         if (!fl) continue;
         const y0 = f * FLOOR_H;
         if (fl.base[k]) {
-          const baseH = (f >= 1 && fl.base[k].id === 'half_floor') ? (y0 - FLOOR_H * 0.5) : y0;
+          const baseH = (f >= 1 && (fl.base[k].id === 'half_floor' || fl.base[k].halfHeight)) ? (y0 - FLOOR_H * 0.5) : y0;
           if (baseH <= feetY + stepH && baseH > best) best = baseH;
         }
         const uid = fl.occ[k];
@@ -5008,10 +5031,17 @@ function drawFloor2D(ctx, fl, ox, oy, s) {
   for (const [k, v] of Object.entries(fl.base)) { const [x, y] = k.split(',').map(Number); drawItem2D(ctx, ITEM_MAP[v.id], ox + x * s, oy + y * s, s, s, v.rot); }
   for (const [k, v] of Object.entries(fl.edge)) { const [x, y, r] = k.split(',').map(Number); drawItem2D(ctx, ITEM_MAP[v.id], ox + x * s, oy + y * s, s, s, r); }
   for (const [k, v] of Object.entries(fl.attach)) { const [x, y, r] = k.split(',').map(Number); drawItem2D(ctx, ITEM_MAP[v.id], ox + x * s, oy + y * s, s, s, r); }
-  for (const [k, v] of Object.entries(fl.pillar)) { const [x, y] = k.split(',').map(Number); drawItem2D(ctx, ITEM_MAP[v.id], ox + x * s, oy + y * s, s, s, v.rot); }
+  for (const [k, v] of Object.entries(fl.pillar)) {
+    const [x, y] = k.split(',').map(Number);
+    const px = v.fx !== undefined ? (v.fx - 0.5) : x;
+    const py = v.fz !== undefined ? (v.fz - 0.5) : y;
+    drawItem2D(ctx, ITEM_MAP[v.id], ox + px * s, oy + py * s, s, s, v.rot);
+  }
   for (const obj of fl.objects) {
     const it = ITEM_MAP[obj.id], { rw, rh } = RaftCore.getDims(it, obj.rot);
-    drawItem2D(ctx, it, ox + obj.x * s, oy + obj.y * s, rw * s, rh * s, obj.rot);
+    const px = obj.fx !== undefined ? (obj.fx - rw * 0.5) : obj.x;
+    const py = obj.fz !== undefined ? (obj.fz - rh * 0.5) : obj.y;
+    drawItem2D(ctx, it, ox + px * s, oy + py * s, rw * s, rh * s, obj.rot);
   }
 }
 
@@ -5096,9 +5126,16 @@ function placeAt(f, x, y, item, rot) {
 }
 function getCellStack(f, x, y) {
   const fl = state.floors[f], stack = [];
+  const seenUid = new Set();
   if (fl.occ[`${x},${y}`]) {
     const obj = fl.objects.find(o => o.uid === fl.occ[`${x},${y}`]);
-    if (obj) stack.push({ kind: 'object', uid: obj.uid, id: obj.id, rot: obj.rot, ox: obj.x, oy: obj.y, label: obj.label });
+    if (obj) { seenUid.add(obj.uid); stack.push({ kind: 'object', uid: obj.uid, id: obj.id, rot: obj.rot, ox: obj.x, oy: obj.y, label: obj.label }); }
+  }
+  for (const obj of fl.objects) {
+    if (!seenUid.has(obj.uid) && obj.x === x && obj.y === y) {
+      seenUid.add(obj.uid);
+      stack.push({ kind: 'object', uid: obj.uid, id: obj.id, rot: obj.rot, ox: obj.x, oy: obj.y, label: obj.label });
+    }
   }
   if (fl.pillar[`${x},${y}`]) stack.push({ kind: 'pillar', key: `${x},${y}`, ...fl.pillar[`${x},${y}`] });
   for (let r = 0; r < 4; r++) {
@@ -5315,7 +5352,10 @@ function validateMoveGroup(items, df, dx, dy, enforceRules = state.rulesOn) {
       if (it.placeRule === 'water_level' && nf !== 0) return { ok: false, reason: '1층 수면 구조물은 1층에만 이동할 수 있습니다.' };
       if (it.placeRule === 'upper_floor' && nf < 1) return { ok: false, reason: '상층 바닥은 2층 이상에만 이동할 수 있습니다.' };
       if (fl.base[nk] || (nf === 0 && fl.occ[nk])) return { ok: false, reason: '이동할 위치에 이미 구조물이 있습니다.' };
-      fl.base[nk] = { id: ref.id, rot: ref.rot };
+      const origBase = state.floors[ref.f]?.base[ref.key];
+      const nb = { id: ref.id, rot: ref.rot };
+      if (origBase?.halfHeight) nb.halfHeight = true;
+      fl.base[nk] = nb;
       movedRefs.push(makeSelRef(nf, nx, ny, { kind: 'base', key: nk, id: ref.id, rot: ref.rot }));
     } else if (ref.kind === 'pillar') {
       const nk = `${nx},${ny}`;
@@ -5324,7 +5364,10 @@ function validateMoveGroup(items, df, dx, dy, enforceRules = state.rulesOn) {
         const val = RaftCore.validatePlacement(temp, nf, nx, ny, it, ref.rot, true);
         if (!val.ok) return { ok: false, reason: val.reason };
       }
-      fl.pillar[nk] = { id: ref.id, rot: ref.rot };
+      const origP = state.floors[ref.f]?.pillar[ref.key];
+      const np = { id: ref.id, rot: ref.rot };
+      if (origP?.fx !== undefined && origP?.fz !== undefined) { np.fx = +(origP.fx + dx).toFixed(3); np.fz = +(origP.fz + dy).toFixed(3); }
+      fl.pillar[nk] = np;
       movedRefs.push(makeSelRef(nf, nx, ny, { kind: 'pillar', key: nk, id: ref.id, rot: ref.rot }));
     } else if (ref.kind === 'edge') {
       const nk = `${nx},${ny},${ref.rot}`;
@@ -5333,7 +5376,10 @@ function validateMoveGroup(items, df, dx, dy, enforceRules = state.rulesOn) {
         const val = RaftCore.validatePlacement(temp, nf, nx, ny, it, ref.rot, true);
         if (!val.ok) return { ok: false, reason: val.reason };
       }
-      fl.edge[nk] = { id: ref.id, rot: ref.rot };
+      const origE = state.floors[ref.f]?.edge[ref.key];
+      const ne = { id: ref.id, rot: ref.rot };
+      if (origE?.upperHalf) ne.upperHalf = true;
+      fl.edge[nk] = ne;
       movedRefs.push(makeSelRef(nf, nx, ny, { kind: 'edge', key: nk, id: ref.id, rot: ref.rot }));
     } else if (ref.kind === 'attach') {
       const nk = `${nx},${ny},${ref.rot}`;
@@ -5352,8 +5398,11 @@ function validateMoveGroup(items, df, dx, dy, enforceRules = state.rulesOn) {
         const val = RaftCore.validatePlacement(temp, nf, nx, ny, it, ref.rot, true);
         if (!val.ok) return { ok: false, reason: val.reason };
       }
+      const origObj = state.floors[ref.f]?.objects.find(o => o.uid === ref.uid);
       const obj = { uid: ref.uid, id: ref.id, x: nx, y: ny, rot: ref.rot };
       if (ref.label) obj.label = ref.label;
+      if (origObj?.fx !== undefined && origObj?.fz !== undefined) { obj.fx = +(origObj.fx + dx).toFixed(3); obj.fz = +(origObj.fz + dy).toFixed(3); }
+      if (origObj?.fy !== undefined) obj.fy = origObj.fy;
       fl.objects.push(obj);
       RaftCore.rebuildOcc(fl);
       movedRefs.push(makeSelRef(nf, nx, ny, { kind: 'object', uid: obj.uid, id: obj.id, rot: obj.rot, label: obj.label }));
@@ -6118,6 +6167,18 @@ const RgdImporter = {
     const TILE = 1.5;
     const FLOOR_STEP = 2.42;
     const normRot = (deg) => (((Math.round((deg || 0) / 90) % 4) + 4) % 4);
+    const round3 = (n) => Math.round(n * 1000) / 1000;
+    const MANIFEST_ROTY = {
+      sign: 180, engine: 270, purifier_elec: 180, stair: 180, half_stair: 180,
+      grill_adv: 90, research: 90, recycler: 90, bed: 90
+    };
+    // Exact Unity -> glTF -> Three.js rotation alignment: total rot = manifestRotY - rot*90 == 180 - rawRotY
+    const getAlignedRot = (id, rawRotY) => {
+      const mRot = (typeof GlbManager !== 'undefined' && GlbManager.manifestDefaults?.[id]?.rotY != null)
+        ? GlbManager.manifestDefaults[id].rotY
+        : (MANIFEST_ROTY[id] || 0);
+      return normRot((rawRotY || 0) + mRot - 180);
+    };
 
     // Pre-pass: compute raw cell bounds to center raft cleanly at GRID_ORIGIN
     const rawCoords = [];
@@ -6170,45 +6231,50 @@ const RgdImporter = {
     }
 
     // 1. Bases (1F foundations/nets + upper floors/half-floors)
-    // Sort so full floors (y = 2.42*k) take precedence over mezzanine half-floors if same cell
+    // Sort so full floors (y = 2.42*k) take precedence over mezzanine floors if same cell
     bases.sort((a, b) => a.y - b.y);
     for (const e of bases) {
       const gx = Math.floor(e.x / TILE) + shiftX;
       const gz = Math.floor(-e.z / TILE) + shiftZ;
       if (!inBounds(gx, gz)) { stats.skipped++; continue; }
-      const rot = normRot(e.rotY);
+      const rot = getAlignedRot(e.id, e.rotY);
       let f = 0;
-      let id = e.id;
+      let halfHeight = false;
+      const id = e.id;
       if (e.it.placeRule === 'water_level') {
         f = 0;
       } else {
         const yRatio = e.y / FLOOR_STEP;
-        const isHalfH = Math.abs((yRatio % 1) - 0.5) < 0.2;
-        if (isHalfH && id === 'floor') id = 'half_floor';
+        const isHalfH = Math.abs((((yRatio % 1) + 1) % 1) - 0.5) < 0.2;
+        if (isHalfH && id !== 'half_floor') halfHeight = true;
         f = Math.max(1, Math.min(MAX_FLOORS - 1, Math.round(yRatio)));
       }
       const k = `${gx},${gz}`;
-      if (!floors[f].base[k] || floors[f].base[k].id === 'half_floor') {
-        floors[f].base[k] = { id, rot };
+      if (!floors[f].base[k] || floors[f].base[k].halfHeight || floors[f].base[k].id === 'half_floor') {
+        const bObj = { id, rot };
+        if (halfHeight) bObj.halfHeight = true;
+        floors[f].base[k] = bObj;
         stats.mapped++;
       } else {
         stats.skipped++;
       }
     }
 
-    // 2. Pillars (Raft pillars sit on grid corners x=n*1.5, z=m*1.5 -> snap to adjacent base cell)
+    // 2. Pillars (Raft pillars sit on exact grid corners x=n*1.5, z=m*1.5 -> preserve exact corner fx,fz!)
     for (const e of pillars) {
       const f = Math.max(0, Math.min(MAX_FLOORS - 1, Math.floor((e.y + 0.35) / FLOOR_STEP)));
+      const fx = round3(e.x / TILE + shiftX);
+      const fz = round3(-e.z / TILE + shiftZ);
       const bx = Math.round(e.x / TILE) + shiftX;
       const bz = Math.round(-e.z / TILE) + shiftZ;
-      const rot = normRot(e.rotY);
+      const rot = getAlignedRot(e.id, e.rotY);
       const candidates = [[bx, bz], [bx - 1, bz], [bx, bz - 1], [bx - 1, bz - 1]];
       let placed = false;
       for (const [cx, cz] of candidates) {
         if (!inBounds(cx, cz)) continue;
         const k = `${cx},${cz}`;
         if ((floors[f].base[k] || (f > 0 && floors[f - 1].pillar[k])) && !floors[f].pillar[k]) {
-          floors[f].pillar[k] = { id: e.id, rot };
+          floors[f].pillar[k] = { id: e.id, rot, fx, fz };
           stats.mapped++; placed = true; break;
         }
       }
@@ -6217,7 +6283,7 @@ const RgdImporter = {
           if (!inBounds(cx, cz)) continue;
           const k = `${cx},${cz}`;
           if (!floors[f].pillar[k]) {
-            floors[f].pillar[k] = { id: e.id, rot };
+            floors[f].pillar[k] = { id: e.id, rot, fx, fz };
             stats.mapped++; placed = true; break;
           }
         }
@@ -6294,12 +6360,10 @@ const RgdImporter = {
       }
     }
 
-    // 5. Furniture, Machines, Stairs, Anchors, and Preserved Decor Props
-    // Place real practical items before decor_prop so decor never steals a machine's cell
+    // 5. Furniture, Machines, Stairs, Anchors, and Preserved Decor Props (exact 1:1 sub-tile Raft coordinates!)
     objs.sort((a, b) => ((a.id === 'decor_prop' ? 1 : 0) - (b.id === 'decor_prop' ? 1 : 0)) || (a.y - b.y));
-    const spiral = [[0,0],[1,0],[-1,0],[0,1],[0,-1],[1,1],[-1,1],[1,-1],[-1,-1],[2,0],[-2,0],[0,2],[0,-2]];
     for (const e of objs) {
-      const rot = normRot(e.rotY);
+      const rot = getAlignedRot(e.id, e.rotY);
       const { rw, rh } = RaftCore.getDims(e.it, rot);
       let f = 0;
       if (e.it.placeRule === 'water_hole' || e.it.placeRule === 'hybrid_water') {
@@ -6311,68 +6375,49 @@ const RgdImporter = {
       }
       if (e.it.placeRule === 'upper_only' && f < 1) f = 1;
 
-      // Raw continuous tile center in shifted grid coordinates
-      const cx = (e.x / TILE) - 0.5 + shiftX;
-      const cz = (-e.z / TILE) - 0.5 + shiftZ;
-      const baseX = (rw > 1) ? Math.round(cx - (rw - 1) * 0.5) : Math.floor(e.x / TILE) + shiftX;
-      const baseZ = (rh > 1) ? Math.round(cz - (rh - 1) * 0.5) : Math.floor(-e.z / TILE) + shiftZ;
+      // Exact continuous grid center (1 tile = 1.0, tile (gx,gz) covers [gx, gx+1] x [gz, gz+1])
+      let fx = e.x / TILE + shiftX;
+      let fz = -e.z / TILE + shiftZ;
+      if (e.id === 'stair') {
+        // Raft Block_Stair pivot is at its bottom tile center and climbs +1 tile along rawRotY
+        const rRaw = normRot(e.rotY);
+        if (rRaw === 0) fz -= 0.5;
+        else if (rRaw === 1) fx += 0.5;
+        else if (rRaw === 2) fz += 0.5;
+        else fx -= 0.5;
+      }
+      fx = round3(fx);
+      fz = round3(fz);
+
+      const gx = Math.floor(fx - (rw - 1) * 0.5);
+      const gz = Math.floor(fz - (rh - 1) * 0.5);
+      if (!inBounds(gx, gz)) { stats.skipped++; continue; }
 
       const fl = floors[f];
-      const needsFloorBase = (e.it.placeRule === 'floor' || e.it.placeRule === 'upper_only');
-      const fitsAt = (tx, ty, baseMode) => {
-        const cells = RaftCore.getCells(tx, ty, e.it, rot);
-        let baseHits = 0;
-        for (const c of cells) {
-          if (!inBounds(c.x, c.y)) return false;
-          if (fl.occ[`${c.x},${c.y}`]) return false;
-          if (fl.base[`${c.x},${c.y}`]) baseHits++;
-        }
-        if (baseMode === 'all') return baseHits === cells.length;
-        if (baseMode === 'any') return baseHits > 0;
-        return true;
-      };
-
-      // For decor_prop: never spiral across the room (prevents wall-mounted recipes from exploding onto walkways)
+      const obj = { uid: nextUid++, id: e.id, x: gx, y: gz, rot, fx, fz };
       if (e.id === 'decor_prop') {
-        if (!inBounds(baseX, baseZ) || !fl.base[`${baseX},${baseZ}`]) { stats.skipped++; continue; }
-        const occUid = fl.occ[`${baseX},${baseZ}`];
-        if (occUid) {
-          const prev = fl.objects.find(o => o.uid === occUid);
-          if (prev && prev.id === 'decor_prop') {
-            prev._extra = (prev._extra || 0) + 1;
-            const rootLbl = prev._baseLabel || prev.label || '장식 소품';
-            prev._baseLabel = rootLbl;
-            prev.label = `${rootLbl} 외 ${prev._extra}개`;
+        // Wall-mounted decor (recipes, signs, string lights at y > floorY + 0.8) preserve exact height fy!
+        const relY = e.y - f * FLOOR_STEP;
+        if (relY > 0.75) {
+          // Group dense wall notes within 0.45 tiles so wall recipes don't stack overlapping markers
+          const nearby = fl.objects.find(o => o.id === 'decor_prop' && o.fy !== undefined && Math.hypot(o.fx - fx, o.fz - fz) < 0.55);
+          if (nearby) {
+            nearby._extra = (nearby._extra || 0) + 1;
+            const rootLbl = nearby._baseLabel || nearby.label || '장식 소품';
+            nearby._baseLabel = rootLbl;
+            nearby.label = `${rootLbl} 외 ${nearby._extra}개`;
             stats.decor++;
-          } else {
-            stats.skipped++;
+            continue;
           }
-          continue;
+          obj.fy = round3(relY / TILE);
         }
-        const obj = { uid: nextUid++, id: e.id, x: baseX, y: baseZ, rot, label: e.label };
+        obj.label = e.label;
         fl.objects.push(obj);
-        fl.occ[`${baseX},${baseZ}`] = obj.uid;
         stats.decor++;
-        continue;
+      } else {
+        fl.objects.push(obj);
+        stats.mapped++;
       }
-
-      let px = baseX, py = baseZ, placed = false;
-      const modes = needsFloorBase ? ['all', 'any'] : ['none'];
-      for (const mode of modes) {
-        for (const [dx, dz] of spiral) {
-          if (fitsAt(baseX + dx, baseZ + dz, mode)) {
-            px = baseX + dx; py = baseZ + dz; placed = true; break;
-          }
-        }
-        if (placed) break;
-      }
-      if (!placed) { stats.skipped++; continue; }
-
-      const obj = { uid: nextUid++, id: e.id, x: px, y: py, rot };
-      if (e.label) obj.label = e.label;
-      fl.objects.push(obj);
-      for (const c of RaftCore.getCells(px, py, e.it, rot)) fl.occ[`${c.x},${c.y}`] = obj.uid;
-      stats.mapped++;
     }
 
     for (let f = 0; f < MAX_FLOORS; f++) {
