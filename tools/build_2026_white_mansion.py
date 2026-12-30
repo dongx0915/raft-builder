@@ -98,40 +98,43 @@ for x in range(X0, X1 + 1):
         else:
             set_base(0, x, y, "foundation", 0, "white", solid=True) # Smooth pure white exterior terrace!
 
-# Helper for 2026 Smooth White Stucco + Full-Height Panoramic Glass Curtain Walls
-def wrap_glass_modern(f, x0, x1, y0, y1, doors=None, open_edges=None, solid_corners=True, wall_paint="white"):
+# Helper for 2026 Official Vanilla Raft Tier 3 (단단한 나무) Pure White Modern Facade
+def wrap_glass_modern(f, x0, x1, y0, y1, doors=None, open_edges=None, solid_corners=True, wall_paint="white", door_paint="sand"):
     doors = doors or set()
     open_edges = open_edges or set()
     for x in range(x0, x1 + 1):
         if (x, y0, 0) not in open_edges:
-            if (x, y0, 0) in doors: set_edge(f, x, y0, 0, "door", "charcoal", True)
+            if (x, y0, 0) in doors: set_edge(f, x, y0, 0, "door", door_paint, True)
             elif solid_corners and x in (x0, x1): set_edge(f, x, y0, 0, "wall", wall_paint, True)
-            else: set_edge(f, x, y0, 0, "window", "charcoal", True)
+            else: set_edge(f, x, y0, 0, "window", wall_paint, True)
         if (x, y1, 2) not in open_edges:
-            if (x, y1, 2) in doors: set_edge(f, x, y1, 2, "door", "charcoal", True)
+            if (x, y1, 2) in doors: set_edge(f, x, y1, 2, "door", door_paint, True)
             elif solid_corners and x in (x0, x1): set_edge(f, x, y1, 2, "wall", wall_paint, True)
-            else: set_edge(f, x, y1, 2, "window", "charcoal", True)
+            else: set_edge(f, x, y1, 2, "window", wall_paint, True)
     for y in range(y0, y1 + 1):
         if (x0, y, 3) not in open_edges:
-            if (x0, y, 3) in doors: set_edge(f, x0, y, 3, "door", "charcoal", True)
+            if (x0, y, 3) in doors: set_edge(f, x0, y, 3, "door", door_paint, True)
             elif solid_corners and y in (y0, y1): set_edge(f, x0, y, 3, "wall", wall_paint, True)
-            else: set_edge(f, x0, y, 3, "window", "charcoal", True)
+            else: set_edge(f, x0, y, 3, "window", wall_paint, True)
         if (x1, y, 1) not in open_edges:
-            if (x1, y, 1) in doors: set_edge(f, x1, y, 1, "door", "charcoal", True)
+            if (x1, y, 1) in doors: set_edge(f, x1, y, 1, "door", door_paint, True)
             elif solid_corners and y in (y0, y1): set_edge(f, x1, y, 1, "wall", wall_paint, True)
-            else: set_edge(f, x1, y, 1, "window", "charcoal", True)
+            else: set_edge(f, x1, y, 1, "window", wall_paint, True)
 
 # ==============================================================================
 # 2. FLOOR 0 — 1F GRAND DOUBLE-HEIGHT LIVING ROOM + ISLAND KITCHEN & 5P WORKSHOP
 # ==============================================================================
 # West Wing (2..12, 3..11):
-# - Grand South glass entrance doors at (10, 11, 2) & (11, 11, 2)
+# - Wide open oceanfront resort colonnade (x=4..9, y=11, south edge) for authentic vanilla Raft panoramic view!
 # - Rear North utility door at (12, 3, 0)
 # - Open 3-tile wide breezeway crossing central net x=13 to East Wing at (12, 6..8, 1)
 wrap_glass_modern(
     0, 2, 12, 3, 11,
-    doors={(10, 11, 2), (11, 11, 2), (12, 3, 0)},
-    open_edges={(12, 6, 1), (12, 7, 1), (12, 8, 1)}
+    doors={(10, 11, 2), (12, 3, 0)},
+    open_edges={
+        (12, 6, 1), (12, 7, 1), (12, 8, 1),
+        (4, 11, 2), (5, 11, 2), (6, 11, 2), (7, 11, 2), (8, 11, 2), (9, 11, 2)
+    }
 )
 
 # East Wing (14..23, 3..10):
@@ -316,14 +319,17 @@ for y in range(5, 10):
     set_edge(1, 3, y, 1, "railing", "charcoal", True)
     set_edge(1, 10, y, 3, "railing", "charcoal", True)
 
-# 2F Exterior Panoramic Glass Curtain Walls:
+# 2F Exterior Pure White Tier 3 Walls + Open South Gallery Bay onto Balcony:
 wrap_glass_modern(
     1, 2, 12, 3, 11,
     doors={(10, 11, 2)},
-    open_edges={(12, 5, 1), (12, 6, 1), (12, 7, 1), (12, 8, 1), (12, 9, 1)}
+    open_edges={
+        (12, 5, 1), (12, 6, 1), (12, 7, 1), (12, 8, 1), (12, 9, 1),
+        (4, 11, 2), (5, 11, 2), (6, 11, 2), (7, 11, 2), (8, 11, 2), (9, 11, 2)
+    }
 )
-set_edge(1, 13, 3, 0, "window", "charcoal", True)
-set_edge(1, 13, 10, 2, "window", "charcoal", True)
+set_edge(1, 13, 3, 0, "window", "white", True)
+set_edge(1, 13, 10, 2, "window", "white", True)
 wrap_glass_modern(
     1, 14, 23, 3, 10,
     doors={(23, 5, 1), (23, 9, 1)},
@@ -407,8 +413,8 @@ wrap_glass_modern(
     doors={(6, 6, 3), (6, 9, 3)},  # Terrace doors from Bridge & Master Suite 4!
     open_edges={(12, 5, 1), (12, 6, 1), (12, 7, 1), (12, 8, 1)}
 )
-set_edge(2, 13, 3, 0, "window", "charcoal", True)
-set_edge(2, 13, 10, 2, "window", "charcoal", True)
+set_edge(2, 13, 3, 0, "window", "white", True)
+set_edge(2, 13, 10, 2, "window", "white", True)
 wrap_glass_modern(
     2, 14, 23, 3, 10,
     doors=set(),
@@ -524,7 +530,7 @@ room_payload = {
         "passHash": ""
     },
     "state": {
-        "rev": 2,
+        "rev": 3,
         "by": "architect_bot",
         "byName": "Architect",
         "updatedAt": now,

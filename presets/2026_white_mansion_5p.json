@@ -3767,115 +3767,79 @@
         "3,3,0": {
           "id": "window",
           "rot": 0,
-          "paint": "charcoal",
+          "paint": "white",
           "solid": true
         },
         "3,11,2": {
           "id": "window",
           "rot": 2,
-          "paint": "charcoal",
+          "paint": "white",
           "solid": true
         },
         "4,3,0": {
           "id": "window",
           "rot": 0,
-          "paint": "charcoal",
-          "solid": true
-        },
-        "4,11,2": {
-          "id": "window",
-          "rot": 2,
-          "paint": "charcoal",
+          "paint": "white",
           "solid": true
         },
         "5,3,0": {
           "id": "window",
           "rot": 0,
-          "paint": "charcoal",
-          "solid": true
-        },
-        "5,11,2": {
-          "id": "window",
-          "rot": 2,
-          "paint": "charcoal",
+          "paint": "white",
           "solid": true
         },
         "6,3,0": {
           "id": "window",
           "rot": 0,
-          "paint": "charcoal",
-          "solid": true
-        },
-        "6,11,2": {
-          "id": "window",
-          "rot": 2,
-          "paint": "charcoal",
+          "paint": "white",
           "solid": true
         },
         "7,3,0": {
           "id": "window",
           "rot": 0,
-          "paint": "charcoal",
-          "solid": true
-        },
-        "7,11,2": {
-          "id": "window",
-          "rot": 2,
-          "paint": "charcoal",
+          "paint": "white",
           "solid": true
         },
         "8,3,0": {
           "id": "window",
           "rot": 0,
-          "paint": "charcoal",
-          "solid": true
-        },
-        "8,11,2": {
-          "id": "window",
-          "rot": 2,
-          "paint": "charcoal",
+          "paint": "white",
           "solid": true
         },
         "9,3,0": {
           "id": "window",
           "rot": 0,
-          "paint": "charcoal",
-          "solid": true
-        },
-        "9,11,2": {
-          "id": "window",
-          "rot": 2,
-          "paint": "charcoal",
+          "paint": "white",
           "solid": true
         },
         "10,3,0": {
           "id": "window",
           "rot": 0,
-          "paint": "charcoal",
+          "paint": "white",
           "solid": true
         },
         "10,11,2": {
           "id": "door",
           "rot": 2,
-          "paint": "charcoal",
+          "paint": "sand",
           "solid": true
         },
         "11,3,0": {
           "id": "window",
           "rot": 0,
-          "paint": "charcoal",
+          "paint": "white",
           "solid": true
         },
         "11,11,2": {
-          "id": "door",
+          "id": "window",
           "rot": 2,
-          "paint": "charcoal",
+          "paint": "white",
           "solid": true
         },
         "12,3,0": {
           "id": "door",
           "rot": 0,
-          "paint": "charcoal",
+          "paint": "sand",
           "solid": true
         },
         "12,11,2": {
@@ -3899,67 +3863,67 @@
         "2,4,3": {
           "id": "window",
           "rot": 3,
-          "paint": "charcoal",
+          "paint": "white",
           "solid": true
         },
         "12,4,1": {
           "id": "window",
           "rot": 1,
-          "paint": "charcoal",
+          "paint": "white",
           "solid": true
         },
         "2,5,3": {
           "id": "window",
           "rot": 3,
-          "paint": "charcoal",
+          "paint": "white",
           "solid": true
         },
         "12,5,1": {
           "id": "window",
           "rot": 1,
-          "paint": "charcoal",
+          "paint": "white",
           "solid": true
         },
         "2,6,3": {
           "id": "window",
           "rot": 3,
-          "paint": "charcoal",
+          "paint": "white",
           "solid": true
         },
         "2,7,3": {
           "id": "window",
           "rot": 3,
-          "paint": "charcoal",
+          "paint": "white",
           "solid": true
         },
         "2,8,3": {
           "id": "window",
           "rot": 3,
-          "paint": "charcoal",
+          "paint": "white",
           "solid": true
         },
         "2,9,3": {
           "id": "window",
           "rot": 3,
-          "paint": "charcoal",
+          "paint": "white",
           "solid": true
         },
         "12,9,1": {
           "id": "window",
           "rot": 1,
-          "paint": "charcoal",
+          "paint": "white",
           "solid": true
         },
         "2,10,3": {
           "id": "window",
           "rot": 3,
-          "paint": "charcoal",
+          "paint": "white",
           "solid": true
         },
         "12,10,1": {
           "id": "window",
           "rot": 1,
-          "paint": "charcoal",
+          "paint": "white",
           "solid": true
         },
         "2,11,3": {
@@ -3989,97 +3953,97 @@
         "15,3,0": {
           "id": "window",
           "rot": 0,
-          "paint": "charcoal",
+          "paint": "white",
           "solid": true
         },
         "15,10,2": {
           "id": "window",
           "rot": 2,
-          "paint": "charcoal",
+          "paint": "white",
           "solid": true
         },
         "16,3,0": {
           "id": "window",
           "rot": 0,
-          "paint": "charcoal",
+          "paint": "white",
           "solid": true
         },
         "16,10,2": {
           "id": "window",
           "rot": 2,
-          "paint": "charcoal",
+          "paint": "white",
           "solid": true
         },
         "17,3,0": {
           "id": "window",
           "rot": 0,
-          "paint": "charcoal",
+          "paint": "white",
           "solid": true
         },
         "17,10,2": {
           "id": "door",
           "rot": 2,
-          "paint": "charcoal",
+          "paint": "sand",
           "solid": true
         },
         "18,3,0": {
           "id": "window",
           "rot": 0,
-          "paint": "charcoal",
+          "paint": "white",
           "solid": true
         },
         "18,10,2": {
           "id": "door",
           "rot": 2,
-          "paint": "charcoal",
+          "paint": "sand",
           "solid": true
         },
         "19,3,0": {
           "id": "window",
           "rot": 0,
-          "paint": "charcoal",
+          "paint": "white",
           "solid": true
         },
         "19,10,2": {
           "id": "window",
           "rot": 2,
-          "paint": "charcoal",
+          "paint": "white",
           "solid": true
         },
         "20,3,0": {
           "id": "door",
           "rot": 0,
-          "paint": "charcoal",
+          "paint": "sand",
           "solid": true
         },
         "20,10,2": {
           "id": "window",
           "rot": 2,
-          "paint": "charcoal",
+          "paint": "white",
           "solid": true
         },
         "21,3,0": {
           "id": "window",
           "rot": 0,
-          "paint": "charcoal",
+          "paint": "white",
           "solid": true
         },
         "21,10,2": {
           "id": "window",
           "rot": 2,
-          "paint": "charcoal",
+          "paint": "white",
           "solid": true
         },
         "22,3,0": {
           "id": "window",
           "rot": 0,
-          "paint": "charcoal",
+          "paint": "white",
           "solid": true
         },
         "22,10,2": {
           "id": "window",
           "rot": 2,
-          "paint": "charcoal",
+          "paint": "white",
           "solid": true
         },
         "23,3,0": {
@@ -4109,55 +4073,55 @@
         "14,4,3": {
           "id": "window",
           "rot": 3,
-          "paint": "charcoal",
+          "paint": "white",
           "solid": true
         },
         "23,4,1": {
           "id": "window",
           "rot": 1,
-          "paint": "charcoal",
+          "paint": "white",
           "solid": true
         },
         "14,5,3": {
           "id": "window",
           "rot": 3,
-          "paint": "charcoal",
+          "paint": "white",
           "solid": true
         },
         "23,5,1": {
           "id": "window",
           "rot": 1,
-          "paint": "charcoal",
+          "paint": "white",
           "solid": true
         },
         "23,6,1": {
           "id": "window",
           "rot": 1,
-          "paint": "charcoal",
+          "paint": "white",
           "solid": true
         },
         "23,7,1": {
           "id": "window",
           "rot": 1,
-          "paint": "charcoal",
+          "paint": "white",
           "solid": true
         },
         "23,8,1": {
           "id": "window",
           "rot": 1,
-          "paint": "charcoal",
+          "paint": "white",
           "solid": true
         },
         "14,9,3": {
           "id": "window",
           "rot": 3,
-          "paint": "charcoal",
+          "paint": "white",
           "solid": true
         },
         "23,9,1": {
           "id": "window",
           "rot": 1,
-          "paint": "charcoal",
+          "paint": "white",
           "solid": true
         },
         "14,10,3": {
@@ -4301,121 +4265,121 @@
         "21,15,0": {
           "id": "window",
           "rot": 0,
-          "paint": "charcoal",
+          "paint": "white",
           "solid": true
         },
         "21,19,2": {
           "id": "window",
           "rot": 2,
-          "paint": "charcoal",
+          "paint": "white",
           "solid": true
         },
         "22,15,0": {
           "id": "window",
           "rot": 0,
-          "paint": "charcoal",
+          "paint": "white",
           "solid": true
         },
         "22,19,2": {
           "id": "window",
           "rot": 2,
-          "paint": "charcoal",
+          "paint": "white",
           "solid": true
         },
         "23,15,0": {
           "id": "window",
           "rot": 0,
-          "paint": "charcoal",
+          "paint": "white",
           "solid": true
         },
         "23,19,2": {
           "id": "window",
           "rot": 2,
-          "paint": "charcoal",
+          "paint": "white",
           "solid": true
         },
         "24,15,0": {
           "id": "window",
           "rot": 0,
-          "paint": "charcoal",
+          "paint": "white",
           "solid": true
         },
         "24,19,2": {
           "id": "window",
           "rot": 2,
-          "paint": "charcoal",
+          "paint": "white",
           "solid": true
         },
         "25,15,0": {
           "id": "window",
           "rot": 0,
-          "paint": "charcoal",
+          "paint": "white",
           "solid": true
         },
         "25,19,2": {
           "id": "window",
           "rot": 2,
-          "paint": "charcoal",
+          "paint": "white",
           "solid": true
         },
         "21,15,3": {
           "id": "window",
           "rot": 3,
-          "paint": "charcoal",
+          "paint": "white",
           "solid": true
         },
         "25,15,1": {
           "id": "window",
           "rot": 1,
-          "paint": "charcoal",
+          "paint": "white",
           "solid": true
         },
         "21,16,3": {
           "id": "window",
           "rot": 3,
-          "paint": "charcoal",
+          "paint": "white",
           "solid": true
         },
         "25,16,1": {
           "id": "window",
           "rot": 1,
-          "paint": "charcoal",
+          "paint": "white",
           "solid": true
         },
         "21,17,3": {
           "id": "door",
           "rot": 3,
-          "paint": "charcoal",
+          "paint": "sand",
           "solid": true
         },
         "25,17,1": {
           "id": "window",
           "rot": 1,
-          "paint": "charcoal",
+          "paint": "white",
           "solid": true
         },
         "21,18,3": {
           "id": "window",
           "rot": 3,
-          "paint": "charcoal",
+          "paint": "white",
           "solid": true
         },
         "25,18,1": {
           "id": "window",
           "rot": 1,
-          "paint": "charcoal",
+          "paint": "white",
           "solid": true
         },
         "21,19,3": {
           "id": "window",
           "rot": 3,
-          "paint": "charcoal",
+          "paint": "white",
           "solid": true
         },
         "25,19,1": {
           "id": "window",
           "rot": 1,
-          "paint": "charcoal",
+          "paint": "white",
           "solid": true
         },
         "0,24,2": {
@@ -6886,109 +6850,73 @@
         "3,3,0": {
           "id": "window",
           "rot": 0,
-          "paint": "charcoal",
+          "paint": "white",
           "solid": true
         },
         "3,11,2": {
           "id": "window",
           "rot": 2,
-          "paint": "charcoal",
+          "paint": "white",
           "solid": true
         },
         "4,3,0": {
           "id": "window",
           "rot": 0,
-          "paint": "charcoal",
-          "solid": true
-        },
-        "4,11,2": {
-          "id": "window",
-          "rot": 2,
-          "paint": "charcoal",
+          "paint": "white",
           "solid": true
         },
         "5,3,0": {
           "id": "window",
           "rot": 0,
-          "paint": "charcoal",
-          "solid": true
-        },
-        "5,11,2": {
-          "id": "window",
-          "rot": 2,
-          "paint": "charcoal",
+          "paint": "white",
           "solid": true
         },
         "6,3,0": {
           "id": "window",
           "rot": 0,
-          "paint": "charcoal",
-          "solid": true
-        },
-        "6,11,2": {
-          "id": "window",
-          "rot": 2,
-          "paint": "charcoal",
+          "paint": "white",
           "solid": true
         },
         "7,3,0": {
           "id": "window",
           "rot": 0,
-          "paint": "charcoal",
-          "solid": true
-        },
-        "7,11,2": {
-          "id": "window",
-          "rot": 2,
-          "paint": "charcoal",
+          "paint": "white",
           "solid": true
         },
         "8,3,0": {
           "id": "window",
           "rot": 0,
-          "paint": "charcoal",
-          "solid": true
-        },
-        "8,11,2": {
-          "id": "window",
-          "rot": 2,
-          "paint": "charcoal",
+          "paint": "white",
           "solid": true
         },
         "9,3,0": {
           "id": "window",
           "rot": 0,
-          "paint": "charcoal",
-          "solid": true
-        },
-        "9,11,2": {
-          "id": "window",
-          "rot": 2,
-          "paint": "charcoal",
+          "paint": "white",
           "solid": true
         },
         "10,3,0": {
           "id": "window",
           "rot": 0,
-          "paint": "charcoal",
+          "paint": "white",
           "solid": true
         },
         "10,11,2": {
           "id": "door",
           "rot": 2,
-          "paint": "charcoal",
+          "paint": "sand",
           "solid": true
         },
         "11,3,0": {
           "id": "window",
           "rot": 0,
-          "paint": "charcoal",
+          "paint": "white",
           "solid": true
         },
         "11,11,2": {
           "id": "window",
           "rot": 2,
-          "paint": "charcoal",
+          "paint": "white",
           "solid": true
         },
         "12,3,0": {
@@ -7018,55 +6946,55 @@
         "2,4,3": {
           "id": "window",
           "rot": 3,
-          "paint": "charcoal",
+          "paint": "white",
           "solid": true
         },
         "12,4,1": {
           "id": "window",
           "rot": 1,
-          "paint": "charcoal",
+          "paint": "white",
           "solid": true
         },
         "2,5,3": {
           "id": "window",
           "rot": 3,
-          "paint": "charcoal",
+          "paint": "white",
           "solid": true
         },
         "2,6,3": {
           "id": "window",
           "rot": 3,
-          "paint": "charcoal",
+          "paint": "white",
           "solid": true
         },
         "2,7,3": {
           "id": "window",
           "rot": 3,
-          "paint": "charcoal",
+          "paint": "white",
           "solid": true
         },
         "2,8,3": {
           "id": "window",
           "rot": 3,
-          "paint": "charcoal",
+          "paint": "white",
           "solid": true
         },
         "2,9,3": {
           "id": "window",
           "rot": 3,
-          "paint": "charcoal",
+          "paint": "white",
           "solid": true
         },
         "2,10,3": {
           "id": "window",
           "rot": 3,
-          "paint": "charcoal",
+          "paint": "white",
           "solid": true
         },
         "12,10,1": {
           "id": "window",
           "rot": 1,
-          "paint": "charcoal",
+          "paint": "white",
           "solid": true
         },
         "2,11,3": {
@@ -7084,13 +7012,13 @@
         "13,3,0": {
           "id": "window",
           "rot": 0,
-          "paint": "charcoal",
+          "paint": "white",
           "solid": true
         },
         "13,10,2": {
           "id": "window",
           "rot": 2,
-          "paint": "charcoal",
+          "paint": "white",
           "solid": true
         },
         "14,3,0": {
@@ -7108,97 +7036,97 @@
         "15,3,0": {
           "id": "window",
           "rot": 0,
-          "paint": "charcoal",
+          "paint": "white",
           "solid": true
         },
         "15,10,2": {
           "id": "window",
           "rot": 2,
-          "paint": "charcoal",
+          "paint": "white",
           "solid": true
         },
         "16,3,0": {
           "id": "window",
           "rot": 0,
-          "paint": "charcoal",
+          "paint": "white",
           "solid": true
         },
         "16,10,2": {
           "id": "window",
           "rot": 2,
-          "paint": "charcoal",
+          "paint": "white",
           "solid": true
         },
         "17,3,0": {
           "id": "window",
           "rot": 0,
-          "paint": "charcoal",
+          "paint": "white",
           "solid": true
         },
         "17,10,2": {
           "id": "window",
           "rot": 2,
-          "paint": "charcoal",
+          "paint": "white",
           "solid": true
         },
         "18,3,0": {
           "id": "window",
           "rot": 0,
-          "paint": "charcoal",
+          "paint": "white",
           "solid": true
         },
         "18,10,2": {
           "id": "window",
           "rot": 2,
-          "paint": "charcoal",
+          "paint": "white",
           "solid": true
         },
         "19,3,0": {
           "id": "window",
           "rot": 0,
-          "paint": "charcoal",
+          "paint": "white",
           "solid": true
         },
         "19,10,2": {
           "id": "window",
           "rot": 2,
-          "paint": "charcoal",
+          "paint": "white",
           "solid": true
         },
         "20,3,0": {
           "id": "window",
           "rot": 0,
-          "paint": "charcoal",
+          "paint": "white",
           "solid": true
         },
         "20,10,2": {
           "id": "window",
           "rot": 2,
-          "paint": "charcoal",
+          "paint": "white",
           "solid": true
         },
         "21,3,0": {
           "id": "window",
           "rot": 0,
-          "paint": "charcoal",
+          "paint": "white",
           "solid": true
         },
         "21,10,2": {
           "id": "window",
           "rot": 2,
-          "paint": "charcoal",
+          "paint": "white",
           "solid": true
         },
         "22,3,0": {
           "id": "window",
           "rot": 0,
-          "paint": "charcoal",
+          "paint": "white",
           "solid": true
         },
         "22,10,2": {
           "id": "window",
           "rot": 2,
-          "paint": "charcoal",
+          "paint": "white",
           "solid": true
         },
         "23,3,0": {
@@ -7228,43 +7156,43 @@
         "14,4,3": {
           "id": "window",
           "rot": 3,
-          "paint": "charcoal",
+          "paint": "white",
           "solid": true
         },
         "23,4,1": {
           "id": "window",
           "rot": 1,
-          "paint": "charcoal",
+          "paint": "white",
           "solid": true
         },
         "23,5,1": {
           "id": "door",
           "rot": 1,
-          "paint": "charcoal",
+          "paint": "sand",
           "solid": true
         },
         "23,6,1": {
           "id": "window",
           "rot": 1,
-          "paint": "charcoal",
+          "paint": "white",
           "solid": true
         },
         "23,7,1": {
           "id": "window",
           "rot": 1,
-          "paint": "charcoal",
+          "paint": "white",
           "solid": true
         },
         "23,8,1": {
           "id": "window",
           "rot": 1,
-          "paint": "charcoal",
+          "paint": "white",
           "solid": true
         },
         "23,9,1": {
           "id": "door",
           "rot": 1,
-          "paint": "charcoal",
+          "paint": "sand",
           "solid": true
         },
         "14,10,3": {
@@ -8789,61 +8717,61 @@
         "7,3,0": {
           "id": "window",
           "rot": 0,
-          "paint": "charcoal",
+          "paint": "white",
           "solid": true
         },
         "7,11,2": {
           "id": "window",
           "rot": 2,
-          "paint": "charcoal",
+          "paint": "white",
           "solid": true
         },
         "8,3,0": {
           "id": "window",
           "rot": 0,
-          "paint": "charcoal",
+          "paint": "white",
           "solid": true
         },
         "8,11,2": {
           "id": "window",
           "rot": 2,
-          "paint": "charcoal",
+          "paint": "white",
           "solid": true
         },
         "9,3,0": {
           "id": "window",
           "rot": 0,
-          "paint": "charcoal",
+          "paint": "white",
           "solid": true
         },
         "9,11,2": {
           "id": "window",
           "rot": 2,
-          "paint": "charcoal",
+          "paint": "white",
           "solid": true
         },
         "10,3,0": {
           "id": "window",
           "rot": 0,
-          "paint": "charcoal",
+          "paint": "white",
           "solid": true
         },
         "10,11,2": {
           "id": "window",
           "rot": 2,
-          "paint": "charcoal",
+          "paint": "white",
           "solid": true
         },
         "11,3,0": {
           "id": "window",
           "rot": 0,
-          "paint": "charcoal",
+          "paint": "white",
           "solid": true
         },
         "11,11,2": {
           "id": "window",
           "rot": 2,
-          "paint": "charcoal",
+          "paint": "white",
           "solid": true
         },
         "12,3,0": {
@@ -8873,61 +8801,61 @@
         "6,4,3": {
           "id": "window",
           "rot": 3,
-          "paint": "charcoal",
+          "paint": "white",
           "solid": true
         },
         "12,4,1": {
           "id": "window",
           "rot": 1,
-          "paint": "charcoal",
+          "paint": "white",
           "solid": true
         },
         "6,5,3": {
           "id": "window",
           "rot": 3,
-          "paint": "charcoal",
+          "paint": "white",
           "solid": true
         },
         "6,6,3": {
           "id": "door",
           "rot": 3,
-          "paint": "charcoal",
+          "paint": "sand",
           "solid": true
         },
         "6,7,3": {
           "id": "window",
           "rot": 3,
-          "paint": "charcoal",
+          "paint": "white",
           "solid": true
         },
         "6,8,3": {
           "id": "window",
           "rot": 3,
-          "paint": "charcoal",
+          "paint": "white",
           "solid": true
         },
         "6,9,3": {
           "id": "door",
           "rot": 3,
-          "paint": "charcoal",
+          "paint": "sand",
           "solid": true
         },
         "12,9,1": {
           "id": "window",
           "rot": 1,
-          "paint": "charcoal",
+          "paint": "white",
           "solid": true
         },
         "6,10,3": {
           "id": "window",
           "rot": 3,
-          "paint": "charcoal",
+          "paint": "white",
           "solid": true
         },
         "12,10,1": {
           "id": "window",
           "rot": 1,
-          "paint": "charcoal",
+          "paint": "white",
           "solid": true
         },
         "6,11,3": {
@@ -8945,13 +8873,13 @@
         "13,3,0": {
           "id": "window",
           "rot": 0,
-          "paint": "charcoal",
+          "paint": "white",
           "solid": true
         },
         "13,10,2": {
           "id": "window",
           "rot": 2,
-          "paint": "charcoal",
+          "paint": "white",
           "solid": true
         },
         "14,3,0": {
@@ -8969,97 +8897,97 @@
         "15,3,0": {
           "id": "window",
           "rot": 0,
-          "paint": "charcoal",
+          "paint": "white",
           "solid": true
         },
         "15,10,2": {
           "id": "window",
           "rot": 2,
-          "paint": "charcoal",
+          "paint": "white",
           "solid": true
         },
         "16,3,0": {
           "id": "window",
           "rot": 0,
-          "paint": "charcoal",
+          "paint": "white",
           "solid": true
         },
         "16,10,2": {
           "id": "window",
           "rot": 2,
-          "paint": "charcoal",
+          "paint": "white",
           "solid": true
         },
         "17,3,0": {
           "id": "window",
           "rot": 0,
-          "paint": "charcoal",
+          "paint": "white",
           "solid": true
         },
         "17,10,2": {
           "id": "window",
           "rot": 2,
-          "paint": "charcoal",
+          "paint": "white",
           "solid": true
         },
         "18,3,0": {
           "id": "window",
           "rot": 0,
-          "paint": "charcoal",
+          "paint": "white",
           "solid": true
         },
         "18,10,2": {
           "id": "window",
           "rot": 2,
-          "paint": "charcoal",
+          "paint": "white",
           "solid": true
         },
         "19,3,0": {
           "id": "window",
           "rot": 0,
-          "paint": "charcoal",
+          "paint": "white",
           "solid": true
         },
         "19,10,2": {
           "id": "window",
           "rot": 2,
-          "paint": "charcoal",
+          "paint": "white",
           "solid": true
         },
         "20,3,0": {
           "id": "window",
           "rot": 0,
-          "paint": "charcoal",
+          "paint": "white",
           "solid": true
         },
         "20,10,2": {
           "id": "window",
           "rot": 2,
-          "paint": "charcoal",
+          "paint": "white",
           "solid": true
         },
         "21,3,0": {
           "id": "window",
           "rot": 0,
-          "paint": "charcoal",
+          "paint": "white",
           "solid": true
         },
         "21,10,2": {
           "id": "window",
           "rot": 2,
-          "paint": "charcoal",
+          "paint": "white",
           "solid": true
         },
         "22,3,0": {
           "id": "window",
           "rot": 0,
-          "paint": "charcoal",
+          "paint": "white",
           "solid": true
         },
         "22,10,2": {
           "id": "window",
           "rot": 2,
-          "paint": "charcoal",
+          "paint": "white",
           "solid": true
         },
         "23,3,0": {
@@ -9089,49 +9017,49 @@
         "14,4,3": {
           "id": "window",
           "rot": 3,
-          "paint": "charcoal",
+          "paint": "white",
           "solid": true
         },
         "23,4,1": {
           "id": "window",
           "rot": 1,
-          "paint": "charcoal",
+          "paint": "white",
           "solid": true
         },
         "23,5,1": {
           "id": "window",
           "rot": 1,
-          "paint": "charcoal",
+          "paint": "white",
           "solid": true
         },
         "23,6,1": {
           "id": "window",
           "rot": 1,
-          "paint": "charcoal",
+          "paint": "white",
           "solid": true
         },
         "23,7,1": {
           "id": "window",
           "rot": 1,
-          "paint": "charcoal",
+          "paint": "white",
           "solid": true
         },
         "23,8,1": {
           "id": "window",
           "rot": 1,
-          "paint": "charcoal",
+          "paint": "white",
           "solid": true
         },
         "14,9,3": {
           "id": "window",
           "rot": 3,
-          "paint": "charcoal",
+          "paint": "white",
           "solid": true
         },
         "23,9,1": {
           "id": "window",
           "rot": 1,
-          "paint": "charcoal",
+          "paint": "white",
           "solid": true
         },
         "14,10,3": {

@@ -1382,7 +1382,7 @@
         <button class="tool-btn" onclick="rotateBrush()"><span class="ui-ico" data-ico="rotate"></span><span class="lbl" id="lblRot">0°</span></button>
         <button class="tool-btn" onclick="undoAction()"><span class="ui-ico" data-ico="undo"></span><span class="lbl">취소</span></button>
         <div class="bar-sep desk-only"></div>
-        <button class="tool-btn desk-only" id="btnBrushSolid" onclick="toggleBrushSolid()" title="일반 나무 벽 대신 매끈한 신축(단단한 나무 + 통창 유리) 마감으로 배치"><span class="lbl">매끈 마감</span></button>
+        <button class="tool-btn desk-only" id="btnBrushSolid" onclick="toggleBrushSolid()" title="실제 래프트 Tier 3 단단한 나무(Solid Wood) 블록으로 배치"><span class="lbl">단단한 나무</span></button>
         <div class="paint-bar desk-only" id="paintBar" title="블록 페인트 색상"></div>
       </div>
     </main>
@@ -2346,8 +2346,8 @@ const GlbManager = {
     wrapper.rotation.y = -rot * (Math.PI / 2);
     return wrapper;
   },
-  buildCalibratedInstance(item, rot, overrideMat) {
-    const rec = this.loaded[item.id]; if (!rec) return null;
+  buildCalibratedInstance(item, rot, overrideMat, recOverride = null) {
+    const rec = recOverride || this.loaded[item.id]; if (!rec) return null;
     const wrapper = new THREE.Group();
     const clone = rec.proto.clone(true);
     const needDoubleSide = item.id === 'sail' || item.id === 'net' || item.id === 'adv_net' || item.id === 'streamer' || item.id === 'purifier_adv';
@@ -2382,6 +2382,66 @@ const GlbManager = {
     wrapper.add(calib);
     wrapper.rotation.y = -rot * (Math.PI / 2);
     return wrapper;
+  },
+  tier3Loaded: {},
+  tier3Manifest: {},
+  _tier3Loading: {},
+  _tier3ManifestPromise: null,
+  ensureTier3Manifest() {
+    if (this._tier3ManifestPromise) return this._tier3ManifestPromise;
+    if (location.protocol !== 'http:' && location.protocol !== 'https:') {
+      return Promise.resolve(this.tier3Manifest);
+    }
+    this._tier3ManifestPromise = fetch('./models/tier3/manifest.json?v=1', { cache: 'no-cache' })
+      .then(mr => (mr.ok ? mr.json() : null))
+      .then(m => {
+        if (m && m.models) this.tier3Manifest = m.models;
+        else this._tier3ManifestPromise = null;
+        return this.tier3Manifest;
+      })
+      .catch(() => {
+        this._tier3ManifestPromise = null;
+        return this.tier3Manifest;
+      });
+    return this._tier3ManifestPromise;
+  },
+  async ensureTier3Loaded(id, rebuild = true) {
+    if (!id || !ITEM_MAP[id] || this.tier3Loaded[id] || this._tier3Loading[id]) return false;
+    if (location.protocol !== 'http:' && location.protocol !== 'https:') return false;
+    if (!this.isAutoLoadStaticEnabled()) return false;
+    this._tier3Loading[id] = true;
+    try {
+      await Promise.all([this.ensureManifest(), this.ensureTier3Manifest()]);
+      if (this.tier3Loaded[id]) return false;
+      const cfg = this.tier3Manifest[id] || this.manifestDefaults[id];
+      const file = (this.tier3Manifest[id] && this.tier3Manifest[id].file) || `./models/tier3/${id}.glb`;
+      const res = await fetch(file);
+      if (!res.ok) return false;
+      const buf = await res.arrayBuffer();
+      const proto = await this.parseGLB(buf);
+      const meta = cfg ? {
+        autoFit: !!cfg.autoFit,
+        scale: cfg.scale ?? 0.6667,
+        rotY: cfg.rotY ?? 0,
+        cx: cfg.cx ?? 0,
+        cz: cfg.cz ?? 0,
+        offsetX: cfg.offsetX ?? 0,
+        offsetY: cfg.offsetY ?? 0,
+        offsetZ: cfg.offsetZ ?? 0
+      } : { autoFit: false, scale: 0.6667, rotY: 0, cx: 0, cz: 0, offsetX: 0, offsetY: 0, offsetZ: 0 };
+      this.tier3Loaded[id] = { proto, meta };
+      if (rebuild) Raft3D.rebuildScene();
+      return true;
+    } catch (e) {
+      return false;
+    } finally {
+      delete this._tier3Loading[id];
+    }
+  },
+  buildTier3Instance(item, rot, overrideMat) {
+    const rec = this.tier3Loaded[item.id];
+    if (!rec) return null;
+    return this.buildCalibratedInstance(item, rot, overrideMat, rec);
   },
   async loadAllFromDB() {
     try {
@@ -2548,21 +2608,34 @@ const GlbManager = {
     if (!this.isAutoLoadStaticEnabled()) return 0;
     await this.ensureManifest();
     const active = new Set([state.brushId, ...FP_HOTBAR]);
+    const activeT3 = new Set();
+    if (state.brushSolid && Raft3D.SOLID_IDS.has(state.brushId)) activeT3.add(state.brushId);
+    const collect = v => {
+      if (!v || !v.id) return;
+      active.add(v.id);
+      if (v.solid && Raft3D.SOLID_IDS.has(v.id)) activeT3.add(v.id);
+    };
     for (let f = 0; f < MAX_FLOORS; f++) {
       const fl = state.floors[f]; if (!fl) continue;
-      Object.values(fl.base).forEach(v => active.add(v.id));
-      Object.values(fl.edge).forEach(v => active.add(v.id));
-      Object.values(fl.attach).forEach(v => active.add(v.id));
-      Object.values(fl.pillar).forEach(v => active.add(v.id));
-      fl.objects.forEach(o => active.add(o.id));
+      Object.values(fl.base).forEach(collect);
+      Object.values(fl.edge).forEach(collect);
+      Object.values(fl.attach).forEach(collect);
+      Object.values(fl.pillar).forEach(collect);
+      fl.objects.forEach(collect);
     }
     const missing = [...active].filter(id => ITEM_MAP[id] && !this.loaded[id] && !this._loadingIds[id]);
-    if (!missing.length) return 0;
+    const missingT3 = [...activeT3].filter(id => ITEM_MAP[id] && !this.tier3Loaded[id] && !this._tier3Loading[id]);
+    if (!missing.length && !missingT3.length) return 0;
+    if (missingT3.length) await this.ensureTier3Manifest();
     let count = 0;
     const BATCH = 6;
-    while (missing.length > 0) {
-      const chunk = missing.splice(0, BATCH);
-      const res = await Promise.all(chunk.map(id => this.ensureModelLoaded(id, false)));
+    const tasks = [
+      ...missing.map(id => () => this.ensureModelLoaded(id, false)),
+      ...missingT3.map(id => () => this.ensureTier3Loaded(id, false))
+    ];
+    while (tasks.length > 0) {
+      const chunk = tasks.splice(0, BATCH);
+      const res = await Promise.all(chunk.map(fn => fn()));
       const loadedAny = res.some(Boolean);
       count += res.filter(Boolean).length;
       if (loadedAny) {
@@ -3680,137 +3753,12 @@ const Raft3D = {
     return hits;
   },
 
-  SOLID_IDS: new Set(['foundation', 'reinforced', 'floor', 'half_floor', 'wall', 'half_wall', 'window', 'door', 'railing', 'pillar', 'half_pillar', 'horiz_pillar', 'stair', 'half_stair']),
-  _solidMatCache: {},
-  getSmoothOakTex() {
-    if (this.tex.smoothOak) return this.tex.smoothOak;
-    this.tex.smoothOak = this.makeTex(256, 256, (ctx, w, h) => {
-      ctx.fillStyle = '#c89d6c'; ctx.fillRect(0, 0, w, h);
-      const shades = ['#cda474', '#c39765', '#d1aa7c', '#bf9260'];
-      for (let i = 0; i < 4; i++) {
-        ctx.fillStyle = shades[i];
-        ctx.fillRect(0, i * 64, w, 62);
-        ctx.fillStyle = 'rgba(110, 76, 42, 0.14)';
-        for (let g = 0; g < 6; g++) ctx.fillRect(0, i * 64 + g * 10 + 3, w, 1);
-        ctx.fillStyle = 'rgba(92, 62, 34, 0.34)';
-        ctx.fillRect(0, (i + 1) * 64 - 2, w, 2);
-      }
-    });
-    return this.tex.smoothOak;
-  },
-  getSolidMat(kind, paint = '', useFastMat = false) {
-    const key = `${kind}:${paint || ''}:${useFastMat ? '1' : '0'}`;
-    if (this._solidMatCache[key]) return this._solidMatCache[key];
-    let mat;
-    if (kind === 'glass') {
-      mat = useFastMat
-        ? new THREE.MeshLambertMaterial({ color: 0xcbeeff, transparent: true, opacity: 0.24, depthWrite: false, side: THREE.DoubleSide })
-        : new THREE.MeshStandardMaterial({ color: 0xcbeeff, roughness: 0.08, metalness: 0.18, transparent: true, opacity: 0.25, depthWrite: false, side: THREE.DoubleSide });
-    } else if (kind === 'frame') {
-      const col = paint === 'white' ? 0xf2f1ec : 0x22252b;
-      mat = useFastMat
-        ? new THREE.MeshLambertMaterial({ color: col })
-        : new THREE.MeshStandardMaterial({ color: col, roughness: 0.42, metalness: 0.28 });
-    } else if (kind === 'oak') {
-      const oakTex = this.getSmoothOakTex();
-      mat = useFastMat
-        ? new THREE.MeshLambertMaterial({ map: oakTex })
-        : new THREE.MeshStandardMaterial({ map: oakTex, roughness: 0.62, metalness: 0.04 });
-    } else {
-      const spec = GlbManager.PAINT_PALETTE[paint || ''];
-      if (spec && spec.rgb) {
-        const col = new THREE.Color(spec.hex);
-        mat = useFastMat
-          ? new THREE.MeshLambertMaterial({ color: col })
-          : new THREE.MeshStandardMaterial({ color: col, roughness: paint === 'charcoal' ? 0.52 : 0.72, metalness: paint === 'charcoal' ? 0.14 : 0.03 });
-      } else {
-        const oakTex = this.getSmoothOakTex();
-        mat = useFastMat
-          ? new THREE.MeshLambertMaterial({ map: oakTex })
-          : new THREE.MeshStandardMaterial({ map: oakTex, roughness: 0.64, metalness: 0.04 });
-      }
-    }
-    this._solidMatCache[key] = mat;
-    return mat;
-  },
-  buildSolidSample(item, paint = '', useFastMat = false) {
-    if (!item || !this.SOLID_IDS.has(item.id)) return null;
-    const g = new THREE.Group();
-    const mBody = this.getSolidMat('body', paint, useFastMat);
-    const mFrame = this.getSolidMat('frame', '', useFastMat);
-    const mGlass = this.getSolidMat('glass', '', useFastMat);
-    const mOak = this.getSolidMat('oak', '', useFastMat);
-    const add = (mat, sx, sy, sz, px, py, pz) => {
-      const m = new THREE.Mesh(this.geos.box, mat);
-      m.scale.set(sx, sy, sz); m.position.set(px, py, pz);
-      m.castShadow = mat !== mGlass; m.receiveShadow = mat !== mGlass;
-      g.add(m);
-    };
-    switch (item.id) {
-      case 'foundation':
-        add(mBody, 1.0, 0.14, 1.0, 0, -0.05, 0);
-        add(mFrame, 0.96, 0.16, 0.96, 0, -0.18, 0);
-        break;
-      case 'reinforced':
-        add(mBody, 1.0, 0.14, 1.0, 0, -0.05, 0);
-        add(mFrame, 1.01, 0.16, 1.01, 0, -0.18, 0);
-        break;
-      case 'floor': case 'half_floor':
-        add(mBody, 1.0, 0.13, 1.0, 0, -0.04, 0);
-        break;
-      case 'wall':
-        add(mBody, 1.0, FLOOR_H, 0.12, 0, FLOOR_H * 0.5, -0.45);
-        break;
-      case 'half_wall':
-        add(mBody, 1.0, FLOOR_H * 0.52, 0.12, 0, FLOOR_H * 0.26, -0.45);
-        break;
-      case 'window':
-        // Sleek 2026 floor-to-ceiling panoramic glass curtain wall (charcoal aluminum mullions + crystal glass pane)
-        add(mFrame, 1.0, 0.06, 0.09, 0, 0.03, -0.45);
-        add(mFrame, 1.0, 0.06, 0.09, 0, FLOOR_H - 0.03, -0.45);
-        add(mFrame, 0.05, FLOOR_H, 0.09, -0.475, FLOOR_H * 0.5, -0.45);
-        add(mFrame, 0.05, FLOOR_H, 0.09, 0.475, FLOOR_H * 0.5, -0.45);
-        add(mGlass, 0.94, FLOOR_H - 0.10, 0.025, 0, FLOOR_H * 0.5, -0.45);
-        break;
-      case 'door':
-        // Modern sliding/pivot architectural glass door frame
-        add(mFrame, 0.07, FLOOR_H, 0.10, -0.465, FLOOR_H * 0.5, -0.45);
-        add(mFrame, 0.07, FLOOR_H, 0.10, 0.465, FLOOR_H * 0.5, -0.45);
-        add(mFrame, 1.0, 0.08, 0.10, 0, FLOOR_H - 0.04, -0.45);
-        add(mGlass, 0.86, FLOOR_H - 0.10, 0.025, 0, (FLOOR_H - 0.08) * 0.5, -0.45);
-        break;
-      case 'railing':
-        // Frameless modern glass balustrade with slim charcoal handrail & posts
-        add(mFrame, 1.0, 0.04, 0.05, 0, 0.68, -0.45);
-        add(mFrame, 1.0, 0.04, 0.05, 0, 0.04, -0.45);
-        add(mFrame, 0.04, 0.68, 0.04, -0.48, 0.34, -0.45);
-        add(mFrame, 0.04, 0.68, 0.04, 0.48, 0.34, -0.45);
-        add(mGlass, 0.94, 0.60, 0.02, 0, 0.36, -0.45);
-        break;
-      case 'pillar': case 'half_pillar': {
-        const ph = item.id === 'half_pillar' ? FLOOR_H * 0.5 : FLOOR_H;
-        add(mBody, 0.12, ph, 0.12, 0, ph * 0.5, 0);
-        break;
-      }
-      case 'horiz_pillar':
-        add(mBody, 1.0, 0.11, 0.11, 0, FLOOR_H - 0.06, 0);
-        break;
-      case 'stair': case 'half_stair': {
-        // Sculptural floating wide-oak staircase on sleek charcoal stringer
-        const steps = item.h === 2 ? 8 : 4;
-        const len = item.h === 2 ? 1.92 : 0.94;
-        const hSpan = item.h === 2 ? FLOOR_H : FLOOR_H * 0.5;
-        for (let i = 0; i < steps; i++) {
-          const yStep = ((i + 0.7) / steps) * hSpan;
-          const zStep = (len * 0.5) - ((i + 0.5) / steps) * len;
-          add(mOak, 0.92, 0.06, (len / steps) * 0.92, 0, yStep, zStep);
-          add(mFrame, 0.10, 0.14, (len / steps) * 0.8, 0, yStep - 0.08, zStep);
-        }
-        break;
-      }
-    }
-    return g;
-  },
+  SOLID_IDS: new Set([
+    'foundation', 'tri_foundation', 'reinforced', 'floor', 'tri_floor', 'half_floor',
+    'wall', 'half_wall', 'window', 'half_window', 'door', 'railing', 'slope_wall',
+    'pillar', 'half_pillar', 'horiz_pillar', 'stair', 'half_stair', 'ladder',
+    'roof', 'roof_corner', 'roof_pyramid'
+  ]),
   rebuildScene() {
     if (!this.ready) return;
     while (this.worldGroup.children.length) this.worldGroup.remove(this.worldGroup.children[0]);
@@ -3822,11 +3770,14 @@ const Raft3D = {
     const allowShadows = !(state.viewMode === 'fp' && this.fp.quality === 'fast');
     const CHUNK_SZ = 6;
 
-    // Group repeated static GLBs & Solid architectural panels into 6x6 spatial chunks for true per-chunk frustum culling!
+    // Group repeated static GLBs (both Tier 1 wooden & official vanilla Raft Tier 3 Solid Wood) into 6x6 spatial chunks for true per-chunk frustum culling!
     const instanceBuckets = new Map();
     const canInstanceKey = (item, decorKey, solid) => {
       if (!item) return null;
-      if (solid && this.SOLID_IDS.has(item.id)) return `solid:${item.id}`;
+      if (solid && this.SOLID_IDS.has(item.id)) {
+        if (GlbManager.tier3Loaded[item.id]) return `tier3:${item.id}`;
+        GlbManager.ensureTier3Loaded(item.id, true);
+      }
       if (decorKey && item.id === 'decor_prop') {
         return GlbManager.decorLoaded[decorKey] ? `decor:${decorKey}` : null;
       }
@@ -3906,8 +3857,9 @@ const Raft3D = {
     // Flush spatially chunked instanced batches with exact world bounding spheres for instant frustum culling
     for (const [, bucket] of instanceBuckets) {
       const { item, decorKey, paint, solid, list } = bucket;
-      const sample = solid
-        ? this.buildSolidSample(item, paint, useFastMat)
+      const useTier3 = solid && !!GlbManager.tier3Loaded[item.id];
+      const sample = useTier3
+        ? GlbManager.buildTier3Instance(item, 0, null)
         : (decorKey
           ? GlbManager.buildDecorInstance(decorKey, 0, null)
           : GlbManager.buildCalibratedInstance(item, 0, null));
@@ -3924,7 +3876,7 @@ const Raft3D = {
         sample.userData.pick = itm.meta;
         childMeshes.forEach(cm => {
           cm.userData.pick = itm.meta;
-          if (!solid && (paint || useFastMat)) cm.material = GlbManager.getPaintedMaterial(cm.material, paint, useFastMat);
+          if (paint || useFastMat) cm.material = GlbManager.getPaintedMaterial(cm.material, paint, useFastMat);
           if (noCast || cm.material?.transparent) cm.castShadow = false;
           cm.receiveShadow = allowShadows && !cm.material?.transparent;
         });
@@ -3936,7 +3888,7 @@ const Raft3D = {
 
       const cast = allowShadows && !((item.layer === 'base' && item.placeRule === 'water_level') || item.id === 'decor_prop');
       const imList = childMeshes.map(cm => {
-        const mat = (!solid && (paint || useFastMat)) ? GlbManager.getPaintedMaterial(cm.material, paint, useFastMat) : cm.material;
+        const mat = (paint || useFastMat) ? GlbManager.getPaintedMaterial(cm.material, paint, useFastMat) : cm.material;
         const im = new THREE.InstancedMesh(cm.geometry, mat, list.length);
         im.frustumCulled = false;
         im.castShadow = cast && !mat?.transparent;
@@ -6732,7 +6684,7 @@ function renderFloors() {
 function toggleBrushSolid() {
   state.brushSolid = !state.brushSolid;
   document.getElementById('btnBrushSolid')?.classList.toggle('active', state.brushSolid);
-  showToast(state.brushSolid ? '매끈 마감 ON (단단한 나무 + 통창 유리)' : '기본 나무 마감');
+  showToast(state.brushSolid ? '단단한 나무 (Tier 3) 선택' : '기본 나무 (Tier 1) 선택');
 }
 function setSolidSelected(enable) {
   if (!RoomManager.requireEdit()) return;
@@ -6755,7 +6707,7 @@ function setSolidSelected(enable) {
   }
   syncAllViews();
   renderInspector();
-  showToast(`${cnt}개 구조물을 ${enable ? '매끈 마감(단단한 나무)' : '기본 나무 마감'}으로 변경했습니다.`);
+  showToast(`${cnt}개 구조물을 ${enable ? '단단한 나무(Tier 3)' : '기본 나무(Tier 1)'}로 변경했습니다.`);
 }
 function renderPaintBar() {
   const el = document.getElementById('paintBar');
@@ -6798,7 +6750,7 @@ function renderPaintSwatchesHTML(activeKey) {
     Object.entries(GlbManager.PAINT_PALETTE).map(([k, p]) =>
       `<button class="paint-dot ${activeKey === k ? 'active' : ''}" style="background:${p.hex};" title="${p.name}" onclick="paintSelected('${k}')"></button>`
     ).join('')
-  }</div></div><div class="insp-paint-row"><span style="font-size:11px;font-weight:500;color:var(--fg-subtle);">벽/바닥 마감</span><div style="display:flex;gap:4px;"><button class="btn sm" onclick="setSolidSelected(false)">기본 나무</button><button class="btn sm" onclick="setSolidSelected(true)">매끈 신축</button></div></div>`;
+  }</div></div><div class="insp-paint-row"><span style="font-size:11px;font-weight:500;color:var(--fg-subtle);">블록 등급</span><div style="display:flex;gap:4px;"><button class="btn sm" onclick="setSolidSelected(false)">기본 나무</button><button class="btn sm" onclick="setSolidSelected(true)">단단한 나무</button></div></div>`;
 }
 function renderInspector() {
   const pop = document.getElementById('selPopover'), body = document.getElementById('inspBody'), coord = document.getElementById('inspCoord');
@@ -9188,9 +9140,10 @@ window.RaftArchitectTests = {
       const baseMat = new THREE.MeshStandardMaterial({ color: 0xa47040 });
       const whiteStd = GlbManager.getPaintedMaterial(baseMat, 'white', false);
       const charFast = GlbManager.getPaintedMaterial(baseMat, 'charcoal', true);
-      const solidWin = Raft3D.buildSolidSample(ITEM_MAP.window, 'white', false);
-      assert('래프트 페인트 및 매끈 마감(단단한 나무 + 통창 유리) 시스템 동작',
-        !!(whiteStd && whiteStd !== baseMat && charFast && charFast.isMeshLambertMaterial && solidWin && solidWin.children.length >= 5 && document.querySelectorAll('#paintBar .paint-dot').length === 6)
+      const tp1 = GlbManager.ensureTier3Manifest();
+      const tp2 = GlbManager.ensureTier3Manifest();
+      assert('래프트 페인트 및 공식 Tier 3(단단한 나무) 22종 로더 동작',
+        !!(whiteStd && whiteStd !== baseMat && charFast && charFast.isMeshLambertMaterial && Raft3D.SOLID_IDS.size === 22 && (tp1 === tp2 || location.protocol === 'file:') && document.querySelectorAll('#paintBar .paint-dot').length === 6)
       );
       }
     });
