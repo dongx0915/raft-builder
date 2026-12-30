@@ -1,7 +1,7 @@
 {
   "version": 2,
   "title": "진격의 거인 · 월 마리아 원형 삼중 방벽",
-  "nextUid": 319,
+  "nextUid": 342,
   "floors": [
     {
       "base": {
@@ -10581,6 +10581,114 @@
           "rot": 0,
           "paint": "white",
           "solid": true
+        },
+        "8,42": {
+          "id": "reinforced",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "8,43": {
+          "id": "reinforced",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "8,44": {
+          "id": "reinforced",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "9,42": {
+          "id": "reinforced",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "9,43": {
+          "id": "foundation",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "9,44": {
+          "id": "reinforced",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "10,42": {
+          "id": "reinforced",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "10,43": {
+          "id": "reinforced",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "10,44": {
+          "id": "reinforced",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "14,42": {
+          "id": "reinforced",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "14,43": {
+          "id": "reinforced",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "14,44": {
+          "id": "reinforced",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "15,42": {
+          "id": "reinforced",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "15,43": {
+          "id": "foundation",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "15,44": {
+          "id": "reinforced",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "16,42": {
+          "id": "reinforced",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "16,43": {
+          "id": "reinforced",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "16,44": {
+          "id": "reinforced",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
         }
       },
       "edge": {
@@ -13984,6 +14092,204 @@
           "rot": 1,
           "paint": "white",
           "solid": true
+        },
+        "8,42,0": {
+          "id": "wall",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "8,42,3": {
+          "id": "wall",
+          "rot": 3,
+          "paint": "red",
+          "solid": true
+        },
+        "8,43,3": {
+          "id": "wall",
+          "rot": 3,
+          "paint": "red",
+          "solid": true
+        },
+        "8,44,2": {
+          "id": "wall",
+          "rot": 2,
+          "paint": "red",
+          "solid": true
+        },
+        "8,44,3": {
+          "id": "wall",
+          "rot": 3,
+          "paint": "red",
+          "solid": true
+        },
+        "9,42,0": {
+          "id": "wall",
+          "rot": 0,
+          "paint": "white",
+          "solid": true
+        },
+        "9,44,2": {
+          "id": "wall",
+          "rot": 2,
+          "paint": "red",
+          "solid": true
+        },
+        "10,42,0": {
+          "id": "wall",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "10,42,1": {
+          "id": "wall",
+          "rot": 1,
+          "paint": "red",
+          "solid": true
+        },
+        "10,43,1": {
+          "id": "wall",
+          "rot": 1,
+          "paint": "red",
+          "solid": true
+        },
+        "10,44,2": {
+          "id": "wall",
+          "rot": 2,
+          "paint": "red",
+          "solid": true
+        },
+        "10,44,1": {
+          "id": "wall",
+          "rot": 1,
+          "paint": "red",
+          "solid": true
+        },
+        "14,42,0": {
+          "id": "wall",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "14,42,3": {
+          "id": "wall",
+          "rot": 3,
+          "paint": "red",
+          "solid": true
+        },
+        "14,43,3": {
+          "id": "wall",
+          "rot": 3,
+          "paint": "red",
+          "solid": true
+        },
+        "14,44,2": {
+          "id": "wall",
+          "rot": 2,
+          "paint": "red",
+          "solid": true
+        },
+        "14,44,3": {
+          "id": "wall",
+          "rot": 3,
+          "paint": "red",
+          "solid": true
+        },
+        "15,42,0": {
+          "id": "wall",
+          "rot": 0,
+          "paint": "white",
+          "solid": true
+        },
+        "15,44,2": {
+          "id": "wall",
+          "rot": 2,
+          "paint": "red",
+          "solid": true
+        },
+        "16,42,0": {
+          "id": "wall",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "16,42,1": {
+          "id": "wall",
+          "rot": 1,
+          "paint": "red",
+          "solid": true
+        },
+        "16,43,1": {
+          "id": "wall",
+          "rot": 1,
+          "paint": "red",
+          "solid": true
+        },
+        "16,44,2": {
+          "id": "wall",
+          "rot": 2,
+          "paint": "red",
+          "solid": true
+        },
+        "16,44,1": {
+          "id": "wall",
+          "rot": 1,
+          "paint": "red",
+          "solid": true
+        },
+        "19,13,3": {
+          "id": "half_wall",
+          "rot": 3,
+          "paint": "white",
+          "solid": true
+        },
+        "19,14,3": {
+          "id": "half_wall",
+          "rot": 3,
+          "paint": "white",
+          "solid": true
+        },
+        "19,15,3": {
+          "id": "half_wall",
+          "rot": 3,
+          "paint": "white",
+          "solid": true
+        },
+        "-9,15,1": {
+          "id": "wall",
+          "rot": 1,
+          "paint": "red",
+          "solid": true
+        },
+        "-9,16,1": {
+          "id": "wall",
+          "rot": 1,
+          "paint": "white",
+          "solid": true
+        },
+        "-9,17,1": {
+          "id": "wall",
+          "rot": 1,
+          "paint": "red",
+          "solid": true
+        },
+        "-7,19,1": {
+          "id": "wall",
+          "rot": 1,
+          "paint": "red",
+          "solid": true
+        },
+        "-7,20,1": {
+          "id": "wall",
+          "rot": 1,
+          "paint": "white",
+          "solid": true
+        },
+        "-7,21,1": {
+          "id": "wall",
+          "rot": 1,
+          "paint": "red",
+          "solid": true
         }
       },
       "attach": {
@@ -15643,6 +15949,60 @@
           "rot": 0,
           "paint": "sand",
           "solid": true
+        },
+        "17,13": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "17,14": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "17,15": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "-9,15": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "-9,16": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "-9,17": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "-7,19": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "-7,20": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "-7,21": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
         }
       },
       "edge": {
@@ -17902,12 +18262,6 @@
           "paint": "white",
           "solid": true
         },
-        "18,14,1": {
-          "id": "wall",
-          "rot": 1,
-          "paint": "white",
-          "solid": true
-        },
         "7,16,2": {
           "id": "wall",
           "rot": 2,
@@ -18029,12 +18383,6 @@
           "solid": true
         },
         "17,8,1": {
-          "id": "wall",
-          "rot": 1,
-          "paint": "white",
-          "solid": true
-        },
-        "18,15,1": {
           "id": "wall",
           "rot": 1,
           "paint": "white",
@@ -18212,6 +18560,258 @@
           "id": "wall",
           "rot": 1,
           "paint": "white",
+          "solid": true
+        },
+        "8,42,0": {
+          "id": "wall",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "8,42,3": {
+          "id": "wall",
+          "rot": 3,
+          "paint": "red",
+          "solid": true
+        },
+        "8,43,3": {
+          "id": "wall",
+          "rot": 3,
+          "paint": "red",
+          "solid": true
+        },
+        "8,44,2": {
+          "id": "wall",
+          "rot": 2,
+          "paint": "red",
+          "solid": true
+        },
+        "8,44,3": {
+          "id": "wall",
+          "rot": 3,
+          "paint": "red",
+          "solid": true
+        },
+        "9,42,0": {
+          "id": "wall",
+          "rot": 0,
+          "paint": "white",
+          "solid": true
+        },
+        "9,44,2": {
+          "id": "wall",
+          "rot": 2,
+          "paint": "red",
+          "solid": true
+        },
+        "10,42,0": {
+          "id": "wall",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "10,42,1": {
+          "id": "wall",
+          "rot": 1,
+          "paint": "red",
+          "solid": true
+        },
+        "10,43,1": {
+          "id": "wall",
+          "rot": 1,
+          "paint": "red",
+          "solid": true
+        },
+        "10,44,2": {
+          "id": "wall",
+          "rot": 2,
+          "paint": "red",
+          "solid": true
+        },
+        "10,44,1": {
+          "id": "wall",
+          "rot": 1,
+          "paint": "red",
+          "solid": true
+        },
+        "14,42,0": {
+          "id": "wall",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "14,42,3": {
+          "id": "wall",
+          "rot": 3,
+          "paint": "red",
+          "solid": true
+        },
+        "14,43,3": {
+          "id": "wall",
+          "rot": 3,
+          "paint": "red",
+          "solid": true
+        },
+        "14,44,2": {
+          "id": "wall",
+          "rot": 2,
+          "paint": "red",
+          "solid": true
+        },
+        "14,44,3": {
+          "id": "wall",
+          "rot": 3,
+          "paint": "red",
+          "solid": true
+        },
+        "15,42,0": {
+          "id": "wall",
+          "rot": 0,
+          "paint": "white",
+          "solid": true
+        },
+        "15,44,2": {
+          "id": "wall",
+          "rot": 2,
+          "paint": "red",
+          "solid": true
+        },
+        "16,42,0": {
+          "id": "wall",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "16,42,1": {
+          "id": "wall",
+          "rot": 1,
+          "paint": "red",
+          "solid": true
+        },
+        "16,43,1": {
+          "id": "wall",
+          "rot": 1,
+          "paint": "red",
+          "solid": true
+        },
+        "16,44,2": {
+          "id": "wall",
+          "rot": 2,
+          "paint": "red",
+          "solid": true
+        },
+        "16,44,1": {
+          "id": "wall",
+          "rot": 1,
+          "paint": "red",
+          "solid": true
+        },
+        "18,13,1": {
+          "id": "half_wall",
+          "rot": 1,
+          "paint": "white",
+          "solid": true
+        },
+        "17,13,1": {
+          "id": "railing",
+          "rot": 1,
+          "paint": "white",
+          "solid": true
+        },
+        "16,13,1": {
+          "id": "wall",
+          "rot": 1,
+          "paint": "charcoal",
+          "solid": true
+        },
+        "17,14,1": {
+          "id": "railing",
+          "rot": 1,
+          "paint": "white",
+          "solid": true
+        },
+        "16,14,1": {
+          "id": "wall",
+          "rot": 1,
+          "paint": "charcoal",
+          "solid": true
+        },
+        "18,15,1": {
+          "id": "half_wall",
+          "rot": 1,
+          "paint": "white",
+          "solid": true
+        },
+        "17,15,1": {
+          "id": "railing",
+          "rot": 1,
+          "paint": "white",
+          "solid": true
+        },
+        "16,15,1": {
+          "id": "wall",
+          "rot": 1,
+          "paint": "charcoal",
+          "solid": true
+        },
+        "-8,15,1": {
+          "id": "half_wall",
+          "rot": 1,
+          "paint": "sand",
+          "solid": true
+        },
+        "-9,15,1": {
+          "id": "wall",
+          "rot": 1,
+          "paint": "red",
+          "solid": true
+        },
+        "-9,16,1": {
+          "id": "wall",
+          "rot": 1,
+          "paint": "white",
+          "solid": true
+        },
+        "-8,17,1": {
+          "id": "half_wall",
+          "rot": 1,
+          "paint": "sand",
+          "solid": true
+        },
+        "-9,17,1": {
+          "id": "wall",
+          "rot": 1,
+          "paint": "red",
+          "solid": true
+        },
+        "-6,19,1": {
+          "id": "half_wall",
+          "rot": 1,
+          "paint": "sand",
+          "solid": true
+        },
+        "-7,19,1": {
+          "id": "wall",
+          "rot": 1,
+          "paint": "red",
+          "solid": true
+        },
+        "-7,20,1": {
+          "id": "wall",
+          "rot": 1,
+          "paint": "white",
+          "solid": true
+        },
+        "-6,21,1": {
+          "id": "half_wall",
+          "rot": 1,
+          "paint": "sand",
+          "solid": true
+        },
+        "-7,21,1": {
+          "id": "wall",
+          "rot": 1,
+          "paint": "red",
           "solid": true
         }
       },
@@ -19294,6 +19894,60 @@
           "rot": 0,
           "paint": "sand",
           "solid": true
+        },
+        "17,13": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "17,14": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "17,15": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "-9,15": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "-9,16": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "-9,17": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "-7,19": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "-7,20": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "-7,21": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
         }
       },
       "edge": {
@@ -21833,12 +22487,6 @@
           "paint": "white",
           "solid": true
         },
-        "18,14,1": {
-          "id": "wall",
-          "rot": 1,
-          "paint": "white",
-          "solid": true
-        },
         "7,16,2": {
           "id": "wall",
           "rot": 2,
@@ -21989,13 +22637,6 @@
           "paint": "white",
           "solid": true
         },
-        "18,13,1": {
-          "id": "half_wall",
-          "rot": 1,
-          "paint": "charcoal",
-          "solid": true,
-          "upperHalf": true
-        },
         "14,6,0": {
           "id": "wall",
           "rot": 0,
@@ -22009,12 +22650,6 @@
           "solid": true
         },
         "17,8,1": {
-          "id": "wall",
-          "rot": 1,
-          "paint": "white",
-          "solid": true
-        },
-        "18,15,1": {
           "id": "wall",
           "rot": 1,
           "paint": "white",
@@ -22200,9 +22835,228 @@
           "rot": 1,
           "paint": "white",
           "solid": true
+        },
+        "8,42,0": {
+          "id": "wall",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "8,42,3": {
+          "id": "wall",
+          "rot": 3,
+          "paint": "red",
+          "solid": true
+        },
+        "8,43,3": {
+          "id": "wall",
+          "rot": 3,
+          "paint": "red",
+          "solid": true
+        },
+        "8,44,2": {
+          "id": "wall",
+          "rot": 2,
+          "paint": "red",
+          "solid": true
+        },
+        "8,44,3": {
+          "id": "wall",
+          "rot": 3,
+          "paint": "red",
+          "solid": true
+        },
+        "9,42,0": {
+          "id": "wall",
+          "rot": 0,
+          "paint": "white",
+          "solid": true
+        },
+        "9,44,2": {
+          "id": "wall",
+          "rot": 2,
+          "paint": "red",
+          "solid": true
+        },
+        "10,42,0": {
+          "id": "wall",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "10,42,1": {
+          "id": "wall",
+          "rot": 1,
+          "paint": "red",
+          "solid": true
+        },
+        "10,43,1": {
+          "id": "wall",
+          "rot": 1,
+          "paint": "red",
+          "solid": true
+        },
+        "10,44,2": {
+          "id": "wall",
+          "rot": 2,
+          "paint": "red",
+          "solid": true
+        },
+        "10,44,1": {
+          "id": "wall",
+          "rot": 1,
+          "paint": "red",
+          "solid": true
+        },
+        "14,42,0": {
+          "id": "wall",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "14,42,3": {
+          "id": "wall",
+          "rot": 3,
+          "paint": "red",
+          "solid": true
+        },
+        "14,43,3": {
+          "id": "wall",
+          "rot": 3,
+          "paint": "red",
+          "solid": true
+        },
+        "14,44,2": {
+          "id": "wall",
+          "rot": 2,
+          "paint": "red",
+          "solid": true
+        },
+        "14,44,3": {
+          "id": "wall",
+          "rot": 3,
+          "paint": "red",
+          "solid": true
+        },
+        "15,42,0": {
+          "id": "wall",
+          "rot": 0,
+          "paint": "white",
+          "solid": true
+        },
+        "15,44,2": {
+          "id": "wall",
+          "rot": 2,
+          "paint": "red",
+          "solid": true
+        },
+        "16,42,0": {
+          "id": "wall",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "16,42,1": {
+          "id": "wall",
+          "rot": 1,
+          "paint": "red",
+          "solid": true
+        },
+        "16,43,1": {
+          "id": "wall",
+          "rot": 1,
+          "paint": "red",
+          "solid": true
+        },
+        "16,44,2": {
+          "id": "wall",
+          "rot": 2,
+          "paint": "red",
+          "solid": true
+        },
+        "16,44,1": {
+          "id": "wall",
+          "rot": 1,
+          "paint": "red",
+          "solid": true
+        },
+        "17,13,1": {
+          "id": "window",
+          "rot": 1,
+          "paint": "red",
+          "solid": true
+        },
+        "16,13,1": {
+          "id": "wall",
+          "rot": 1,
+          "paint": "white",
+          "solid": true
+        },
+        "17,14,1": {
+          "id": "wall",
+          "rot": 1,
+          "paint": "red",
+          "solid": true
+        },
+        "17,15,1": {
+          "id": "window",
+          "rot": 1,
+          "paint": "red",
+          "solid": true
+        },
+        "16,15,1": {
+          "id": "wall",
+          "rot": 1,
+          "paint": "white",
+          "solid": true
+        },
+        "-9,15,1": {
+          "id": "wall",
+          "rot": 1,
+          "paint": "red",
+          "solid": true
+        },
+        "-9,16,1": {
+          "id": "wall",
+          "rot": 1,
+          "paint": "white",
+          "solid": true
+        },
+        "-9,17,1": {
+          "id": "wall",
+          "rot": 1,
+          "paint": "red",
+          "solid": true
+        },
+        "-7,19,1": {
+          "id": "wall",
+          "rot": 1,
+          "paint": "red",
+          "solid": true
+        },
+        "-7,20,1": {
+          "id": "wall",
+          "rot": 1,
+          "paint": "white",
+          "solid": true
+        },
+        "-7,21,1": {
+          "id": "wall",
+          "rot": 1,
+          "paint": "red",
+          "solid": true
         }
       },
-      "attach": {},
+      "attach": {
+        "16,13,1": {
+          "id": "lantern",
+          "rot": 1
+        },
+        "16,15,1": {
+          "id": "lantern",
+          "rot": 1
+        }
+      },
       "pillar": {
         "10,10": {
           "id": "pillar",
@@ -22226,6 +23080,24 @@
           "id": "pillar",
           "rot": 0,
           "paint": "sand",
+          "solid": true
+        },
+        "17,13": {
+          "id": "pillar",
+          "rot": 0,
+          "paint": "charcoal",
+          "solid": true
+        },
+        "17,14": {
+          "id": "pillar",
+          "rot": 0,
+          "paint": "white",
+          "solid": true
+        },
+        "17,15": {
+          "id": "pillar",
+          "rot": 0,
+          "paint": "charcoal",
           "solid": true
         }
       },
@@ -22452,6 +23324,222 @@
           "rot": 0,
           "paint": "sand",
           "solid": true
+        },
+        "8,42": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "8,43": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "8,44": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "9,42": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "9,43": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "9,44": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "10,42": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "10,43": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "10,44": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "11,42": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "11,43": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "11,44": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "12,42": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "12,43": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "12,44": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "13,42": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "13,43": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "13,44": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "14,42": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "14,43": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "14,44": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "15,42": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "15,43": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "15,44": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "16,42": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "16,43": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "16,44": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "17,13": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "17,14": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "17,15": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "-9,15": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "-9,16": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "-9,17": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "-7,19": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "-7,20": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "-7,21": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
         }
       },
       "edge": {
@@ -24951,12 +26039,6 @@
           "paint": "white",
           "solid": true
         },
-        "18,14,1": {
-          "id": "wall",
-          "rot": 1,
-          "paint": "white",
-          "solid": true
-        },
         "7,16,2": {
           "id": "wall",
           "rot": 2,
@@ -25101,12 +26183,6 @@
           "paint": "white",
           "solid": true
         },
-        "18,13,1": {
-          "id": "wall",
-          "rot": 1,
-          "paint": "white",
-          "solid": true
-        },
         "14,6,0": {
           "id": "wall",
           "rot": 0,
@@ -25120,12 +26196,6 @@
           "solid": true
         },
         "17,8,1": {
-          "id": "wall",
-          "rot": 1,
-          "paint": "white",
-          "solid": true
-        },
-        "18,15,1": {
           "id": "wall",
           "rot": 1,
           "paint": "white",
@@ -25190,10 +26260,241 @@
           "rot": 3,
           "paint": "white",
           "solid": true
+        },
+        "8,42,0": {
+          "id": "wall",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "8,44,2": {
+          "id": "wall",
+          "rot": 2,
+          "paint": "red",
+          "solid": true
+        },
+        "9,42,0": {
+          "id": "wall",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "9,44,2": {
+          "id": "wall",
+          "rot": 2,
+          "paint": "red",
+          "solid": true
+        },
+        "10,42,0": {
+          "id": "wall",
+          "rot": 0,
+          "paint": "white",
+          "solid": true
+        },
+        "10,44,2": {
+          "id": "wall",
+          "rot": 2,
+          "paint": "red",
+          "solid": true
+        },
+        "11,42,0": {
+          "id": "wall",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "11,44,2": {
+          "id": "wall",
+          "rot": 2,
+          "paint": "red",
+          "solid": true
+        },
+        "12,42,0": {
+          "id": "wall",
+          "rot": 0,
+          "paint": "white",
+          "solid": true
+        },
+        "12,44,2": {
+          "id": "wall",
+          "rot": 2,
+          "paint": "white",
+          "solid": true
+        },
+        "13,42,0": {
+          "id": "wall",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "13,44,2": {
+          "id": "wall",
+          "rot": 2,
+          "paint": "red",
+          "solid": true
+        },
+        "14,42,0": {
+          "id": "wall",
+          "rot": 0,
+          "paint": "white",
+          "solid": true
+        },
+        "14,44,2": {
+          "id": "wall",
+          "rot": 2,
+          "paint": "red",
+          "solid": true
+        },
+        "15,42,0": {
+          "id": "wall",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "15,44,2": {
+          "id": "wall",
+          "rot": 2,
+          "paint": "red",
+          "solid": true
+        },
+        "16,42,0": {
+          "id": "wall",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "16,44,2": {
+          "id": "wall",
+          "rot": 2,
+          "paint": "red",
+          "solid": true
+        },
+        "8,42,3": {
+          "id": "wall",
+          "rot": 3,
+          "paint": "red",
+          "solid": true
+        },
+        "16,42,1": {
+          "id": "wall",
+          "rot": 1,
+          "paint": "red",
+          "solid": true
+        },
+        "8,43,3": {
+          "id": "wall",
+          "rot": 3,
+          "paint": "red",
+          "solid": true
+        },
+        "16,43,1": {
+          "id": "wall",
+          "rot": 1,
+          "paint": "red",
+          "solid": true
+        },
+        "8,44,3": {
+          "id": "wall",
+          "rot": 3,
+          "paint": "red",
+          "solid": true
+        },
+        "16,44,1": {
+          "id": "wall",
+          "rot": 1,
+          "paint": "red",
+          "solid": true
+        },
+        "18,13,1": {
+          "id": "half_wall",
+          "rot": 1,
+          "paint": "white",
+          "solid": true,
+          "upperHalf": true
+        },
+        "17,13,1": {
+          "id": "wall",
+          "rot": 1,
+          "paint": "red",
+          "solid": true
+        },
+        "17,14,1": {
+          "id": "wall",
+          "rot": 1,
+          "paint": "white",
+          "solid": true
+        },
+        "18,15,1": {
+          "id": "half_wall",
+          "rot": 1,
+          "paint": "white",
+          "solid": true,
+          "upperHalf": true
+        },
+        "17,15,1": {
+          "id": "wall",
+          "rot": 1,
+          "paint": "red",
+          "solid": true
+        },
+        "-9,15,1": {
+          "id": "wall",
+          "rot": 1,
+          "paint": "red",
+          "solid": true
+        },
+        "-9,16,1": {
+          "id": "railing",
+          "rot": 1,
+          "paint": "white",
+          "solid": true
+        },
+        "-9,17,1": {
+          "id": "wall",
+          "rot": 1,
+          "paint": "red",
+          "solid": true
+        },
+        "-7,19,1": {
+          "id": "wall",
+          "rot": 1,
+          "paint": "red",
+          "solid": true
+        },
+        "-7,20,1": {
+          "id": "railing",
+          "rot": 1,
+          "paint": "white",
+          "solid": true
+        },
+        "-7,21,1": {
+          "id": "wall",
+          "rot": 1,
+          "paint": "red",
+          "solid": true
         }
       },
       "attach": {},
-      "pillar": {},
+      "pillar": {
+        "9,42": {
+          "id": "pillar",
+          "rot": 0,
+          "paint": "white",
+          "solid": true
+        },
+        "12,42": {
+          "id": "pillar",
+          "rot": 0,
+          "paint": "white",
+          "solid": true
+        },
+        "15,42": {
+          "id": "pillar",
+          "rot": 0,
+          "paint": "white",
+          "solid": true
+        }
+      },
       "objects": [
         {
           "uid": 182,
@@ -26154,6 +27455,240 @@
           "id": "floor",
           "rot": 0,
           "paint": "sand",
+          "solid": true
+        },
+        "7,42": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "7,43": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "7,44": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "8,42": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "8,43": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "8,44": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "9,42": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "9,43": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "9,44": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "10,42": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "10,43": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "10,44": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "11,42": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "11,43": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "11,44": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "12,42": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "12,43": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "12,44": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "13,42": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "13,43": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "13,44": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "14,42": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "14,43": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "14,44": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "15,42": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "15,43": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "15,44": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "16,42": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "16,43": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "16,44": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "17,42": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "17,43": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "17,44": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "-9,15": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "-9,16": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "-9,17": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "-7,19": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "-7,20": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "-7,21": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "red",
           "solid": true
         }
       },
@@ -29805,6 +31340,262 @@
           "rot": 3,
           "paint": "charcoal",
           "solid": true
+        },
+        "7,42,0": {
+          "id": "wall",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "7,44,2": {
+          "id": "wall",
+          "rot": 2,
+          "paint": "red",
+          "solid": true
+        },
+        "8,42,0": {
+          "id": "wall",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "8,44,2": {
+          "id": "wall",
+          "rot": 2,
+          "paint": "red",
+          "solid": true
+        },
+        "9,42,0": {
+          "id": "wall",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "9,44,2": {
+          "id": "wall",
+          "rot": 2,
+          "paint": "red",
+          "solid": true
+        },
+        "10,42,0": {
+          "id": "wall",
+          "rot": 0,
+          "paint": "white",
+          "solid": true
+        },
+        "10,44,2": {
+          "id": "wall",
+          "rot": 2,
+          "paint": "red",
+          "solid": true
+        },
+        "11,42,0": {
+          "id": "wall",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "11,44,2": {
+          "id": "wall",
+          "rot": 2,
+          "paint": "red",
+          "solid": true
+        },
+        "12,42,0": {
+          "id": "wall",
+          "rot": 0,
+          "paint": "white",
+          "solid": true
+        },
+        "12,44,2": {
+          "id": "wall",
+          "rot": 2,
+          "paint": "white",
+          "solid": true
+        },
+        "13,42,0": {
+          "id": "wall",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "13,44,2": {
+          "id": "wall",
+          "rot": 2,
+          "paint": "red",
+          "solid": true
+        },
+        "14,42,0": {
+          "id": "wall",
+          "rot": 0,
+          "paint": "white",
+          "solid": true
+        },
+        "14,44,2": {
+          "id": "wall",
+          "rot": 2,
+          "paint": "red",
+          "solid": true
+        },
+        "15,42,0": {
+          "id": "wall",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "15,44,2": {
+          "id": "wall",
+          "rot": 2,
+          "paint": "red",
+          "solid": true
+        },
+        "16,42,0": {
+          "id": "wall",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "16,44,2": {
+          "id": "wall",
+          "rot": 2,
+          "paint": "red",
+          "solid": true
+        },
+        "17,42,0": {
+          "id": "wall",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "17,44,2": {
+          "id": "wall",
+          "rot": 2,
+          "paint": "red",
+          "solid": true
+        },
+        "7,42,3": {
+          "id": "wall",
+          "rot": 3,
+          "paint": "red",
+          "solid": true
+        },
+        "17,42,1": {
+          "id": "wall",
+          "rot": 1,
+          "paint": "red",
+          "solid": true
+        },
+        "7,43,3": {
+          "id": "wall",
+          "rot": 3,
+          "paint": "red",
+          "solid": true
+        },
+        "17,43,1": {
+          "id": "wall",
+          "rot": 1,
+          "paint": "red",
+          "solid": true
+        },
+        "7,44,3": {
+          "id": "wall",
+          "rot": 3,
+          "paint": "red",
+          "solid": true
+        },
+        "17,44,1": {
+          "id": "wall",
+          "rot": 1,
+          "paint": "red",
+          "solid": true
+        },
+        "-8,15,1": {
+          "id": "half_wall",
+          "rot": 1,
+          "paint": "sand",
+          "solid": true,
+          "upperHalf": true
+        },
+        "-9,15,1": {
+          "id": "window",
+          "rot": 1,
+          "paint": "red",
+          "solid": true
+        },
+        "-10,15,1": {
+          "id": "wall",
+          "rot": 1,
+          "paint": "white",
+          "solid": true
+        },
+        "-9,16,1": {
+          "id": "wall",
+          "rot": 1,
+          "paint": "red",
+          "solid": true
+        },
+        "-8,17,1": {
+          "id": "half_wall",
+          "rot": 1,
+          "paint": "sand",
+          "solid": true,
+          "upperHalf": true
+        },
+        "-9,17,1": {
+          "id": "window",
+          "rot": 1,
+          "paint": "red",
+          "solid": true
+        },
+        "-10,17,1": {
+          "id": "wall",
+          "rot": 1,
+          "paint": "white",
+          "solid": true
+        },
+        "-6,19,1": {
+          "id": "half_wall",
+          "rot": 1,
+          "paint": "sand",
+          "solid": true,
+          "upperHalf": true
+        },
+        "-7,19,1": {
+          "id": "window",
+          "rot": 1,
+          "paint": "red",
+          "solid": true
+        },
+        "-8,19,1": {
+          "id": "wall",
+          "rot": 1,
+          "paint": "white",
+          "solid": true
+        },
+        "-7,20,1": {
+          "id": "wall",
+          "rot": 1,
+          "paint": "red",
+          "solid": true
+        },
+        "-6,21,1": {
+          "id": "half_wall",
+          "rot": 1,
+          "paint": "sand",
+          "solid": true,
+          "upperHalf": true
+        },
+        "-7,21,1": {
+          "id": "window",
+          "rot": 1,
+          "paint": "red",
+          "solid": true
+        },
+        "-8,21,1": {
+          "id": "wall",
+          "rot": 1,
+          "paint": "white",
+          "solid": true
         }
       },
       "attach": {
@@ -29839,9 +31630,80 @@
         "6,12,3": {
           "id": "lantern",
           "rot": 3
+        },
+        "-10,15,1": {
+          "id": "lantern",
+          "rot": 1
+        },
+        "-10,17,1": {
+          "id": "lantern",
+          "rot": 1
+        },
+        "-8,19,1": {
+          "id": "lantern",
+          "rot": 1
+        },
+        "-8,21,1": {
+          "id": "lantern",
+          "rot": 1
         }
       },
-      "pillar": {},
+      "pillar": {
+        "9,42": {
+          "id": "pillar",
+          "rot": 0,
+          "paint": "white",
+          "solid": true
+        },
+        "12,42": {
+          "id": "pillar",
+          "rot": 0,
+          "paint": "white",
+          "solid": true
+        },
+        "15,42": {
+          "id": "pillar",
+          "rot": 0,
+          "paint": "white",
+          "solid": true
+        },
+        "-9,15": {
+          "id": "pillar",
+          "rot": 0,
+          "paint": "charcoal",
+          "solid": true
+        },
+        "-9,16": {
+          "id": "pillar",
+          "rot": 0,
+          "paint": "white",
+          "solid": true
+        },
+        "-9,17": {
+          "id": "pillar",
+          "rot": 0,
+          "paint": "charcoal",
+          "solid": true
+        },
+        "-7,19": {
+          "id": "pillar",
+          "rot": 0,
+          "paint": "charcoal",
+          "solid": true
+        },
+        "-7,20": {
+          "id": "pillar",
+          "rot": 0,
+          "paint": "white",
+          "solid": true
+        },
+        "-7,21": {
+          "id": "pillar",
+          "rot": 0,
+          "paint": "charcoal",
+          "solid": true
+        }
+      },
       "objects": [
         {
           "uid": 300,
@@ -31045,6 +32907,378 @@
           "solid": true
         },
         "8,34": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "sand",
+          "solid": true
+        },
+        "6,42": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "6,43": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "6,44": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "7,42": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "7,43": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "7,44": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "8,42": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "8,43": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "8,44": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "9,42": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "9,43": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "9,44": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "10,42": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "10,43": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "10,44": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "11,42": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "11,43": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "11,44": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "12,42": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "12,43": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "12,44": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "13,42": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "13,43": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "13,44": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "14,42": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "14,43": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "14,44": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "15,42": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "15,43": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "15,44": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "16,42": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "16,43": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "16,44": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "17,42": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "17,43": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "17,44": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "18,42": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "18,43": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "18,44": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "6,40": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "6,41": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "7,40": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "7,41": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "8,40": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "8,41": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "16,40": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "16,41": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "17,40": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "17,41": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "18,40": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "18,41": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "-9,15": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "sand",
+          "solid": true
+        },
+        "-8,15": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "sand",
+          "solid": true
+        },
+        "-9,16": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "sand",
+          "solid": true
+        },
+        "-8,16": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "sand",
+          "solid": true
+        },
+        "-8,17": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "sand",
+          "solid": true
+        },
+        "-7,19": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "sand",
+          "solid": true
+        },
+        "-6,19": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "sand",
+          "solid": true
+        },
+        "-7,20": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "sand",
+          "solid": true
+        },
+        "-6,20": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "sand",
+          "solid": true
+        },
+        "-7,21": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "sand",
+          "solid": true
+        },
+        "-6,21": {
           "id": "floor",
           "rot": 0,
           "paint": "sand",
@@ -34507,6 +36741,300 @@
           "rot": 0,
           "paint": "charcoal",
           "solid": true
+        },
+        "6,42,0": {
+          "id": "wall",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "6,44,2": {
+          "id": "wall",
+          "rot": 2,
+          "paint": "red",
+          "solid": true
+        },
+        "7,42,0": {
+          "id": "wall",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "7,44,2": {
+          "id": "wall",
+          "rot": 2,
+          "paint": "red",
+          "solid": true
+        },
+        "8,42,0": {
+          "id": "wall",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "8,44,2": {
+          "id": "wall",
+          "rot": 2,
+          "paint": "red",
+          "solid": true
+        },
+        "9,42,0": {
+          "id": "wall",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "9,44,2": {
+          "id": "wall",
+          "rot": 2,
+          "paint": "red",
+          "solid": true
+        },
+        "10,42,0": {
+          "id": "wall",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "10,44,2": {
+          "id": "wall",
+          "rot": 2,
+          "paint": "red",
+          "solid": true
+        },
+        "11,42,0": {
+          "id": "wall",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "11,44,2": {
+          "id": "wall",
+          "rot": 2,
+          "paint": "red",
+          "solid": true
+        },
+        "12,42,0": {
+          "id": "wall",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "12,44,2": {
+          "id": "wall",
+          "rot": 2,
+          "paint": "white",
+          "solid": true
+        },
+        "13,42,0": {
+          "id": "wall",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "13,44,2": {
+          "id": "wall",
+          "rot": 2,
+          "paint": "red",
+          "solid": true
+        },
+        "14,42,0": {
+          "id": "wall",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "14,44,2": {
+          "id": "wall",
+          "rot": 2,
+          "paint": "red",
+          "solid": true
+        },
+        "15,42,0": {
+          "id": "wall",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "15,44,2": {
+          "id": "wall",
+          "rot": 2,
+          "paint": "red",
+          "solid": true
+        },
+        "16,42,0": {
+          "id": "wall",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "16,44,2": {
+          "id": "wall",
+          "rot": 2,
+          "paint": "red",
+          "solid": true
+        },
+        "17,42,0": {
+          "id": "wall",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "17,44,2": {
+          "id": "wall",
+          "rot": 2,
+          "paint": "red",
+          "solid": true
+        },
+        "18,42,0": {
+          "id": "wall",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "18,44,2": {
+          "id": "wall",
+          "rot": 2,
+          "paint": "red",
+          "solid": true
+        },
+        "6,42,3": {
+          "id": "wall",
+          "rot": 3,
+          "paint": "red",
+          "solid": true
+        },
+        "18,42,1": {
+          "id": "wall",
+          "rot": 1,
+          "paint": "red",
+          "solid": true
+        },
+        "6,43,3": {
+          "id": "wall",
+          "rot": 3,
+          "paint": "red",
+          "solid": true
+        },
+        "18,43,1": {
+          "id": "wall",
+          "rot": 1,
+          "paint": "red",
+          "solid": true
+        },
+        "6,44,3": {
+          "id": "wall",
+          "rot": 3,
+          "paint": "red",
+          "solid": true
+        },
+        "18,44,1": {
+          "id": "wall",
+          "rot": 1,
+          "paint": "red",
+          "solid": true
+        },
+        "6,41,3": {
+          "id": "wall",
+          "rot": 3,
+          "paint": "red",
+          "solid": true
+        },
+        "8,41,1": {
+          "id": "wall",
+          "rot": 1,
+          "paint": "red",
+          "solid": true
+        },
+        "6,40,0": {
+          "id": "wall",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "6,39,2": {
+          "id": "half_wall",
+          "rot": 2,
+          "paint": "red",
+          "solid": true,
+          "upperHalf": true
+        },
+        "7,40,0": {
+          "id": "wall",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "7,39,2": {
+          "id": "half_wall",
+          "rot": 2,
+          "paint": "red",
+          "solid": true,
+          "upperHalf": true
+        },
+        "8,40,0": {
+          "id": "wall",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "8,39,2": {
+          "id": "half_wall",
+          "rot": 2,
+          "paint": "red",
+          "solid": true,
+          "upperHalf": true
+        },
+        "16,41,3": {
+          "id": "wall",
+          "rot": 3,
+          "paint": "red",
+          "solid": true
+        },
+        "18,41,1": {
+          "id": "wall",
+          "rot": 1,
+          "paint": "red",
+          "solid": true
+        },
+        "16,40,0": {
+          "id": "wall",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "16,39,2": {
+          "id": "half_wall",
+          "rot": 2,
+          "paint": "red",
+          "solid": true,
+          "upperHalf": true
+        },
+        "17,40,0": {
+          "id": "wall",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "17,39,2": {
+          "id": "half_wall",
+          "rot": 2,
+          "paint": "red",
+          "solid": true,
+          "upperHalf": true
+        },
+        "18,40,0": {
+          "id": "wall",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "18,39,2": {
+          "id": "half_wall",
+          "rot": 2,
+          "paint": "red",
+          "solid": true,
+          "upperHalf": true
         }
       },
       "attach": {
@@ -34543,8 +37071,1385 @@
           "rot": 0
         }
       },
-      "pillar": {},
+      "pillar": {
+        "9,42": {
+          "id": "pillar",
+          "rot": 0,
+          "paint": "white",
+          "solid": true
+        },
+        "12,42": {
+          "id": "pillar",
+          "rot": 0,
+          "paint": "white",
+          "solid": true
+        },
+        "15,42": {
+          "id": "pillar",
+          "rot": 0,
+          "paint": "white",
+          "solid": true
+        },
+        "6,40": {
+          "id": "pillar",
+          "rot": 0,
+          "paint": "white",
+          "solid": true
+        },
+        "7,40": {
+          "id": "pillar",
+          "rot": 0,
+          "paint": "white",
+          "solid": true
+        },
+        "8,40": {
+          "id": "pillar",
+          "rot": 0,
+          "paint": "white",
+          "solid": true
+        },
+        "16,40": {
+          "id": "pillar",
+          "rot": 0,
+          "paint": "white",
+          "solid": true
+        },
+        "17,40": {
+          "id": "pillar",
+          "rot": 0,
+          "paint": "white",
+          "solid": true
+        },
+        "18,40": {
+          "id": "pillar",
+          "rot": 0,
+          "paint": "white",
+          "solid": true
+        }
+      },
       "objects": [],
+      "occ": {}
+    },
+    {
+      "base": {
+        "6,42": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "6,43": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "6,44": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "7,42": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "7,43": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "7,44": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "8,42": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "8,43": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "8,44": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "9,42": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "9,43": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "9,44": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "10,42": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "10,43": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "10,44": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "11,42": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "11,43": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "11,44": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "12,42": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "12,43": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "12,44": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "13,42": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "13,43": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "13,44": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "14,42": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "14,43": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "14,44": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "15,42": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "15,43": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "15,44": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "16,42": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "16,43": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "16,44": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "17,42": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "17,43": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "17,44": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "18,42": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "18,43": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "18,44": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "6,40": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "6,41": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "7,40": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "7,41": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "8,40": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "8,41": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "16,40": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "16,41": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "17,40": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "17,41": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "18,40": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "18,41": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        }
+      },
+      "edge": {
+        "6,40,0": {
+          "id": "half_wall",
+          "rot": 0,
+          "paint": "white",
+          "solid": true
+        },
+        "7,40,0": {
+          "id": "half_wall",
+          "rot": 0,
+          "paint": "white",
+          "solid": true
+        },
+        "8,40,0": {
+          "id": "half_wall",
+          "rot": 0,
+          "paint": "white",
+          "solid": true
+        },
+        "16,40,0": {
+          "id": "half_wall",
+          "rot": 0,
+          "paint": "white",
+          "solid": true
+        },
+        "17,40,0": {
+          "id": "half_wall",
+          "rot": 0,
+          "paint": "white",
+          "solid": true
+        },
+        "18,40,0": {
+          "id": "half_wall",
+          "rot": 0,
+          "paint": "white",
+          "solid": true
+        },
+        "11,42,0": {
+          "id": "wall",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "11,43,2": {
+          "id": "wall",
+          "rot": 2,
+          "paint": "red",
+          "solid": true
+        },
+        "12,42,0": {
+          "id": "wall",
+          "rot": 0,
+          "paint": "white",
+          "solid": true
+        },
+        "12,43,2": {
+          "id": "wall",
+          "rot": 2,
+          "paint": "white",
+          "solid": true
+        },
+        "13,42,0": {
+          "id": "wall",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "13,43,2": {
+          "id": "wall",
+          "rot": 2,
+          "paint": "red",
+          "solid": true
+        },
+        "11,42,3": {
+          "id": "wall",
+          "rot": 3,
+          "paint": "red",
+          "solid": true
+        },
+        "13,42,1": {
+          "id": "wall",
+          "rot": 1,
+          "paint": "red",
+          "solid": true
+        },
+        "11,43,3": {
+          "id": "wall",
+          "rot": 3,
+          "paint": "red",
+          "solid": true
+        },
+        "13,43,1": {
+          "id": "wall",
+          "rot": 1,
+          "paint": "red",
+          "solid": true
+        }
+      },
+      "attach": {},
+      "pillar": {
+        "11,42": {
+          "id": "pillar",
+          "rot": 0,
+          "paint": "white",
+          "solid": true
+        },
+        "12,42": {
+          "id": "pillar",
+          "rot": 0,
+          "paint": "white",
+          "solid": true
+        },
+        "13,42": {
+          "id": "pillar",
+          "rot": 0,
+          "paint": "white",
+          "solid": true
+        }
+      },
+      "objects": [
+        {
+          "uid": 319,
+          "id": "roof",
+          "x": 6,
+          "y": 42,
+          "rot": 1,
+          "paint": "red",
+          "solid": true
+        },
+        {
+          "uid": 320,
+          "id": "roof",
+          "x": 18,
+          "y": 42,
+          "rot": 3,
+          "paint": "red",
+          "solid": true
+        },
+        {
+          "uid": 321,
+          "id": "roof",
+          "x": 6,
+          "y": 43,
+          "rot": 1,
+          "paint": "red",
+          "solid": true
+        },
+        {
+          "uid": 322,
+          "id": "roof",
+          "x": 18,
+          "y": 43,
+          "rot": 3,
+          "paint": "red",
+          "solid": true
+        },
+        {
+          "uid": 323,
+          "id": "roof",
+          "x": 6,
+          "y": 44,
+          "rot": 1,
+          "paint": "red",
+          "solid": true
+        },
+        {
+          "uid": 324,
+          "id": "roof",
+          "x": 18,
+          "y": 44,
+          "rot": 3,
+          "paint": "red",
+          "solid": true
+        },
+        {
+          "uid": 340,
+          "id": "sail",
+          "x": 7,
+          "y": 44,
+          "rot": 2,
+          "paint": "white"
+        },
+        {
+          "uid": 341,
+          "id": "sail",
+          "x": 17,
+          "y": 44,
+          "rot": 2,
+          "paint": "white"
+        }
+      ],
+      "occ": {}
+    },
+    {
+      "base": {
+        "10,41": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "10,42": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "10,43": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "11,41": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "charcoal",
+          "solid": true
+        },
+        "11,42": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "11,43": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "12,41": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "charcoal",
+          "solid": true
+        },
+        "12,42": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "12,43": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "13,41": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "charcoal",
+          "solid": true
+        },
+        "13,42": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "13,43": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "14,41": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "14,42": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "14,43": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        }
+      },
+      "edge": {
+        "10,43,2": {
+          "id": "wall",
+          "rot": 2,
+          "paint": "red",
+          "solid": true
+        },
+        "11,43,2": {
+          "id": "wall",
+          "rot": 2,
+          "paint": "red",
+          "solid": true
+        },
+        "12,43,2": {
+          "id": "wall",
+          "rot": 2,
+          "paint": "white",
+          "solid": true
+        },
+        "13,43,2": {
+          "id": "wall",
+          "rot": 2,
+          "paint": "red",
+          "solid": true
+        },
+        "14,43,2": {
+          "id": "wall",
+          "rot": 2,
+          "paint": "red",
+          "solid": true
+        },
+        "10,41,3": {
+          "id": "wall",
+          "rot": 3,
+          "paint": "red",
+          "solid": true
+        },
+        "14,41,1": {
+          "id": "wall",
+          "rot": 1,
+          "paint": "red",
+          "solid": true
+        },
+        "10,42,3": {
+          "id": "wall",
+          "rot": 3,
+          "paint": "white",
+          "solid": true
+        },
+        "14,42,1": {
+          "id": "wall",
+          "rot": 1,
+          "paint": "white",
+          "solid": true
+        },
+        "10,43,3": {
+          "id": "wall",
+          "rot": 3,
+          "paint": "red",
+          "solid": true
+        },
+        "14,43,1": {
+          "id": "wall",
+          "rot": 1,
+          "paint": "red",
+          "solid": true
+        },
+        "10,41,0": {
+          "id": "wall",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "14,41,0": {
+          "id": "wall",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "11,42,0": {
+          "id": "wall",
+          "rot": 0,
+          "paint": "charcoal",
+          "solid": true
+        },
+        "11,41,0": {
+          "id": "half_wall",
+          "rot": 0,
+          "paint": "white",
+          "solid": true,
+          "upperHalf": true
+        },
+        "12,42,0": {
+          "id": "wall",
+          "rot": 0,
+          "paint": "charcoal",
+          "solid": true
+        },
+        "12,41,0": {
+          "id": "half_wall",
+          "rot": 0,
+          "paint": "white",
+          "solid": true,
+          "upperHalf": true
+        },
+        "13,42,0": {
+          "id": "wall",
+          "rot": 0,
+          "paint": "charcoal",
+          "solid": true
+        },
+        "13,41,0": {
+          "id": "half_wall",
+          "rot": 0,
+          "paint": "white",
+          "solid": true,
+          "upperHalf": true
+        }
+      },
+      "attach": {},
+      "pillar": {
+        "11,41": {
+          "id": "pillar",
+          "rot": 0,
+          "paint": "white",
+          "solid": true
+        },
+        "12,41": {
+          "id": "pillar",
+          "rot": 0,
+          "paint": "white",
+          "solid": true
+        },
+        "13,41": {
+          "id": "pillar",
+          "rot": 0,
+          "paint": "white",
+          "solid": true
+        }
+      },
+      "objects": [],
+      "occ": {}
+    },
+    {
+      "base": {
+        "10,41": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "10,42": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "10,43": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "11,41": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "11,42": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "11,43": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "12,41": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "12,42": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "12,43": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "13,41": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "13,42": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "13,43": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "14,41": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "14,42": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "14,43": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        }
+      },
+      "edge": {
+        "10,43,2": {
+          "id": "wall",
+          "rot": 2,
+          "paint": "red",
+          "solid": true
+        },
+        "11,43,2": {
+          "id": "wall",
+          "rot": 2,
+          "paint": "red",
+          "solid": true
+        },
+        "12,43,2": {
+          "id": "wall",
+          "rot": 2,
+          "paint": "white",
+          "solid": true
+        },
+        "13,43,2": {
+          "id": "wall",
+          "rot": 2,
+          "paint": "red",
+          "solid": true
+        },
+        "14,43,2": {
+          "id": "wall",
+          "rot": 2,
+          "paint": "red",
+          "solid": true
+        },
+        "10,41,3": {
+          "id": "wall",
+          "rot": 3,
+          "paint": "red",
+          "solid": true
+        },
+        "14,41,1": {
+          "id": "wall",
+          "rot": 1,
+          "paint": "red",
+          "solid": true
+        },
+        "10,42,3": {
+          "id": "wall",
+          "rot": 3,
+          "paint": "red",
+          "solid": true
+        },
+        "14,42,1": {
+          "id": "wall",
+          "rot": 1,
+          "paint": "red",
+          "solid": true
+        },
+        "10,43,3": {
+          "id": "wall",
+          "rot": 3,
+          "paint": "red",
+          "solid": true
+        },
+        "14,43,1": {
+          "id": "wall",
+          "rot": 1,
+          "paint": "red",
+          "solid": true
+        },
+        "10,41,0": {
+          "id": "wall",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "14,41,0": {
+          "id": "wall",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "12,42,0": {
+          "id": "wall",
+          "rot": 0,
+          "paint": "charcoal",
+          "solid": true
+        },
+        "12,41,0": {
+          "id": "half_wall",
+          "rot": 0,
+          "paint": "white",
+          "solid": true,
+          "upperHalf": true
+        },
+        "11,41,0": {
+          "id": "window",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "11,42,0": {
+          "id": "wall",
+          "rot": 0,
+          "paint": "white",
+          "solid": true
+        },
+        "13,41,0": {
+          "id": "window",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "13,42,0": {
+          "id": "wall",
+          "rot": 0,
+          "paint": "white",
+          "solid": true
+        }
+      },
+      "attach": {
+        "11,42,0": {
+          "id": "lantern",
+          "rot": 0
+        },
+        "13,42,0": {
+          "id": "lantern",
+          "rot": 0
+        }
+      },
+      "pillar": {
+        "11,41": {
+          "id": "pillar",
+          "rot": 0,
+          "paint": "charcoal",
+          "solid": true
+        },
+        "13,41": {
+          "id": "pillar",
+          "rot": 0,
+          "paint": "charcoal",
+          "solid": true
+        }
+      },
+      "objects": [],
+      "occ": {}
+    },
+    {
+      "base": {
+        "10,41": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "10,42": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "10,43": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "11,41": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "11,42": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "11,43": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "12,41": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "12,42": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "12,43": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "13,41": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "13,42": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "13,43": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "14,41": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "14,42": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "14,43": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        }
+      },
+      "edge": {
+        "10,43,2": {
+          "id": "half_wall",
+          "rot": 2,
+          "paint": "red",
+          "solid": true
+        },
+        "11,43,2": {
+          "id": "half_wall",
+          "rot": 2,
+          "paint": "red",
+          "solid": true
+        },
+        "12,43,2": {
+          "id": "half_wall",
+          "rot": 2,
+          "paint": "red",
+          "solid": true
+        },
+        "13,43,2": {
+          "id": "half_wall",
+          "rot": 2,
+          "paint": "red",
+          "solid": true
+        },
+        "14,43,2": {
+          "id": "half_wall",
+          "rot": 2,
+          "paint": "red",
+          "solid": true
+        },
+        "10,41,3": {
+          "id": "half_wall",
+          "rot": 3,
+          "paint": "red",
+          "solid": true
+        },
+        "14,41,1": {
+          "id": "half_wall",
+          "rot": 1,
+          "paint": "red",
+          "solid": true
+        },
+        "10,42,3": {
+          "id": "half_wall",
+          "rot": 3,
+          "paint": "red",
+          "solid": true
+        },
+        "14,42,1": {
+          "id": "half_wall",
+          "rot": 1,
+          "paint": "red",
+          "solid": true
+        },
+        "10,43,3": {
+          "id": "half_wall",
+          "rot": 3,
+          "paint": "red",
+          "solid": true
+        },
+        "14,43,1": {
+          "id": "half_wall",
+          "rot": 1,
+          "paint": "red",
+          "solid": true
+        },
+        "10,41,0": {
+          "id": "half_wall",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "11,41,0": {
+          "id": "half_wall",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "12,41,0": {
+          "id": "half_wall",
+          "rot": 0,
+          "paint": "white",
+          "solid": true
+        },
+        "13,41,0": {
+          "id": "half_wall",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        },
+        "14,41,0": {
+          "id": "half_wall",
+          "rot": 0,
+          "paint": "red",
+          "solid": true
+        }
+      },
+      "attach": {},
+      "pillar": {},
+      "objects": [
+        {
+          "uid": 325,
+          "id": "roof_corner",
+          "x": 14,
+          "y": 43,
+          "rot": 0,
+          "paint": "red",
+          "solid": true,
+          "fy": 0.8
+        },
+        {
+          "uid": 326,
+          "id": "roof_corner",
+          "x": 10,
+          "y": 43,
+          "rot": 1,
+          "paint": "red",
+          "solid": true,
+          "fy": 0.8
+        },
+        {
+          "uid": 327,
+          "id": "roof_corner",
+          "x": 10,
+          "y": 41,
+          "rot": 2,
+          "paint": "red",
+          "solid": true,
+          "fy": 0.8
+        },
+        {
+          "uid": 328,
+          "id": "roof_corner",
+          "x": 14,
+          "y": 41,
+          "rot": 3,
+          "paint": "red",
+          "solid": true,
+          "fy": 0.8
+        },
+        {
+          "uid": 329,
+          "id": "roof",
+          "x": 11,
+          "y": 43,
+          "rot": 0,
+          "paint": "red",
+          "solid": true,
+          "fy": 0.8
+        },
+        {
+          "uid": 330,
+          "id": "roof",
+          "x": 11,
+          "y": 41,
+          "rot": 2,
+          "paint": "red",
+          "solid": true,
+          "fy": 0.8
+        },
+        {
+          "uid": 331,
+          "id": "roof",
+          "x": 12,
+          "y": 43,
+          "rot": 0,
+          "paint": "red",
+          "solid": true,
+          "fy": 0.8
+        },
+        {
+          "uid": 332,
+          "id": "roof",
+          "x": 12,
+          "y": 41,
+          "rot": 2,
+          "paint": "red",
+          "solid": true,
+          "fy": 0.8
+        },
+        {
+          "uid": 333,
+          "id": "roof",
+          "x": 13,
+          "y": 43,
+          "rot": 0,
+          "paint": "red",
+          "solid": true,
+          "fy": 0.8
+        },
+        {
+          "uid": 334,
+          "id": "roof",
+          "x": 13,
+          "y": 41,
+          "rot": 2,
+          "paint": "red",
+          "solid": true,
+          "fy": 0.8
+        },
+        {
+          "uid": 335,
+          "id": "roof",
+          "x": 10,
+          "y": 42,
+          "rot": 1,
+          "paint": "red",
+          "solid": true,
+          "fy": 0.8
+        },
+        {
+          "uid": 336,
+          "id": "roof",
+          "x": 14,
+          "y": 42,
+          "rot": 3,
+          "paint": "red",
+          "solid": true,
+          "fy": 0.8
+        },
+        {
+          "uid": 337,
+          "id": "roof_pyramid",
+          "x": 11,
+          "y": 42,
+          "rot": 0,
+          "paint": "red",
+          "solid": true,
+          "fy": 0.8
+        },
+        {
+          "uid": 338,
+          "id": "roof_pyramid",
+          "x": 12,
+          "y": 42,
+          "rot": 0,
+          "paint": "red",
+          "solid": true,
+          "fy": 0.8
+        },
+        {
+          "uid": 339,
+          "id": "roof_pyramid",
+          "x": 13,
+          "y": 42,
+          "rot": 0,
+          "paint": "red",
+          "solid": true,
+          "fy": 0.8
+        }
+      ],
       "occ": {}
     }
   ]

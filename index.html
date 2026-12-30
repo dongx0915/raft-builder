@@ -1185,8 +1185,8 @@
         <button class="btn sm" onclick="Raft3D.resetCamera()">초기화</button>
         <div class="bar-sep"></div>
         <div class="slicer-wrap">
-          <span>표시 <b id="lblMaxFloor">6F</b></span>
-          <input type="range" id="maxFloorSlider" min="1" max="6" value="6" oninput="setMaxVisibleFloor(this.value)" />
+          <span>표시 <b id="lblMaxFloor">10F</b></span>
+          <input type="range" id="maxFloorSlider" min="1" max="10" value="10" oninput="setMaxVisibleFloor(this.value)" />
         </div>
         <div class="bar-sep"></div>
         <span id="snapFloorBadge" style="font-size:11.5px;font-weight:500;color:var(--fg-body);padding:0 8px;white-space:nowrap;">자동 적층</span>
@@ -1598,7 +1598,7 @@ const BUILD_MIN = -32;  // 44 tiles West/North from origin
 const BUILD_MAX = 56;   // 44 tiles East/South from origin
 const GRID_SIZE = BUILD_MAX - BUILD_MIN; // 88x88 = 7,744 buildable tiles!
 const FLOOR_H = 1.6;
-const MAX_FLOORS = 6; // 0..5 (displayed as 1F..6F)
+const MAX_FLOORS = 10; // 0..9 (displayed as 1F..10F)
 
 const MATS = {
   plank: '판자', plastic: '플라스틱', palm: '야자잎', scrap: '고철', nail: '못', rope: '로프',
@@ -1982,7 +1982,7 @@ const RaftCore = {
   calcBOM(floors, scope, curFloor) {
     const mats = {};
     let total = 0;
-    const list = scope === 'current' ? [curFloor] : [0,1,2,3,4,5];
+    const list = scope === 'current' ? [curFloor] : Array.from({ length: MAX_FLOORS }, (_, i) => i);
     const addCost = (id) => {
       const it = ITEM_MAP[id]; if (!it) return;
       total++;
@@ -2102,7 +2102,7 @@ const state = {
   viewMode: '3d',
   tool: 'place',
   curFloor: 0, // 0 = 1F
-  maxVisFloor: 6,
+  maxVisFloor: 10,
   brushId: 'anchor',
   brushRot: 0,
   brushPaint: '',
@@ -6316,7 +6316,7 @@ function validateMoveGroup(items, df, dx, dy, enforceRules = state.rulesOn, opts
     const it = ITEM_MAP[ref.id];
     if (!it) return { ok: false, reason: '알 수 없는 아이템입니다.' };
     const nf = ref.f + df, nx = ref.x + dx, ny = ref.y + dy;
-    if (nf < 0 || nf >= MAX_FLOORS) return { ok: false, reason: '층 범위(1F~6F)를 벗어납니다.' };
+    if (nf < 0 || nf >= MAX_FLOORS) return { ok: false, reason: `층 범위(1F~${MAX_FLOORS}F)를 벗어납니다.` };
     const cells = RaftCore.getCells(nx, ny, it, ref.rot);
     for (const c of cells) {
       if (c.x < BUILD_MIN || c.x >= BUILD_MAX || c.y < BUILD_MIN || c.y >= BUILD_MAX) {
@@ -6689,7 +6689,7 @@ function renderMobileSelectedBadge() {
 }
 function renderFloors() {
   document.getElementById('lblCurFloor').textContent = `${state.curFloor + 1}층`;
-  document.getElementById('floorGrid').innerHTML = [0,1,2,3,4,5].map(f => `<button class="floor-btn ${state.curFloor === f ? 'active' : ''}" onclick="setCurFloor(${f})">${f + 1}F</button>`).join('');
+  document.getElementById('floorGrid').innerHTML = Array.from({ length: MAX_FLOORS }, (_, i) => i).map(f => `<button class="floor-btn ${state.curFloor === f ? 'active' : ''}" onclick="setCurFloor(${f})">${f + 1}F</button>`).join('');
 }
 function toggleBrushSolid() {
   state.brushSolid = !state.brushSolid;
