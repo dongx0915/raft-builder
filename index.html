@@ -2468,6 +2468,7 @@ const GlbManager = {
     white: { name: '화이트', hex: '#f4f3ee', rgb: [244, 243, 238], floor: 0.78 },
     charcoal: { name: '차콜', hex: '#282b32', rgb: [40, 43, 50], floor: 0.55 },
     sand: { name: '샌드', hex: '#e6dcc6', rgb: [230, 220, 198], floor: 0.74 },
+    red: { name: '레드', hex: '#b44c3a', rgb: [180, 76, 58], floor: 0.62 },
     sage: { name: '세이지', hex: '#86a28c', rgb: [134, 162, 140], floor: 0.68 },
     sky: { name: '스카이', hex: '#7eb7d4', rgb: [126, 183, 212], floor: 0.68 }
   },
@@ -9143,7 +9144,7 @@ window.RaftArchitectTests = {
       const tp1 = GlbManager.ensureTier3Manifest();
       const tp2 = GlbManager.ensureTier3Manifest();
       assert('래프트 페인트 및 공식 Tier 3(단단한 나무) 22종 로더 동작',
-        !!(whiteStd && whiteStd !== baseMat && charFast && charFast.isMeshLambertMaterial && Raft3D.SOLID_IDS.size === 22 && (tp1 === tp2 || location.protocol === 'file:') && document.querySelectorAll('#paintBar .paint-dot').length === 6)
+        !!(whiteStd && whiteStd !== baseMat && charFast && charFast.isMeshLambertMaterial && Raft3D.SOLID_IDS.size === 22 && (tp1 === tp2 || location.protocol === 'file:') && document.querySelectorAll('#paintBar .paint-dot').length === 7)
       );
       }
     });
