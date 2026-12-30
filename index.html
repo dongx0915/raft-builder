@@ -385,6 +385,23 @@
   .tool-btn.active {
     background: var(--grad-primary); color: var(--primary-fg); box-shadow: var(--shadow-btn-primary);
   }
+  .paint-bar {
+    display: inline-flex; align-items: center; gap: 5px; padding: 0 5px;
+  }
+  .paint-dot {
+    width: 18px; height: 18px; border-radius: 50%; cursor: pointer; position: relative;
+    box-shadow: inset 0 0 0 1px rgba(255,255,255,0.28); transition: transform 0.1s ease, box-shadow 0.12s ease;
+    flex-shrink: 0;
+  }
+  .paint-dot:hover { transform: scale(1.12); }
+  .paint-dot.active {
+    transform: scale(1.14);
+    box-shadow: 0 0 0 2px var(--site-bg), 0 0 0 3.5px var(--fg-strong);
+  }
+  .insp-paint-row {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    padding: 7px 10px; border-radius: 10px; background: var(--subtle); margin-bottom: 10px;
+  }
   .tool-btn .lbl { display: inline-flex; align-items: center; line-height: 1; }
 
   .status-toast {
@@ -1364,6 +1381,8 @@
         <div class="bar-sep"></div>
         <button class="tool-btn" onclick="rotateBrush()"><span class="ui-ico" data-ico="rotate"></span><span class="lbl" id="lblRot">0°</span></button>
         <button class="tool-btn" onclick="undoAction()"><span class="ui-ico" data-ico="undo"></span><span class="lbl">취소</span></button>
+        <div class="bar-sep desk-only"></div>
+        <div class="paint-bar desk-only" id="paintBar" title="블록 페인트 색상"></div>
       </div>
     </main>
 
@@ -2085,6 +2104,7 @@ const state = {
   maxVisFloor: 6,
   brushId: 'anchor',
   brushRot: 0,
+  brushPaint: '',
   rulesOn: true,
   catFilter: 'all',
   bomScope: 'all',
@@ -2381,6 +2401,75 @@ const GlbManager = {
   },
   setAutoLoadStatic(enabled) { try { localStorage.setItem('raft_glb_autoload_static', enabled ? '1' : '0'); } catch (e) {} },
   _staticPromise: null,
+  PAINT_PALETTE: {
+    '': { name: '원목', hex: '#b07b48', rgb: null },
+    white: { name: '화이트', hex: '#f4f3ee', rgb: [244, 243, 238], floor: 0.78 },
+    charcoal: { name: '차콜', hex: '#282b32', rgb: [40, 43, 50], floor: 0.55 },
+    sand: { name: '샌드', hex: '#e6dcc6', rgb: [230, 220, 198], floor: 0.74 },
+    sage: { name: '세이지', hex: '#86a28c', rgb: [134, 162, 140], floor: 0.68 },
+    sky: { name: '스카이', hex: '#7eb7d4', rgb: [126, 183, 212], floor: 0.68 }
+  },
+  _paintTexCache: {},
+  getPaintedTexture(srcTex, paintKey) {
+    const spec = this.PAINT_PALETTE[paintKey];
+    if (!spec || !spec.rgb || !srcTex || !srcTex.image) return null;
+    const cacheKey = `${srcTex.uuid}:${paintKey}`;
+    if (this._paintTexCache[cacheKey]) return this._paintTexCache[cacheKey];
+    try {
+      const img = srcTex.image;
+      const w = Math.min(256, img.width || 256), h = Math.min(256, img.height || 256);
+      const c = document.createElement('canvas'); c.width = w; c.height = h;
+      const ctx = c.getContext('2d');
+      ctx.drawImage(img, 0, 0, w, h);
+      const idata = ctx.getImageData(0, 0, w, h);
+      const d = idata.data;
+      const [tr, tg, tb] = spec.rgb;
+      const fl = spec.floor || 0.7;
+      for (let i = 0; i < d.length; i += 4) {
+        if (d[i + 3] < 8) continue;
+        const lum = (0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2]) / 255;
+        const shade = fl + (1 - fl) * Math.min(1, Math.max(0, (lum - 0.12) / 0.78));
+        d[i] = Math.min(255, Math.round(tr * shade));
+        d[i + 1] = Math.min(255, Math.round(tg * shade));
+        d[i + 2] = Math.min(255, Math.round(tb * shade));
+      }
+      ctx.putImageData(idata, 0, 0);
+      const tex = new THREE.CanvasTexture(c);
+      tex.wrapS = srcTex.wrapS; tex.wrapT = srcTex.wrapT;
+      tex.flipY = srcTex.flipY;
+      tex.encoding = THREE.sRGBEncoding;
+      tex.needsUpdate = true;
+      this._paintTexCache[cacheKey] = tex;
+      return tex;
+    } catch (e) {
+      return null;
+    }
+  },
+  getPaintedMaterial(mat, paintKey, useFastMat = false) {
+    if (!paintKey || !this.PAINT_PALETTE[paintKey] || !this.PAINT_PALETTE[paintKey].rgb) {
+      return useFastMat ? this.getFastMaterial(mat) : mat;
+    }
+    if (!mat) return mat;
+    if (Array.isArray(mat)) return mat.map(m => this.getPaintedMaterial(m, paintKey, useFastMat));
+    if (!mat._paintMatCache) mat._paintMatCache = {};
+    const cKey = `${paintKey}:${useFastMat ? '1' : '0'}`;
+    if (mat._paintMatCache[cKey]) return mat._paintMatCache[cKey];
+    const spec = this.PAINT_PALETTE[paintKey];
+    const pTex = mat.map ? this.getPaintedTexture(mat.map, paintKey) : null;
+    const opts = {
+      color: pTex ? new THREE.Color(0xffffff) : new THREE.Color(spec.hex),
+      map: pTex || null,
+      transparent: !!mat.transparent,
+      opacity: mat.opacity !== undefined ? mat.opacity : 1,
+      alphaTest: mat.alphaTest || 0,
+      side: mat.side !== undefined ? mat.side : THREE.FrontSide
+    };
+    const painted = useFastMat
+      ? new THREE.MeshLambertMaterial(opts)
+      : new THREE.MeshStandardMaterial({ ...opts, roughness: paintKey === 'charcoal' ? 0.58 : 0.78, metalness: paintKey === 'charcoal' ? 0.14 : 0.04 });
+    mat._paintMatCache[cKey] = painted;
+    return painted;
+  },
   getFastMaterial(mat) {
     if (!mat) return mat;
     if (Array.isArray(mat)) return mat.map(m => this.getFastMaterial(m));
@@ -3615,7 +3704,7 @@ const Raft3D = {
       return `item:${item.id}`;
     };
 
-    const queueOrPlace = (item, x, y, rot, meta, yBase, extraY = 0, exactPos = null, decorKey = null) => {
+    const queueOrPlace = (item, x, y, rot, meta, yBase, extraY = 0, exactPos = null, decorKey = null, paint = '') => {
       if (!item) return;
       const { rw, rh } = RaftCore.getDims(item, rot);
       const wp = RaftCore.gridToWorld(x, y, meta.f);
@@ -3627,9 +3716,9 @@ const Raft3D = {
 
       const bKey = canInstanceKey(item, decorKey);
       if (bKey) {
-        const chKey = `${bKey}@${Math.floor(wx / CHUNK_SZ)},${Math.floor(wz / CHUNK_SZ)}`;
+        const chKey = `${bKey}:${paint || ''}@${Math.floor(wx / CHUNK_SZ)},${Math.floor(wz / CHUNK_SZ)}`;
         let bucket = instanceBuckets.get(chKey);
-        if (!bucket) { bucket = { item, decorKey, list: [] }; instanceBuckets.set(chKey, bucket); }
+        if (!bucket) { bucket = { item, decorKey, paint: paint || '', list: [] }; instanceBuckets.set(chKey, bucket); }
         bucket.list.push({ wx, wy, wz, rot, meta, cy: wy + hEst * 0.45, rad });
         return;
       }
@@ -3641,7 +3730,7 @@ const Raft3D = {
       mesh.traverse(ch => {
         if (ch.isMesh) {
           ch.userData.pick = meta;
-          if (useFastMat) ch.material = GlbManager.getFastMaterial(ch.material);
+          if (paint || useFastMat) ch.material = GlbManager.getPaintedMaterial(ch.material, paint, useFastMat);
           if (noCast) ch.castShadow = false;
           ch.receiveShadow = allowShadows;
         }
@@ -3656,33 +3745,33 @@ const Raft3D = {
 
       for (const [k, v] of Object.entries(fl.base)) {
         const [x, y] = k.split(',').map(Number);
-        queueOrPlace(ITEM_MAP[v.id], x, y, v.rot, { f, x, y, kind: 'base', key: k }, yBase, v.halfHeight ? -FLOOR_H * 0.5 : 0);
+        queueOrPlace(ITEM_MAP[v.id], x, y, v.rot, { f, x, y, kind: 'base', key: k }, yBase, v.halfHeight ? -FLOOR_H * 0.5 : 0, null, null, v.paint || '');
       }
       for (const [k, v] of Object.entries(fl.edge)) {
         const [x, y, r] = k.split(',').map(Number);
-        queueOrPlace(ITEM_MAP[v.id], x, y, r, { f, x, y, kind: 'edge', key: k }, yBase, v.upperHalf ? FLOOR_H * 0.5 : 0);
+        queueOrPlace(ITEM_MAP[v.id], x, y, r, { f, x, y, kind: 'edge', key: k }, yBase, v.upperHalf ? FLOOR_H * 0.5 : 0, null, null, v.paint || '');
       }
       for (const [k, v] of Object.entries(fl.attach)) {
         const [x, y, r] = k.split(',').map(Number);
-        queueOrPlace(ITEM_MAP[v.id], x, y, r, { f, x, y, kind: 'attach', key: k }, yBase);
+        queueOrPlace(ITEM_MAP[v.id], x, y, r, { f, x, y, kind: 'attach', key: k }, yBase, 0, null, null, v.paint || '');
       }
       for (const [k, v] of Object.entries(fl.pillar)) {
         const [x, y] = k.split(',').map(Number);
         const ep = (v.fx !== undefined && v.fz !== undefined) ? { fx: v.fx, fz: v.fz } : null;
-        queueOrPlace(ITEM_MAP[v.id], x, y, v.rot, { f, x, y, kind: 'pillar', key: k }, yBase, 0, ep);
+        queueOrPlace(ITEM_MAP[v.id], x, y, v.rot, { f, x, y, kind: 'pillar', key: k }, yBase, 0, ep, null, v.paint || '');
       }
       for (const obj of fl.objects) {
         const baseCell = fl.base[`${obj.x},${obj.y}`];
         const onHalfFloor = f >= 1 && (baseCell?.id === 'half_floor' || baseCell?.halfHeight);
         const extraY = (obj.fy !== undefined) ? obj.fy : (onHalfFloor ? -FLOOR_H * 0.5 : 0);
         const ep = (obj.fx !== undefined && obj.fz !== undefined) ? { fx: obj.fx, fz: obj.fz } : null;
-        queueOrPlace(ITEM_MAP[obj.id], obj.x, obj.y, obj.rot, { f, x: obj.x, y: obj.y, kind: 'object', uid: obj.uid }, yBase, extraY, ep, obj.decorKey || null);
+        queueOrPlace(ITEM_MAP[obj.id], obj.x, obj.y, obj.rot, { f, x: obj.x, y: obj.y, kind: 'object', uid: obj.uid }, yBase, extraY, ep, obj.decorKey || null, obj.paint || '');
       }
     }
 
     // Flush spatially chunked instanced GLB batches with exact world bounding spheres for instant frustum culling
     for (const [, bucket] of instanceBuckets) {
-      const { item, decorKey, list } = bucket;
+      const { item, decorKey, paint, list } = bucket;
       const sample = decorKey
         ? GlbManager.buildDecorInstance(decorKey, 0, null)
         : GlbManager.buildCalibratedInstance(item, 0, null);
@@ -3699,7 +3788,7 @@ const Raft3D = {
         sample.userData.pick = itm.meta;
         childMeshes.forEach(cm => {
           cm.userData.pick = itm.meta;
-          if (useFastMat) cm.material = GlbManager.getFastMaterial(cm.material);
+          if (paint || useFastMat) cm.material = GlbManager.getPaintedMaterial(cm.material, paint, useFastMat);
           if (noCast) cm.castShadow = false;
           cm.receiveShadow = allowShadows;
         });
@@ -3711,7 +3800,7 @@ const Raft3D = {
 
       const cast = allowShadows && !((item.layer === 'base' && item.placeRule === 'water_level') || item.id === 'decor_prop');
       const imList = childMeshes.map(cm => {
-        const mat = useFastMat ? GlbManager.getFastMaterial(cm.material) : cm.material;
+        const mat = (paint || useFastMat) ? GlbManager.getPaintedMaterial(cm.material, paint, useFastMat) : cm.material;
         const im = new THREE.InstancedMesh(cm.geometry, mat, list.length);
         im.frustumCulled = false;
         im.castShadow = cast;
@@ -5835,11 +5924,12 @@ function placeAt(f, x, y, item, rot) {
   if (!val.ok) { showToast(val.reason, true); return false; }
   pushHistory();
   const fl = state.floors[f];
-  if (item.layer === 'base') fl.base[`${x},${y}`] = { id: item.id, rot };
-  else if (item.layer === 'edge') fl.edge[`${x},${y},${rot}`] = { id: item.id, rot };
-  else if (item.layer === 'attach') fl.attach[`${x},${y},${rot}`] = { id: item.id, rot };
-  else if (item.layer === 'pillar') fl.pillar[`${x},${y}`] = { id: item.id, rot };
-  else { fl.objects.push({ uid: state.nextUid++, id: item.id, x, y, rot }); RaftCore.rebuildOcc(fl); }
+  const pTag = state.brushPaint ? { paint: state.brushPaint } : {};
+  if (item.layer === 'base') fl.base[`${x},${y}`] = { id: item.id, rot, ...pTag };
+  else if (item.layer === 'edge') fl.edge[`${x},${y},${rot}`] = { id: item.id, rot, ...pTag };
+  else if (item.layer === 'attach') fl.attach[`${x},${y},${rot}`] = { id: item.id, rot, ...pTag };
+  else if (item.layer === 'pillar') fl.pillar[`${x},${y}`] = { id: item.id, rot, ...pTag };
+  else { fl.objects.push({ uid: state.nextUid++, id: item.id, x, y, rot, ...pTag }); RaftCore.rebuildOcc(fl); }
   state.curFloor = f;
   if (state.maxVisFloor < f + 1) {
     state.maxVisFloor = f + 1;
@@ -5861,19 +5951,19 @@ function getCellStack(f, x, y) {
   const seenUid = new Set();
   if (fl.occ[`${x},${y}`]) {
     const obj = fl.objects.find(o => o.uid === fl.occ[`${x},${y}`]);
-    if (obj) { seenUid.add(obj.uid); stack.push({ kind: 'object', uid: obj.uid, id: obj.id, rot: obj.rot, ox: obj.x, oy: obj.y, label: obj.label }); }
+    if (obj) { seenUid.add(obj.uid); stack.push({ kind: 'object', uid: obj.uid, id: obj.id, rot: obj.rot, ox: obj.x, oy: obj.y, label: obj.label, paint: obj.paint || '' }); }
   }
   for (const obj of fl.objects) {
     if (!seenUid.has(obj.uid) && obj.x === x && obj.y === y) {
       seenUid.add(obj.uid);
-      stack.push({ kind: 'object', uid: obj.uid, id: obj.id, rot: obj.rot, ox: obj.x, oy: obj.y, label: obj.label });
+      stack.push({ kind: 'object', uid: obj.uid, id: obj.id, rot: obj.rot, ox: obj.x, oy: obj.y, label: obj.label, paint: obj.paint || '' });
     }
   }
   if (fl.pillar[`${x},${y}`]) stack.push({ kind: 'pillar', key: `${x},${y}`, ...fl.pillar[`${x},${y}`] });
   for (let r = 0; r < 4; r++) {
     const k = `${x},${y},${r}`;
-    if (fl.attach[k]) stack.push({ kind: 'attach', key: k, id: fl.attach[k].id, rot: r });
-    if (fl.edge[k]) stack.push({ kind: 'edge', key: k, id: fl.edge[k].id, rot: r });
+    if (fl.attach[k]) stack.push({ kind: 'attach', key: k, id: fl.attach[k].id, rot: r, paint: fl.attach[k].paint || '' });
+    if (fl.edge[k]) stack.push({ kind: 'edge', key: k, id: fl.edge[k].id, rot: r, paint: fl.edge[k].paint || '' });
   }
   if (fl.base[`${x},${y}`]) stack.push({ kind: 'base', key: `${x},${y}`, ...fl.base[`${x},${y}`] });
   return stack;
@@ -6500,6 +6590,49 @@ function renderFloors() {
   document.getElementById('lblCurFloor').textContent = `${state.curFloor + 1}층`;
   document.getElementById('floorGrid').innerHTML = [0,1,2,3,4,5].map(f => `<button class="floor-btn ${state.curFloor === f ? 'active' : ''}" onclick="setCurFloor(${f})">${f + 1}F</button>`).join('');
 }
+function renderPaintBar() {
+  const el = document.getElementById('paintBar');
+  if (!el) return;
+  el.innerHTML = Object.entries(GlbManager.PAINT_PALETTE).map(([k, p]) =>
+    `<button class="paint-dot ${state.brushPaint === k ? 'active' : ''}" style="background:${p.hex};" title="페인트: ${p.name}" aria-label="페인트 ${p.name}" onclick="setBrushPaint('${k}')"></button>`
+  ).join('');
+}
+function setBrushPaint(colorKey) {
+  state.brushPaint = GlbManager.PAINT_PALETTE[colorKey] ? colorKey : '';
+  renderPaintBar();
+  showToast(`페인트: ${GlbManager.PAINT_PALETTE[state.brushPaint].name}`);
+}
+function paintSelected(colorKey) {
+  if (!RoomManager.requireEdit()) return;
+  const refs = getSelectedRefs();
+  if (!refs.length) return;
+  const pk = GlbManager.PAINT_PALETTE[colorKey] ? colorKey : '';
+  pushHistory();
+  let cnt = 0;
+  for (const r of refs) {
+    const fl = state.floors[r.f]; if (!fl) continue;
+    let target = null;
+    if (r.kind === 'base') target = fl.base[r.key];
+    else if (r.kind === 'edge') target = fl.edge[r.key];
+    else if (r.kind === 'attach') target = fl.attach[r.key];
+    else if (r.kind === 'pillar') target = fl.pillar[r.key];
+    else if (r.kind === 'object') target = fl.objects.find(o => o.uid === r.uid);
+    if (target) {
+      if (pk) target.paint = pk; else delete target.paint;
+      cnt++;
+    }
+  }
+  syncAllViews();
+  renderInspector();
+  showToast(`${cnt}개 항목에 ${GlbManager.PAINT_PALETTE[pk].name} 페인트를 적용했습니다.`);
+}
+function renderPaintSwatchesHTML(activeKey) {
+  return `<div class="insp-paint-row"><span style="font-size:11px;font-weight:500;color:var(--fg-subtle);">페인트</span><div class="paint-bar">${
+    Object.entries(GlbManager.PAINT_PALETTE).map(([k, p]) =>
+      `<button class="paint-dot ${activeKey === k ? 'active' : ''}" style="background:${p.hex};" title="${p.name}" onclick="paintSelected('${k}')"></button>`
+    ).join('')
+  }</div></div>`;
+}
 function renderInspector() {
   const pop = document.getElementById('selPopover'), body = document.getElementById('inspBody'), coord = document.getElementById('inspCoord');
   const refs = getSelectedRefs();
@@ -6536,6 +6669,7 @@ function renderInspector() {
         <span style="font-size:10.5px;font-weight:500;color:var(--fg-subtle);">선택 항목 재료</span>
         <span style="font-size:11.5px;color:var(--fg-body);line-height:1.45;">${costStr}</span>
       </div>` : ''}
+      ${renderPaintSwatchesHTML('')}
       <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;">
         <button class="btn sm primary" onclick="startMoveSelection()">옮기기</button>
         <button class="btn sm" onclick="rotateSelected()">90° 회전</button>
@@ -6575,6 +6709,7 @@ function renderInspector() {
       <span style="font-size:10.5px;font-weight:500;color:var(--fg-subtle);">${isDecor ? '백업 파일 정보' : '필요 재료'}</span>
       <span style="font-size:11.5px;color:var(--fg-body);line-height:1.45;">${costStr || '게임 백업에서 보존된 장식 소품'}</span>
     </div>
+    ${renderPaintSwatchesHTML(cur.paint || '')}
     <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;">
       <button class="btn sm" onclick="rotateSelected()">회전</button>
       <button class="btn sm" onclick="startMoveSelection()">옮기기</button>
@@ -8882,6 +9017,13 @@ window.RaftArchitectTests = {
         state.floors = prevFloorsI;
         Raft3D.rebuildScene();
         assert('InstancedMesh 청크 월드 행렬 ↔ 단일 메시 4방향 배치 100% 일치', instParityOk);
+
+      const baseMat = new THREE.MeshStandardMaterial({ color: 0xa47040 });
+      const whiteStd = GlbManager.getPaintedMaterial(baseMat, 'white', false);
+      const charFast = GlbManager.getPaintedMaterial(baseMat, 'charcoal', true);
+      assert('래프트 페인트 시스템(화이트/차콜 머티리얼 및 1인칭 경량 셰이더) 동작',
+        !!(whiteStd && whiteStd !== baseMat && charFast && charFast.isMeshLambertMaterial && document.querySelectorAll('#paintBar .paint-dot').length === 6)
+      );
       }
     });
 
@@ -9344,6 +9486,7 @@ window.onload = function () {
   RoomManager.initIdentity();
   RoomManager.updateHeaderUI();
   renderCatalog();
+  renderPaintBar();
   renderFloors();
   syncFloorPanelVisibility();
   renderInspector();

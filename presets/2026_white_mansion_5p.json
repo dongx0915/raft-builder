@@ -1,0 +1,5724 @@
+{
+  "version": 1,
+  "title": "2026 화이트 신축 대저택 (5인)",
+  "nextUid": 228,
+  "floors": [
+    {
+      "base": {
+        "2,2": {
+          "id": "reinforced",
+          "rot": 0,
+          "paint": "white"
+        },
+        "2,3": {
+          "id": "reinforced",
+          "rot": 0,
+          "paint": "white"
+        },
+        "2,4": {
+          "id": "reinforced",
+          "rot": 0,
+          "paint": "white"
+        },
+        "2,5": {
+          "id": "reinforced",
+          "rot": 0,
+          "paint": "white"
+        },
+        "2,6": {
+          "id": "reinforced",
+          "rot": 0,
+          "paint": "white"
+        },
+        "2,7": {
+          "id": "reinforced",
+          "rot": 0,
+          "paint": "white"
+        },
+        "2,8": {
+          "id": "reinforced",
+          "rot": 0,
+          "paint": "white"
+        },
+        "2,9": {
+          "id": "reinforced",
+          "rot": 0,
+          "paint": "white"
+        },
+        "2,10": {
+          "id": "reinforced",
+          "rot": 0,
+          "paint": "white"
+        },
+        "2,11": {
+          "id": "reinforced",
+          "rot": 0,
+          "paint": "white"
+        },
+        "2,12": {
+          "id": "adv_net",
+          "rot": 0
+        },
+        "2,13": {
+          "id": "reinforced",
+          "rot": 0,
+          "paint": "white"
+        },
+        "2,14": {
+          "id": "reinforced",
+          "rot": 0,
+          "paint": "white"
+        },
+        "2,15": {
+          "id": "reinforced",
+          "rot": 0,
+          "paint": "white"
+        },
+        "2,16": {
+          "id": "reinforced",
+          "rot": 0,
+          "paint": "white"
+        },
+        "2,17": {
+          "id": "reinforced",
+          "rot": 0,
+          "paint": "white"
+        },
+        "2,18": {
+          "id": "reinforced",
+          "rot": 0,
+          "paint": "white"
+        },
+        "2,19": {
+          "id": "reinforced",
+          "rot": 0,
+          "paint": "white"
+        },
+        "2,20": {
+          "id": "reinforced",
+          "rot": 0,
+          "paint": "white"
+        },
+        "2,21": {
+          "id": "reinforced",
+          "rot": 0,
+          "paint": "white"
+        },
+        "2,22": {
+          "id": "reinforced",
+          "rot": 0,
+          "paint": "white"
+        },
+        "3,2": {
+          "id": "reinforced",
+          "rot": 0,
+          "paint": "white"
+        },
+        "3,3": {
+          "id": "foundation",
+          "rot": 0,
+          "paint": "white"
+        },
+        "3,4": {
+          "id": "foundation",
+          "rot": 0,
+          "paint": "white"
+        },
+        "3,5": {
+          "id": "foundation",
+          "rot": 0,
+          "paint": "white"
+        },
+        "3,6": {
+          "id": "foundation",
+          "rot": 0,
+          "paint": "white"
+        },
+        "3,7": {
+          "id": "foundation",
+          "rot": 0,
+          "paint": "white"
+        },
+        "3,8": {
+          "id": "foundation",
+          "rot": 0,
+          "paint": "white"
+        },
+        "3,9": {
+          "id": "foundation",
+          "rot": 0,
+          "paint": "white"
+        },
+        "3,10": {
+          "id": "foundation",
+          "rot": 0,
+          "paint": "white"
+        },
+        "3,11": {
+          "id": "foundation",
+          "rot": 0,
+          "paint": "white"
+        },
+        "3,12": {
+          "id": "adv_net",
+          "rot": 0
+        },
+        "3,13": {
+          "id": "foundation",
+          "rot": 0,
+          "paint": "white"
+        },
+        "3,14": {
+          "id": "foundation",
+          "rot": 0,
+          "paint": "white"
+        },
+        "3,15": {
+          "id": "foundation",
+          "rot": 0,
+          "paint": "white"
+        },
+        "3,16": {
+          "id": "foundation",
+          "rot": 0,
+          "paint": "white"
+        },
+        "3,17": {
+          "id": "foundation",
+          "rot": 0,
+          "paint": "white"
+        },
+        "3,18": {
+          "id": "foundation",
+          "rot": 0,
+          "paint": "white"
+        },
+        "3,19": {
+          "id": "foundation",
+          "rot": 0,
+          "paint": "white"
+        },
+        "3,20": {
+          "id": "foundation",
+          "rot": 0,
+          "paint": "white"
+        },
+        "3,21": {
+          "id": "foundation",
+          "rot": 0,
+          "paint": "white"
+        },
+        "3,22": {
+          "id": "reinforced",
+          "rot": 0,
+          "paint": "white"
+        },
+        "4,2": {
+          "id": "reinforced",
+          "rot": 0,
+          "paint": "white"
+        },
+        "4,3": {
+          "id": "foundation",
+          "rot": 0,
+          "paint": "white"
+        },
+        "4,4": {
+          "id": "foundation",
+          "rot": 0,
+          "paint": "white"
+        },
+        "4,5": {
+          "id": "foundation",
+          "rot": 0
+        },
+        "4,6": {
+          "id": "foundation",
+          "rot": 0
+        },
+        "4,7": {
+          "id": "foundation",
+          "rot": 0
+        },
+        "4,8": {
+          "id": "foundation",
+          "rot": 0
+        },
+        "4,9": {
+          "id": "foundation",
+          "rot": 0
+        },
+        "4,10": {
+          "id": "foundation",
+          "rot": 0
+        },
+        "4,11": {
+          "id": "foundation",
+          "rot": 0,
+          "paint": "white"
+        },
+        "4,12": {
+          "id": "adv_net",
+          "rot": 0
+        },
+        "4,13": {
+          "id": "foundation",
+          "rot": 0,
+          "paint": "white"
+        },
+        "4,14": {
+          "id": "foundation",
+          "rot": 0,
+          "paint": "white"
+        },
+        "4,15": {
+          "id": "foundation",
+          "rot": 0,
+          "paint": "white"
+        },
+        "4,16": {
+          "id": "foundation",
+          "rot": 0,
+          "paint": "white"
+        },
+        "4,17": {
+          "id": "foundation",
+          "rot": 0,
+          "paint": "white"
+        },
+        "4,18": {
+          "id": "foundation",
+          "rot": 0,
+          "paint": "white"
+        },
+        "4,19": {
+          "id": "foundation",
+          "rot": 0,
+          "paint": "white"
+        },
+        "4,20": {
+          "id": "foundation",
+          "rot": 0,
+          "paint": "white"
+        },
+        "4,21": {
+          "id": "foundation",
+          "rot": 0,
+          "paint": "white"
+        },
+        "4,22": {
+          "id": "reinforced",
+          "rot": 0,
+          "paint": "white"
+        },
+        "5,2": {
+          "id": "reinforced",
+          "rot": 0,
+          "paint": "white"
+        },
+        "5,3": {
+          "id": "foundation",
+          "rot": 0,
+          "paint": "white"
+        },
+        "5,4": {
+          "id": "foundation",
+          "rot": 0,
+          "paint": "white"
+        },
+        "5,5": {
+          "id": "foundation",
+          "rot": 0
+        },
+        "5,6": {
+          "id": "foundation",
+          "rot": 0
+        },
+        "5,7": {
+          "id": "foundation",
+          "rot": 0
+        },
+        "5,8": {
+          "id": "foundation",
+          "rot": 0
+        },
+        "5,9": {
+          "id": "foundation",
+          "rot": 0
+        },
+        "5,10": {
+          "id": "foundation",
+          "rot": 0
+        },
+        "5,11": {
+          "id": "foundation",
+          "rot": 0,
+          "paint": "white"
+        },
+        "5,12": {
+          "id": "adv_net",
+          "rot": 0
+        },
+        "5,13": {
+          "id": "foundation",
+          "rot": 0,
+          "paint": "white"
+        },
+        "5,14": {
+          "id": "foundation",
+          "rot": 0,
+          "paint": "white"
+        },
+        "5,15": {
+          "id": "foundation",
+          "rot": 0,
+          "paint": "white"
+        },
+        "5,16": {
+          "id": "foundation",
+          "rot": 0,
+          "paint": "white"
+        },
+        "5,17": {
+          "id": "foundation",
+          "rot": 0,
+          "paint": "white"
+        },
+        "5,18": {
+          "id": "foundation",
+          "rot": 0,
+          "paint": "white"
+        },
+        "5,19": {
+          "id": "foundation",
+          "rot": 0,
+          "paint": "white"
+        },
+        "5,20": {
+          "id": "foundation",
+          "rot": 0,
+          "paint": "white"
+        },
+        "5,21": {
+          "id": "foundation",
+          "rot": 0,
+          "paint": "white"
+        },
+        "5,22": {
+          "id": "reinforced",
+          "rot": 0,
+          "paint": "white"
+        },
+        "6,2": {
+          "id": "reinforced",
+          "rot": 0,
+          "paint": "white"
+        },
+        "6,3": {
+          "id": "foundation",
+          "rot": 0,
+          "paint": "white"
+        },
+        "6,4": {
+          "id": "foundation",
+          "rot": 0,
+          "paint": "white"
+        },
+        "6,5": {
+          "id": "foundation",
+          "rot": 0
+        },
+        "6,6": {
+          "id": "foundation",
+          "rot": 0
+        },
+        "6,7": {
+          "id": "foundation",
+          "rot": 0
+        },
+        "6,8": {
+          "id": "foundation",
+          "rot": 0
+        },
+        "6,9": {
+          "id": "foundation",
+          "rot": 0
+        },
+        "6,10": {
+          "id": "foundation",
+          "rot": 0
+        },
+        "6,11": {
+          "id": "foundation",
+          "rot": 0,
+          "paint": "white"
+        },
+        "6,12": {
+          "id": "adv_net",
+          "rot": 0
+        },
+        "6,13": {
+          "id": "foundation",
+          "rot": 0,
+          "paint": "white"
+        },
+        "6,14": {
+          "id": "foundation",
+          "rot": 0,
+          "paint": "white"
+        },
+        "6,15": {
+          "id": "foundation",
+          "rot": 0,
+          "paint": "white"
+        },
+        "6,16": {
+          "id": "foundation",
+          "rot": 0,
+          "paint": "white"
+        },
+        "6,17": {
+          "id": "foundation",
+          "rot": 0,
+          "paint": "white"
+        },
+        "6,18": {
+          "id": "foundation",
+          "rot": 0,
+          "paint": "white"
+        },
+        "6,19": {
+          "id": "foundation",
+          "rot": 0,
+          "paint": "white"
+        },
+        "6,20": {
+          "id": "foundation",
+          "rot": 0,
+          "paint": "white"
+        },
+        "6,21": {
+          "id": "foundation",
+          "rot": 0,
+          "paint": "white"
+        },
+        "6,22": {
+          "id": "reinforced",
+          "rot": 0,
+          "paint": "white"
+        },
+        "7,2": {
+          "id": "reinforced",
+          "rot": 0,
+          "paint": "white"
+        },
+        "7,3": {
+          "id": "foundation",
+          "rot": 0,
+          "paint": "white"
+        },
+        "7,4": {
+          "id": "foundation",
+          "rot": 0,
+          "paint": "white"
+        },
+        "7,5": {
+          "id": "foundation",
+          "rot": 0
+        },
+        "7,6": {
+          "id": "foundation",
+          "rot": 0
+        },
+        "7,7": {
+          "id": "foundation",
+          "rot": 0
+        },
+        "7,8": {
+          "id": "foundation",
+          "rot": 0
+        },
+        "7,9": {
+          "id": "foundation",
+          "rot": 0
+        },
+        "7,10": {
+          "id": "foundation",
+          "rot": 0
+        },
+        "7,11": {
+          "id": "foundation",
+          "rot": 0,
+          "paint": "white"
+        },
+        "7,12": {
+          "id": "adv_net",
+          "rot": 0
+        },
+        "7,13": {
+          "id": "foundation",
+          "rot": 0,
+          "paint": "white"
+        },
+        "7,14": {
+          "id": "foundation",
+          "rot": 0,
+          "paint": "white"
+        },
+        "7,15": {
+          "id": "foundation",
+          "rot": 0,
+          "paint": "white"
+        },
+        "7,16": {
+          "id": "foundation",
+          "rot": 0,
+          "paint": "white"
+        },
+        "7,17": {
+          "id": "foundation",
+          "rot": 0,
+          "paint": "white"
+        },
+        "7,18": {
+          "id": "foundation",
+          "rot": 0,
+          "paint": "white"
+        },
+        "7,19": {
+          "id": "foundation",
+          "rot": 0,
+          "paint": "white"
+        },
+        "7,20": {
+          "id": "foundation",
+          "rot": 0,
+          "paint": "white"
+        },
+        "7,21": {
+          "id": "foundation",
+          "rot": 0,
+          "paint": "white"
+        },
+        "7,22": {
+          "id": "reinforced",
+          "rot": 0,
+          "paint": "white"
+        },
+        "8,2": {
+          "id": "reinforced",
+          "rot": 0,
+          "paint": "white"
+        },
+        "8,3": {
+          "id": "foundation",
+          "rot": 0,
+          "paint": "white"
+        },
+        "8,4": {
+          "id": "foundation",
+          "rot": 0,
+          "paint": "white"
+        },
+        "8,5": {
+          "id": "foundation",
+          "rot": 0
+        },
+        "8,6": {
+          "id": "foundation",
+          "rot": 0
+        },
+        "8,7": {
+          "id": "foundation",
+          "rot": 0
+        },
+        "8,8": {
+          "id": "foundation",
+          "rot": 0
+        },
+        "8,9": {
+          "id": "foundation",
+          "rot": 0
+        },
+        "8,10": {
+          "id": "foundation",
+          "rot": 0
+        },
+        "8,11": {
+          "id": "foundation",
+          "rot": 0,
+          "paint": "white"
+        },
+        "8,12": {
+          "id": "adv_net",
+          "rot": 0
+        },
+        "8,13": {
+          "id": "foundation",
+          "rot": 0,
+          "paint": "white"
+        },
+        "8,14": {
+          "id": "foundation",
+          "rot": 0,
+          "paint": "white"
+        },
+        "8,15": {
+          "id": "foundation",
+          "rot": 0,
+          "paint": "white"
+        },
+        "8,16": {
+          "id": "foundation",
+          "rot": 0,
+          "paint": "white"
+        },
+        "8,17": {
+          "id": "foundation",
+          "rot": 0,
+          "paint": "white"
+        },
+        "8,18": {
+          "id": "foundation",
+          "rot": 0,
+          "paint": "white"
+        },
+        "8,19": {
+          "id": "foundation",
+          "rot": 0,
+          "paint": "white"
+        },
+        "8,20": {
+          "id": "foundation",
+          "rot": 0,
+          "paint": "white"
+        },
+        "8,21": {
+          "id": "foundation",
+          "rot": 0,
+          "paint": "white"
+        },
+        "8,22": {
+          "id": "reinforced",
+          "rot": 0,
+          "paint": "white"
+        },
+        "9,2": {
+          "id": "reinforced",
+          "rot": 0,
+          "paint": "white"
+        },
+        "9,3": {
+          "id": "foundation",
+          "rot": 0,
+          "paint": "white"
+        },
+        "9,4": {
+          "id": "foundation",
+          "rot": 0,
+          "paint": "white"
+        },
+        "9,5": {
+          "id": "foundation",
+          "rot": 0
+        },
+        "9,6": {
+          "id": "foundation",
+          "rot": 0
+        },
+        "9,7": {
+          "id": "foundation",
+          "rot": 0
+        },
+        "9,8": {
+          "id": "foundation",
+          "rot": 0
+        },
+        "9,9": {
+          "id": "foundation",
+          "rot": 0
+        },
+        "9,10": {
+          "id": "foundation",
+          "rot": 0
+        },
+        "9,11": {
+          "id": "foundation",
+          "rot": 0,
+          "paint": "white"
+        },
+        "9,12": {
+          "id": "adv_net",
+          "rot": 0
+        },
+        "9,13": {
+          "id": "foundation",
+          "rot": 0,
+          "paint": "white"
+        },
+        "9,14": {
+          "id": "foundation",
+          "rot": 0,
+          "paint": "white"
+        },
+        "9,15": {
+          "id": "foundation",
+          "rot": 0,
+          "paint": "white"
+        },
+        "9,16": {
+          "id": "foundation",
+          "rot": 0,
+          "paint": "white"
+        },
+        "9,17": {
+          "id": "foundation",
+          "rot": 0,
+          "paint": "white"
+        },
+        "9,18": {
+          "id": "foundation",
+          "rot": 0,
+          "paint": "white"
+        },
+        "9,19": {
+          "id": "foundation",
+          "rot": 0,
+          "paint": "white"
+        },
+        "9,20": {
+          "id": "foundation",
+          "rot": 0,
+          "paint": "white"
+        },
+        "9,21": {
+          "id": "foundation",
+          "rot": 0,
+          "paint": "white"
+        },
+        "9,22": {
+          "id": "reinforced",
+          "rot": 0,
+          "paint": "white"
+        },
+        "10,2": {
+          "id": "reinforced",
+          "rot": 0,
+          "paint": "white"
+        },
+        "10,3": {
+          "id": "foundation",
+          "rot": 0,
+          "paint": "white"
+        },
+        "10,4": {
+          "id": "foundation",
+          "rot": 0,
+          "paint": "white"
+        },
+        "10,5": {
+          "id": "foundation",
+          "rot": 0
+        },
+        "10,6": {
+          "id": "foundation",
+          "rot": 0
+        },
+        "10,7": {
+          "id": "foundation",
+          "rot": 0
+        },
+        "10,8": {
+          "id": "foundation",
+          "rot": 0
+        },
+        "10,9": {
+          "id": "foundation",
+          "rot": 0
+        },
+        "10,10": {
+          "id": "foundation",
+          "rot": 0
+        },
+        "10,11": {
+          "id": "foundation",
+          "rot": 0,
+          "paint": "white"
+        },
+        "10,12": {
+          "id": "adv_net",
+          "rot": 0
+        },
+        "10,13": {
+          "id": "foundation",
+          "rot": 0,
+          "paint": "white"
+        },
+        "10,14": {
+          "id": "foundation",
+          "rot": 0,
+          "paint": "white"
+        },
+        "10,15": {
+          "id": "foundation",
+          "rot": 0,
+          "paint": "white"
+        },
+        "10,16": {
+          "id": "foundation",
+          "rot": 0,
+          "paint": "white"
+        },
+        "10,17": {
+          "id": "foundation",
+          "rot": 0,
+          "paint": "white"
+        },
+        "10,18": {
+          "id": "foundation",
+          "rot": 0,
+          "paint": "white"
+        },
+        "10,19": {
+          "id": "foundation",
+          "rot": 0,
+          "paint": "white"
+        },
+        "10,20": {
+          "id": "foundation",
+          "rot": 0,
+          "paint": "white"
+        },
+        "10,21": {
+          "id": "foundation",
+          "rot": 0,
+          "paint": "white"
+        },
+        "10,22": {
+          "id": "reinforced",
+          "rot": 0,
+          "paint": "white"
+        },
+        "11,2": {
+          "id": "reinforced",
+          "rot": 0,
+          "paint": "white"
+        },
+        "11,3": {
+          "id": "foundation",
+          "rot": 0,
+          "paint": "white"
+        },
+        "11,4": {
+          "id": "foundation",
+          "rot": 0,
+          "paint": "white"
+        },
+        "11,5": {
+          "id": "foundation",
+          "rot": 0
+        },
+        "11,6": {
+          "id": "foundation",
+          "rot": 0
+        },
+        "11,7": {
+          "id": "foundation",
+          "rot": 0
+        },
+        "11,8": {
+          "id": "foundation",
+          "rot": 0
+        },
+        "11,9": {
+          "id": "foundation",
+          "rot": 0
+        },
+        "11,10": {
+          "id": "foundation",
+          "rot": 0
+        },
+        "11,11": {
+          "id": "foundation",
+          "rot": 0,
+          "paint": "white"
+        },
+        "11,12": {
+          "id": "adv_net",
+          "rot": 0
+        },
+        "11,13": {
+          "id": "foundation",
+          "rot": 0,
+          "paint": "white"
+        },
+        "11,14": {
+          "id": "foundation",
+          "rot": 0,
+          "paint": "white"
+        },
+        "11,15": {
+          "id": "foundation",
+          "rot": 0,
+          "paint": "white"
+        },
+        "11,16": {
+          "id": "foundation",
+          "rot": 0,
+          "paint": "white"
+        },
+        "11,17": {
+          "id": "foundation",
+          "rot": 0,
+          "paint": "white"
+        },
+        "11,18": {
+          "id": "foundation",
+          "rot": 0,
+          "paint": "white"
+        },
+        "11,19": {
+          "id": "foundation",
+          "rot": 0,
+          "paint": "white"
+        },
+        "11,20": {
+          "id": "foundation",
+          "rot": 0,
+          "paint": "white"
+        },
+        "11,21": {
+          "id": "foundation",
+          "rot": 0,
+          "paint": "white"
+        },
+        "11,22": {
+          "id": "reinforced",
+          "rot": 0,
+          "paint": "white"
+        },
+        "12,2": {
+          "id": "adv_net",
+          "rot": 0
+        },
+        "12,3": {
+          "id": "adv_net",
+          "rot": 0
+        },
+        "12,4": {
+          "id": "adv_net",
+          "rot": 0
+        },
+        "12,5": {
+          "id": "adv_net",
+          "rot": 0
+        },
+        "12,6": {
+          "id": "adv_net",
+          "rot": 0
+        },
+        "12,7": {
+          "id": "adv_net",
+          "rot": 0
+        },
+        "12,8": {
+          "id": "adv_net",
+          "rot": 0
+        },
+        "12,9": {
+          "id": "adv_net",
+          "rot": 0
+        },
+        "12,10": {
+          "id": "adv_net",
+          "rot": 0
+        },
+        "12,11": {
+          "id": "adv_net",
+          "rot": 0
+        },
+        "12,12": {
+          "id": "adv_net",
+          "rot": 0
+        },
+        "12,13": {
+          "id": "adv_net",
+          "rot": 0
+        },
+        "12,14": {
+          "id": "adv_net",
+          "rot": 0
+        },
+        "12,15": {
+          "id": "adv_net",
+          "rot": 0
+        },
+        "12,16": {
+          "id": "adv_net",
+          "rot": 0
+        },
+        "12,17": {
+          "id": "adv_net",
+          "rot": 0
+        },
+        "12,18": {
+          "id": "adv_net",
+          "rot": 0
+        },
+        "12,19": {
+          "id": "adv_net",
+          "rot": 0
+        },
+        "12,20": {
+          "id": "adv_net",
+          "rot": 0
+        },
+        "12,21": {
+          "id": "adv_net",
+          "rot": 0
+        },
+        "12,22": {
+          "id": "adv_net",
+          "rot": 0
+        },
+        "13,2": {
+          "id": "reinforced",
+          "rot": 0,
+          "paint": "white"
+        },
+        "13,3": {
+          "id": "foundation",
+          "rot": 0,
+          "paint": "white"
+        },
+        "13,4": {
+          "id": "foundation",
+          "rot": 0,
+          "paint": "white"
+        },
+        "13,5": {
+          "id": "foundation",
+          "rot": 0
+        },
+        "13,6": {
+          "id": "foundation",
+          "rot": 0
+        },
+        "13,7": {
+          "id": "foundation",
+          "rot": 0
+        },
+        "13,8": {
+          "id": "foundation",
+          "rot": 0
+        },
+        "13,9": {
+          "id": "foundation",
+          "rot": 0,
+          "paint": "white"
+        },
+        "13,10": {
+          "id": "foundation",
+          "rot": 0,
+          "paint": "white"
+        },
+        "13,11": {
+          "id": "foundation",
+          "rot": 0,
+          "paint": "white"
+        },
+        "13,12": {
+          "id": "adv_net",
+          "rot": 0
+        },
+        "13,13": {
+          "id": "foundation",
+          "rot": 0,
+          "paint": "white"
+        },
+        "13,14": {
+          "id": "foundation",
+          "rot": 0,
+          "paint": "white"
+        },
+        "13,15": {
+          "id": "foundation",
+          "rot": 0,
+          "paint": "white"
+        },
+        "13,16": {
+          "id": "foundation",
+          "rot": 0,
+          "paint": "white"
+        },
+        "13,17": {
+          "id": "foundation",
+          "rot": 0,
+          "paint": "white"
+        },
+        "13,18": {
+          "id": "foundation",
+          "rot": 0,
+          "paint": "white"
+        },
+        "13,19": {
+          "id": "foundation",
+          "rot": 0,
+          "paint": "white"
+        },
+        "13,22": {
+          "id": "reinforced",
+          "rot": 0,
+          "paint": "white"
+        },
+        "14,2": {
+          "id": "reinforced",
+          "rot": 0,
+          "paint": "white"
+        },
+        "14,3": {
+          "id": "foundation",
+          "rot": 0,
+          "paint": "white"
+        },
+        "14,4": {
+          "id": "foundation",
+          "rot": 0,
+          "paint": "white"
+        },
+        "14,5": {
+          "id": "foundation",
+          "rot": 0
+        },
+        "14,6": {
+          "id": "foundation",
+          "rot": 0
+        },
+        "14,7": {
+          "id": "foundation",
+          "rot": 0
+        },
+        "14,8": {
+          "id": "foundation",
+          "rot": 0
+        },
+        "14,9": {
+          "id": "foundation",
+          "rot": 0,
+          "paint": "white"
+        },
+        "14,10": {
+          "id": "foundation",
+          "rot": 0,
+          "paint": "white"
+        },
+        "14,11": {
+          "id": "foundation",
+          "rot": 0,
+          "paint": "white"
+        },
+        "14,12": {
+          "id": "adv_net",
+          "rot": 0
+        },
+        "14,13": {
+          "id": "foundation",
+          "rot": 0,
+          "paint": "white"
+        },
+        "14,14": {
+          "id": "foundation",
+          "rot": 0,
+          "paint": "white"
+        },
+        "14,15": {
+          "id": "foundation",
+          "rot": 0,
+          "paint": "white"
+        },
+        "14,16": {
+          "id": "foundation",
+          "rot": 0,
+          "paint": "white"
+        },
+        "14,17": {
+          "id": "foundation",
+          "rot": 0,
+          "paint": "white"
+        },
+        "14,18": {
+          "id": "foundation",
+          "rot": 0,
+          "paint": "white"
+        },
+        "14,19": {
+          "id": "foundation",
+          "rot": 0,
+          "paint": "white"
+        },
+        "14,22": {
+          "id": "reinforced",
+          "rot": 0,
+          "paint": "white"
+        },
+        "15,2": {
+          "id": "reinforced",
+          "rot": 0,
+          "paint": "white"
+        },
+        "15,3": {
+          "id": "foundation",
+          "rot": 0,
+          "paint": "white"
+        },
+        "15,4": {
+          "id": "foundation",
+          "rot": 0,
+          "paint": "white"
+        },
+        "15,5": {
+          "id": "foundation",
+          "rot": 0
+        },
+        "15,6": {
+          "id": "foundation",
+          "rot": 0
+        },
+        "15,7": {
+          "id": "foundation",
+          "rot": 0
+        },
+        "15,8": {
+          "id": "foundation",
+          "rot": 0
+        },
+        "15,9": {
+          "id": "foundation",
+          "rot": 0,
+          "paint": "white"
+        },
+        "15,10": {
+          "id": "foundation",
+          "rot": 0,
+          "paint": "white"
+        },
+        "15,11": {
+          "id": "foundation",
+          "rot": 0,
+          "paint": "white"
+        },
+        "15,12": {
+          "id": "adv_net",
+          "rot": 0
+        },
+        "15,13": {
+          "id": "foundation",
+          "rot": 0,
+          "paint": "white"
+        },
+        "15,14": {
+          "id": "foundation",
+          "rot": 0,
+          "paint": "white"
+        },
+        "15,15": {
+          "id": "foundation",
+          "rot": 0,
+          "paint": "white"
+        },
+        "15,16": {
+          "id": "foundation",
+          "rot": 0,
+          "paint": "white"
+        },
+        "15,17": {
+          "id": "foundation",
+          "rot": 0,
+          "paint": "white"
+        },
+        "15,18": {
+          "id": "foundation",
+          "rot": 0,
+          "paint": "white"
+        },
+        "15,19": {
+          "id": "foundation",
+          "rot": 0,
+          "paint": "white"
+        },
+        "15,20": {
+          "id": "foundation",
+          "rot": 0,
+          "paint": "white"
+        },
+        "15,21": {
+          "id": "foundation",
+          "rot": 0,
+          "paint": "white"
+        },
+        "15,22": {
+          "id": "reinforced",
+          "rot": 0,
+          "paint": "white"
+        },
+        "16,2": {
+          "id": "reinforced",
+          "rot": 0,
+          "paint": "white"
+        },
+        "16,3": {
+          "id": "foundation",
+          "rot": 0,
+          "paint": "white"
+        },
+        "16,4": {
+          "id": "foundation",
+          "rot": 0,
+          "paint": "white"
+        },
+        "16,5": {
+          "id": "foundation",
+          "rot": 0
+        },
+        "16,6": {
+          "id": "foundation",
+          "rot": 0
+        },
+        "16,7": {
+          "id": "foundation",
+          "rot": 0
+        },
+        "16,8": {
+          "id": "foundation",
+          "rot": 0
+        },
+        "16,9": {
+          "id": "foundation",
+          "rot": 0,
+          "paint": "white"
+        },
+        "16,10": {
+          "id": "foundation",
+          "rot": 0,
+          "paint": "white"
+        },
+        "16,11": {
+          "id": "foundation",
+          "rot": 0,
+          "paint": "white"
+        },
+        "16,12": {
+          "id": "adv_net",
+          "rot": 0
+        },
+        "16,13": {
+          "id": "foundation",
+          "rot": 0,
+          "paint": "white"
+        },
+        "16,14": {
+          "id": "foundation",
+          "rot": 0,
+          "paint": "white"
+        },
+        "16,15": {
+          "id": "foundation",
+          "rot": 0,
+          "paint": "white"
+        },
+        "16,16": {
+          "id": "foundation",
+          "rot": 0,
+          "paint": "white"
+        },
+        "16,17": {
+          "id": "foundation",
+          "rot": 0,
+          "paint": "white"
+        },
+        "16,18": {
+          "id": "foundation",
+          "rot": 0,
+          "paint": "white"
+        },
+        "16,19": {
+          "id": "foundation",
+          "rot": 0,
+          "paint": "white"
+        },
+        "16,20": {
+          "id": "foundation",
+          "rot": 0,
+          "paint": "white"
+        },
+        "16,21": {
+          "id": "foundation",
+          "rot": 0,
+          "paint": "white"
+        },
+        "16,22": {
+          "id": "reinforced",
+          "rot": 0,
+          "paint": "white"
+        },
+        "17,2": {
+          "id": "reinforced",
+          "rot": 0,
+          "paint": "white"
+        },
+        "17,3": {
+          "id": "foundation",
+          "rot": 0,
+          "paint": "white"
+        },
+        "17,4": {
+          "id": "foundation",
+          "rot": 0,
+          "paint": "white"
+        },
+        "17,5": {
+          "id": "foundation",
+          "rot": 0
+        },
+        "17,6": {
+          "id": "foundation",
+          "rot": 0
+        },
+        "17,7": {
+          "id": "foundation",
+          "rot": 0
+        },
+        "17,8": {
+          "id": "foundation",
+          "rot": 0
+        },
+        "17,9": {
+          "id": "foundation",
+          "rot": 0,
+          "paint": "white"
+        },
+        "17,10": {
+          "id": "foundation",
+          "rot": 0,
+          "paint": "white"
+        },
+        "17,11": {
+          "id": "foundation",
+          "rot": 0,
+          "paint": "white"
+        },
+        "17,12": {
+          "id": "adv_net",
+          "rot": 0
+        },
+        "17,13": {
+          "id": "foundation",
+          "rot": 0,
+          "paint": "white"
+        },
+        "17,14": {
+          "id": "foundation",
+          "rot": 0,
+          "paint": "white"
+        },
+        "17,15": {
+          "id": "foundation",
+          "rot": 0,
+          "paint": "white"
+        },
+        "17,16": {
+          "id": "foundation",
+          "rot": 0,
+          "paint": "white"
+        },
+        "17,17": {
+          "id": "foundation",
+          "rot": 0,
+          "paint": "white"
+        },
+        "17,18": {
+          "id": "foundation",
+          "rot": 0,
+          "paint": "white"
+        },
+        "17,19": {
+          "id": "foundation",
+          "rot": 0,
+          "paint": "white"
+        },
+        "17,20": {
+          "id": "foundation",
+          "rot": 0,
+          "paint": "white"
+        },
+        "17,21": {
+          "id": "foundation",
+          "rot": 0,
+          "paint": "white"
+        },
+        "17,22": {
+          "id": "reinforced",
+          "rot": 0,
+          "paint": "white"
+        },
+        "18,2": {
+          "id": "reinforced",
+          "rot": 0,
+          "paint": "white"
+        },
+        "18,3": {
+          "id": "foundation",
+          "rot": 0,
+          "paint": "white"
+        },
+        "18,4": {
+          "id": "foundation",
+          "rot": 0,
+          "paint": "white"
+        },
+        "18,5": {
+          "id": "foundation",
+          "rot": 0,
+          "paint": "white"
+        },
+        "18,6": {
+          "id": "foundation",
+          "rot": 0,
+          "paint": "white"
+        },
+        "18,7": {
+          "id": "foundation",
+          "rot": 0,
+          "paint": "white"
+        },
+        "18,8": {
+          "id": "foundation",
+          "rot": 0,
+          "paint": "white"
+        },
+        "18,9": {
+          "id": "foundation",
+          "rot": 0,
+          "paint": "white"
+        },
+        "18,10": {
+          "id": "foundation",
+          "rot": 0,
+          "paint": "white"
+        },
+        "18,11": {
+          "id": "foundation",
+          "rot": 0,
+          "paint": "white"
+        },
+        "18,12": {
+          "id": "adv_net",
+          "rot": 0
+        },
+        "18,13": {
+          "id": "foundation",
+          "rot": 0,
+          "paint": "white"
+        },
+        "18,14": {
+          "id": "foundation",
+          "rot": 0,
+          "paint": "white"
+        },
+        "18,15": {
+          "id": "foundation",
+          "rot": 0,
+          "paint": "white"
+        },
+        "18,16": {
+          "id": "foundation",
+          "rot": 0,
+          "paint": "white"
+        },
+        "18,17": {
+          "id": "foundation",
+          "rot": 0,
+          "paint": "white"
+        },
+        "18,18": {
+          "id": "foundation",
+          "rot": 0,
+          "paint": "white"
+        },
+        "18,19": {
+          "id": "foundation",
+          "rot": 0,
+          "paint": "white"
+        },
+        "18,20": {
+          "id": "foundation",
+          "rot": 0,
+          "paint": "white"
+        },
+        "18,21": {
+          "id": "foundation",
+          "rot": 0,
+          "paint": "white"
+        },
+        "18,22": {
+          "id": "reinforced",
+          "rot": 0,
+          "paint": "white"
+        },
+        "19,2": {
+          "id": "reinforced",
+          "rot": 0,
+          "paint": "white"
+        },
+        "19,3": {
+          "id": "foundation",
+          "rot": 0,
+          "paint": "white"
+        },
+        "19,4": {
+          "id": "foundation",
+          "rot": 0,
+          "paint": "white"
+        },
+        "19,5": {
+          "id": "foundation",
+          "rot": 0,
+          "paint": "white"
+        },
+        "19,6": {
+          "id": "foundation",
+          "rot": 0,
+          "paint": "white"
+        },
+        "19,7": {
+          "id": "foundation",
+          "rot": 0,
+          "paint": "white"
+        },
+        "19,8": {
+          "id": "foundation",
+          "rot": 0,
+          "paint": "white"
+        },
+        "19,9": {
+          "id": "foundation",
+          "rot": 0,
+          "paint": "white"
+        },
+        "19,10": {
+          "id": "foundation",
+          "rot": 0,
+          "paint": "white"
+        },
+        "19,11": {
+          "id": "foundation",
+          "rot": 0,
+          "paint": "white"
+        },
+        "19,12": {
+          "id": "adv_net",
+          "rot": 0
+        },
+        "19,13": {
+          "id": "foundation",
+          "rot": 0,
+          "paint": "white"
+        },
+        "19,14": {
+          "id": "foundation",
+          "rot": 0,
+          "paint": "white"
+        },
+        "19,15": {
+          "id": "foundation",
+          "rot": 0,
+          "paint": "white"
+        },
+        "19,16": {
+          "id": "foundation",
+          "rot": 0,
+          "paint": "white"
+        },
+        "19,17": {
+          "id": "foundation",
+          "rot": 0,
+          "paint": "white"
+        },
+        "19,18": {
+          "id": "foundation",
+          "rot": 0,
+          "paint": "white"
+        },
+        "19,19": {
+          "id": "foundation",
+          "rot": 0,
+          "paint": "white"
+        },
+        "19,20": {
+          "id": "foundation",
+          "rot": 0,
+          "paint": "white"
+        },
+        "19,21": {
+          "id": "foundation",
+          "rot": 0,
+          "paint": "white"
+        },
+        "19,22": {
+          "id": "reinforced",
+          "rot": 0,
+          "paint": "white"
+        },
+        "20,2": {
+          "id": "reinforced",
+          "rot": 0,
+          "paint": "white"
+        },
+        "20,3": {
+          "id": "foundation",
+          "rot": 0,
+          "paint": "white"
+        },
+        "20,4": {
+          "id": "foundation",
+          "rot": 0,
+          "paint": "white"
+        },
+        "20,5": {
+          "id": "foundation",
+          "rot": 0,
+          "paint": "white"
+        },
+        "20,6": {
+          "id": "foundation",
+          "rot": 0,
+          "paint": "white"
+        },
+        "20,7": {
+          "id": "foundation",
+          "rot": 0,
+          "paint": "white"
+        },
+        "20,8": {
+          "id": "foundation",
+          "rot": 0,
+          "paint": "white"
+        },
+        "20,9": {
+          "id": "foundation",
+          "rot": 0,
+          "paint": "white"
+        },
+        "20,10": {
+          "id": "foundation",
+          "rot": 0,
+          "paint": "white"
+        },
+        "20,11": {
+          "id": "foundation",
+          "rot": 0,
+          "paint": "white"
+        },
+        "20,12": {
+          "id": "adv_net",
+          "rot": 0
+        },
+        "20,13": {
+          "id": "foundation",
+          "rot": 0,
+          "paint": "white"
+        },
+        "20,14": {
+          "id": "foundation",
+          "rot": 0,
+          "paint": "white"
+        },
+        "20,15": {
+          "id": "foundation",
+          "rot": 0,
+          "paint": "white"
+        },
+        "20,16": {
+          "id": "foundation",
+          "rot": 0,
+          "paint": "white"
+        },
+        "20,17": {
+          "id": "foundation",
+          "rot": 0,
+          "paint": "white"
+        },
+        "20,18": {
+          "id": "foundation",
+          "rot": 0,
+          "paint": "white"
+        },
+        "20,19": {
+          "id": "foundation",
+          "rot": 0,
+          "paint": "white"
+        },
+        "20,20": {
+          "id": "foundation",
+          "rot": 0,
+          "paint": "white"
+        },
+        "20,21": {
+          "id": "foundation",
+          "rot": 0,
+          "paint": "white"
+        },
+        "20,22": {
+          "id": "reinforced",
+          "rot": 0,
+          "paint": "white"
+        },
+        "21,2": {
+          "id": "reinforced",
+          "rot": 0,
+          "paint": "white"
+        },
+        "21,3": {
+          "id": "foundation",
+          "rot": 0,
+          "paint": "white"
+        },
+        "21,4": {
+          "id": "foundation",
+          "rot": 0,
+          "paint": "white"
+        },
+        "21,5": {
+          "id": "foundation",
+          "rot": 0,
+          "paint": "white"
+        },
+        "21,6": {
+          "id": "foundation",
+          "rot": 0,
+          "paint": "white"
+        },
+        "21,7": {
+          "id": "foundation",
+          "rot": 0,
+          "paint": "white"
+        },
+        "21,8": {
+          "id": "foundation",
+          "rot": 0,
+          "paint": "white"
+        },
+        "21,9": {
+          "id": "foundation",
+          "rot": 0,
+          "paint": "white"
+        },
+        "21,10": {
+          "id": "foundation",
+          "rot": 0,
+          "paint": "white"
+        },
+        "21,11": {
+          "id": "foundation",
+          "rot": 0,
+          "paint": "white"
+        },
+        "21,12": {
+          "id": "adv_net",
+          "rot": 0
+        },
+        "21,13": {
+          "id": "foundation",
+          "rot": 0,
+          "paint": "white"
+        },
+        "21,14": {
+          "id": "foundation",
+          "rot": 0,
+          "paint": "white"
+        },
+        "21,15": {
+          "id": "foundation",
+          "rot": 0,
+          "paint": "white"
+        },
+        "21,16": {
+          "id": "foundation",
+          "rot": 0,
+          "paint": "white"
+        },
+        "21,17": {
+          "id": "foundation",
+          "rot": 0,
+          "paint": "white"
+        },
+        "21,18": {
+          "id": "foundation",
+          "rot": 0,
+          "paint": "white"
+        },
+        "21,19": {
+          "id": "foundation",
+          "rot": 0,
+          "paint": "white"
+        },
+        "21,20": {
+          "id": "foundation",
+          "rot": 0,
+          "paint": "white"
+        },
+        "21,21": {
+          "id": "foundation",
+          "rot": 0,
+          "paint": "white"
+        },
+        "21,22": {
+          "id": "reinforced",
+          "rot": 0,
+          "paint": "white"
+        },
+        "22,2": {
+          "id": "reinforced",
+          "rot": 0,
+          "paint": "white"
+        },
+        "22,3": {
+          "id": "reinforced",
+          "rot": 0,
+          "paint": "white"
+        },
+        "22,4": {
+          "id": "reinforced",
+          "rot": 0,
+          "paint": "white"
+        },
+        "22,5": {
+          "id": "reinforced",
+          "rot": 0,
+          "paint": "white"
+        },
+        "22,6": {
+          "id": "reinforced",
+          "rot": 0,
+          "paint": "white"
+        },
+        "22,7": {
+          "id": "reinforced",
+          "rot": 0,
+          "paint": "white"
+        },
+        "22,8": {
+          "id": "reinforced",
+          "rot": 0,
+          "paint": "white"
+        },
+        "22,9": {
+          "id": "reinforced",
+          "rot": 0,
+          "paint": "white"
+        },
+        "22,10": {
+          "id": "reinforced",
+          "rot": 0,
+          "paint": "white"
+        },
+        "22,11": {
+          "id": "reinforced",
+          "rot": 0,
+          "paint": "white"
+        },
+        "22,12": {
+          "id": "adv_net",
+          "rot": 0
+        },
+        "22,13": {
+          "id": "reinforced",
+          "rot": 0,
+          "paint": "white"
+        },
+        "22,14": {
+          "id": "reinforced",
+          "rot": 0,
+          "paint": "white"
+        },
+        "22,15": {
+          "id": "reinforced",
+          "rot": 0,
+          "paint": "white"
+        },
+        "22,16": {
+          "id": "reinforced",
+          "rot": 0,
+          "paint": "white"
+        },
+        "22,17": {
+          "id": "reinforced",
+          "rot": 0,
+          "paint": "white"
+        },
+        "22,18": {
+          "id": "reinforced",
+          "rot": 0,
+          "paint": "white"
+        },
+        "22,19": {
+          "id": "reinforced",
+          "rot": 0,
+          "paint": "white"
+        },
+        "22,20": {
+          "id": "reinforced",
+          "rot": 0,
+          "paint": "white"
+        },
+        "22,21": {
+          "id": "reinforced",
+          "rot": 0,
+          "paint": "white"
+        },
+        "22,22": {
+          "id": "reinforced",
+          "rot": 0,
+          "paint": "white"
+        }
+      },
+      "edge": {
+        "4,5,0": {
+          "id": "wall",
+          "rot": 0,
+          "paint": "white"
+        },
+        "4,10,2": {
+          "id": "wall",
+          "rot": 2,
+          "paint": "white"
+        },
+        "5,5,0": {
+          "id": "window",
+          "rot": 0,
+          "paint": "white"
+        },
+        "5,10,2": {
+          "id": "window",
+          "rot": 2,
+          "paint": "white"
+        },
+        "6,5,0": {
+          "id": "window",
+          "rot": 0,
+          "paint": "white"
+        },
+        "6,10,2": {
+          "id": "window",
+          "rot": 2,
+          "paint": "white"
+        },
+        "7,5,0": {
+          "id": "window",
+          "rot": 0,
+          "paint": "white"
+        },
+        "7,10,2": {
+          "id": "window",
+          "rot": 2,
+          "paint": "white"
+        },
+        "8,5,0": {
+          "id": "window",
+          "rot": 0,
+          "paint": "white"
+        },
+        "8,10,2": {
+          "id": "window",
+          "rot": 2,
+          "paint": "white"
+        },
+        "9,5,0": {
+          "id": "window",
+          "rot": 0,
+          "paint": "white"
+        },
+        "9,10,2": {
+          "id": "window",
+          "rot": 2,
+          "paint": "white"
+        },
+        "10,5,0": {
+          "id": "window",
+          "rot": 0,
+          "paint": "white"
+        },
+        "10,10,2": {
+          "id": "door",
+          "rot": 2,
+          "paint": "charcoal"
+        },
+        "11,5,0": {
+          "id": "door",
+          "rot": 0,
+          "paint": "charcoal"
+        },
+        "11,10,2": {
+          "id": "wall",
+          "rot": 2,
+          "paint": "white"
+        },
+        "4,5,3": {
+          "id": "wall",
+          "rot": 3,
+          "paint": "white"
+        },
+        "11,5,1": {
+          "id": "wall",
+          "rot": 1,
+          "paint": "white"
+        },
+        "4,6,3": {
+          "id": "window",
+          "rot": 3,
+          "paint": "white"
+        },
+        "11,6,1": {
+          "id": "window",
+          "rot": 1,
+          "paint": "white"
+        },
+        "4,7,3": {
+          "id": "window",
+          "rot": 3,
+          "paint": "white"
+        },
+        "4,8,3": {
+          "id": "window",
+          "rot": 3,
+          "paint": "white"
+        },
+        "4,9,3": {
+          "id": "window",
+          "rot": 3,
+          "paint": "white"
+        },
+        "11,9,1": {
+          "id": "window",
+          "rot": 1,
+          "paint": "white"
+        },
+        "4,10,3": {
+          "id": "wall",
+          "rot": 3,
+          "paint": "white"
+        },
+        "11,10,1": {
+          "id": "wall",
+          "rot": 1,
+          "paint": "white"
+        },
+        "13,5,0": {
+          "id": "wall",
+          "rot": 0,
+          "paint": "white"
+        },
+        "13,8,2": {
+          "id": "wall",
+          "rot": 2,
+          "paint": "white"
+        },
+        "14,5,0": {
+          "id": "window",
+          "rot": 0,
+          "paint": "white"
+        },
+        "14,8,2": {
+          "id": "window",
+          "rot": 2,
+          "paint": "white"
+        },
+        "15,5,0": {
+          "id": "window",
+          "rot": 0,
+          "paint": "white"
+        },
+        "15,8,2": {
+          "id": "door",
+          "rot": 2,
+          "paint": "charcoal"
+        },
+        "16,5,0": {
+          "id": "door",
+          "rot": 0,
+          "paint": "charcoal"
+        },
+        "16,8,2": {
+          "id": "window",
+          "rot": 2,
+          "paint": "white"
+        },
+        "17,5,0": {
+          "id": "wall",
+          "rot": 0,
+          "paint": "white"
+        },
+        "17,8,2": {
+          "id": "wall",
+          "rot": 2,
+          "paint": "white"
+        },
+        "13,5,3": {
+          "id": "wall",
+          "rot": 3,
+          "paint": "white"
+        },
+        "17,5,1": {
+          "id": "wall",
+          "rot": 1,
+          "paint": "white"
+        },
+        "13,6,3": {
+          "id": "window",
+          "rot": 3,
+          "paint": "white"
+        },
+        "17,6,1": {
+          "id": "window",
+          "rot": 1,
+          "paint": "white"
+        },
+        "17,7,1": {
+          "id": "window",
+          "rot": 1,
+          "paint": "white"
+        },
+        "17,8,1": {
+          "id": "wall",
+          "rot": 1,
+          "paint": "white"
+        },
+        "4,15,0": {
+          "id": "railing",
+          "rot": 0,
+          "paint": "white"
+        },
+        "4,19,2": {
+          "id": "railing",
+          "rot": 2,
+          "paint": "white"
+        },
+        "5,15,0": {
+          "id": "railing",
+          "rot": 0,
+          "paint": "white"
+        },
+        "5,19,2": {
+          "id": "railing",
+          "rot": 2,
+          "paint": "white"
+        },
+        "6,19,2": {
+          "id": "railing",
+          "rot": 2,
+          "paint": "white"
+        },
+        "7,15,0": {
+          "id": "railing",
+          "rot": 0,
+          "paint": "white"
+        },
+        "7,19,2": {
+          "id": "railing",
+          "rot": 2,
+          "paint": "white"
+        },
+        "8,15,0": {
+          "id": "railing",
+          "rot": 0,
+          "paint": "white"
+        },
+        "8,19,2": {
+          "id": "railing",
+          "rot": 2,
+          "paint": "white"
+        },
+        "9,15,0": {
+          "id": "railing",
+          "rot": 0,
+          "paint": "white"
+        },
+        "9,19,2": {
+          "id": "railing",
+          "rot": 2,
+          "paint": "white"
+        },
+        "4,15,3": {
+          "id": "railing",
+          "rot": 3,
+          "paint": "white"
+        },
+        "9,15,1": {
+          "id": "railing",
+          "rot": 1,
+          "paint": "white"
+        },
+        "4,16,3": {
+          "id": "railing",
+          "rot": 3,
+          "paint": "white"
+        },
+        "9,16,1": {
+          "id": "railing",
+          "rot": 1,
+          "paint": "white"
+        },
+        "4,17,3": {
+          "id": "railing",
+          "rot": 3,
+          "paint": "white"
+        },
+        "9,17,1": {
+          "id": "railing",
+          "rot": 1,
+          "paint": "white"
+        },
+        "4,18,3": {
+          "id": "railing",
+          "rot": 3,
+          "paint": "white"
+        },
+        "9,18,1": {
+          "id": "railing",
+          "rot": 1,
+          "paint": "white"
+        },
+        "4,19,3": {
+          "id": "railing",
+          "rot": 3,
+          "paint": "white"
+        },
+        "9,19,1": {
+          "id": "railing",
+          "rot": 1,
+          "paint": "white"
+        },
+        "15,14,0": {
+          "id": "wall",
+          "rot": 0,
+          "paint": "white"
+        },
+        "15,18,2": {
+          "id": "wall",
+          "rot": 2,
+          "paint": "white"
+        },
+        "16,14,0": {
+          "id": "window",
+          "rot": 0,
+          "paint": "white"
+        },
+        "16,18,2": {
+          "id": "window",
+          "rot": 2,
+          "paint": "white"
+        },
+        "17,14,0": {
+          "id": "window",
+          "rot": 0,
+          "paint": "white"
+        },
+        "17,18,2": {
+          "id": "window",
+          "rot": 2,
+          "paint": "white"
+        },
+        "18,14,0": {
+          "id": "window",
+          "rot": 0,
+          "paint": "white"
+        },
+        "18,18,2": {
+          "id": "window",
+          "rot": 2,
+          "paint": "white"
+        },
+        "19,14,0": {
+          "id": "wall",
+          "rot": 0,
+          "paint": "white"
+        },
+        "19,18,2": {
+          "id": "wall",
+          "rot": 2,
+          "paint": "white"
+        },
+        "15,14,3": {
+          "id": "wall",
+          "rot": 3,
+          "paint": "white"
+        },
+        "19,14,1": {
+          "id": "wall",
+          "rot": 1,
+          "paint": "white"
+        },
+        "15,15,3": {
+          "id": "window",
+          "rot": 3,
+          "paint": "white"
+        },
+        "19,15,1": {
+          "id": "window",
+          "rot": 1,
+          "paint": "white"
+        },
+        "15,16,3": {
+          "id": "door",
+          "rot": 3,
+          "paint": "charcoal"
+        },
+        "19,16,1": {
+          "id": "window",
+          "rot": 1,
+          "paint": "white"
+        },
+        "15,17,3": {
+          "id": "window",
+          "rot": 3,
+          "paint": "white"
+        },
+        "19,17,1": {
+          "id": "window",
+          "rot": 1,
+          "paint": "white"
+        },
+        "15,18,3": {
+          "id": "wall",
+          "rot": 3,
+          "paint": "white"
+        },
+        "19,18,1": {
+          "id": "wall",
+          "rot": 1,
+          "paint": "white"
+        },
+        "2,22,2": {
+          "id": "railing",
+          "rot": 2,
+          "paint": "white"
+        },
+        "3,22,2": {
+          "id": "railing",
+          "rot": 2,
+          "paint": "white"
+        },
+        "4,22,2": {
+          "id": "railing",
+          "rot": 2,
+          "paint": "white"
+        },
+        "5,22,2": {
+          "id": "railing",
+          "rot": 2,
+          "paint": "white"
+        },
+        "6,22,2": {
+          "id": "railing",
+          "rot": 2,
+          "paint": "white"
+        },
+        "7,22,2": {
+          "id": "railing",
+          "rot": 2,
+          "paint": "white"
+        },
+        "8,22,2": {
+          "id": "railing",
+          "rot": 2,
+          "paint": "white"
+        },
+        "9,22,2": {
+          "id": "railing",
+          "rot": 2,
+          "paint": "white"
+        },
+        "10,22,2": {
+          "id": "railing",
+          "rot": 2,
+          "paint": "white"
+        },
+        "11,22,2": {
+          "id": "railing",
+          "rot": 2,
+          "paint": "white"
+        },
+        "13,22,2": {
+          "id": "railing",
+          "rot": 2,
+          "paint": "white"
+        },
+        "14,22,2": {
+          "id": "railing",
+          "rot": 2,
+          "paint": "white"
+        },
+        "15,22,2": {
+          "id": "railing",
+          "rot": 2,
+          "paint": "white"
+        },
+        "16,22,2": {
+          "id": "railing",
+          "rot": 2,
+          "paint": "white"
+        },
+        "17,22,2": {
+          "id": "railing",
+          "rot": 2,
+          "paint": "white"
+        },
+        "18,22,2": {
+          "id": "railing",
+          "rot": 2,
+          "paint": "white"
+        },
+        "19,22,2": {
+          "id": "railing",
+          "rot": 2,
+          "paint": "white"
+        },
+        "20,22,2": {
+          "id": "railing",
+          "rot": 2,
+          "paint": "white"
+        },
+        "21,22,2": {
+          "id": "railing",
+          "rot": 2,
+          "paint": "white"
+        },
+        "22,22,2": {
+          "id": "railing",
+          "rot": 2,
+          "paint": "white"
+        },
+        "2,4,3": {
+          "id": "railing",
+          "rot": 3,
+          "paint": "white"
+        },
+        "2,5,3": {
+          "id": "railing",
+          "rot": 3,
+          "paint": "white"
+        },
+        "2,6,3": {
+          "id": "railing",
+          "rot": 3,
+          "paint": "white"
+        },
+        "2,7,3": {
+          "id": "railing",
+          "rot": 3,
+          "paint": "white"
+        },
+        "2,8,3": {
+          "id": "railing",
+          "rot": 3,
+          "paint": "white"
+        },
+        "2,9,3": {
+          "id": "railing",
+          "rot": 3,
+          "paint": "white"
+        },
+        "2,10,3": {
+          "id": "railing",
+          "rot": 3,
+          "paint": "white"
+        },
+        "2,11,3": {
+          "id": "railing",
+          "rot": 3,
+          "paint": "white"
+        },
+        "2,13,3": {
+          "id": "railing",
+          "rot": 3,
+          "paint": "white"
+        },
+        "2,14,3": {
+          "id": "railing",
+          "rot": 3,
+          "paint": "white"
+        },
+        "2,15,3": {
+          "id": "railing",
+          "rot": 3,
+          "paint": "white"
+        },
+        "2,16,3": {
+          "id": "railing",
+          "rot": 3,
+          "paint": "white"
+        },
+        "2,17,3": {
+          "id": "railing",
+          "rot": 3,
+          "paint": "white"
+        },
+        "2,18,3": {
+          "id": "railing",
+          "rot": 3,
+          "paint": "white"
+        },
+        "2,19,3": {
+          "id": "railing",
+          "rot": 3,
+          "paint": "white"
+        },
+        "2,20,3": {
+          "id": "railing",
+          "rot": 3,
+          "paint": "white"
+        },
+        "2,21,3": {
+          "id": "railing",
+          "rot": 3,
+          "paint": "white"
+        },
+        "2,22,3": {
+          "id": "railing",
+          "rot": 3,
+          "paint": "white"
+        }
+      },
+      "attach": {
+        "5,5,0": {
+          "id": "lantern",
+          "rot": 0
+        },
+        "9,10,2": {
+          "id": "lantern",
+          "rot": 2
+        },
+        "14,5,0": {
+          "id": "lantern",
+          "rot": 0
+        },
+        "17,7,1": {
+          "id": "lantern",
+          "rot": 1
+        }
+      },
+      "pillar": {
+        "4,5": {
+          "id": "pillar",
+          "rot": 0,
+          "paint": "charcoal"
+        },
+        "8,5": {
+          "id": "pillar",
+          "rot": 0,
+          "paint": "charcoal"
+        },
+        "11,5": {
+          "id": "pillar",
+          "rot": 0,
+          "paint": "charcoal"
+        },
+        "13,5": {
+          "id": "pillar",
+          "rot": 0,
+          "paint": "charcoal"
+        },
+        "17,5": {
+          "id": "pillar",
+          "rot": 0,
+          "paint": "charcoal"
+        },
+        "4,10": {
+          "id": "pillar",
+          "rot": 0,
+          "paint": "charcoal"
+        },
+        "8,10": {
+          "id": "pillar",
+          "rot": 0,
+          "paint": "charcoal"
+        },
+        "11,10": {
+          "id": "pillar",
+          "rot": 0,
+          "paint": "charcoal"
+        },
+        "13,8": {
+          "id": "pillar",
+          "rot": 0,
+          "paint": "charcoal"
+        },
+        "17,8": {
+          "id": "pillar",
+          "rot": 0,
+          "paint": "charcoal"
+        },
+        "11,8": {
+          "id": "pillar",
+          "rot": 0,
+          "paint": "charcoal"
+        },
+        "15,14": {
+          "id": "pillar",
+          "rot": 0,
+          "paint": "charcoal"
+        },
+        "19,14": {
+          "id": "pillar",
+          "rot": 0,
+          "paint": "charcoal"
+        },
+        "15,18": {
+          "id": "pillar",
+          "rot": 0,
+          "paint": "charcoal"
+        },
+        "19,18": {
+          "id": "pillar",
+          "rot": 0,
+          "paint": "charcoal"
+        }
+      },
+      "objects": [
+        {
+          "uid": 100,
+          "id": "piano",
+          "x": 5,
+          "y": 8,
+          "rot": 1
+        },
+        {
+          "uid": 101,
+          "id": "sofa",
+          "x": 5,
+          "y": 6,
+          "rot": 0,
+          "paint": "sand"
+        },
+        {
+          "uid": 102,
+          "id": "sofa",
+          "x": 7,
+          "y": 6,
+          "rot": 0,
+          "paint": "sand"
+        },
+        {
+          "uid": 103,
+          "id": "sofa",
+          "x": 8,
+          "y": 8,
+          "rot": 3,
+          "paint": "sand"
+        },
+        {
+          "uid": 104,
+          "id": "table",
+          "x": 7,
+          "y": 7,
+          "rot": 0,
+          "paint": "white"
+        },
+        {
+          "uid": 105,
+          "id": "plant_pot",
+          "x": 4,
+          "y": 5,
+          "rot": 0
+        },
+        {
+          "uid": 106,
+          "id": "plant_pot",
+          "x": 4,
+          "y": 10,
+          "rot": 0
+        },
+        {
+          "uid": 107,
+          "id": "plant_pot",
+          "x": 9,
+          "y": 10,
+          "rot": 0
+        },
+        {
+          "uid": 108,
+          "id": "clock",
+          "x": 9,
+          "y": 5,
+          "rot": 0
+        },
+        {
+          "uid": 109,
+          "id": "radio",
+          "x": 7,
+          "y": 5,
+          "rot": 0
+        },
+        {
+          "uid": 110,
+          "id": "stair",
+          "x": 10,
+          "y": 5,
+          "rot": 0
+        },
+        {
+          "uid": 111,
+          "id": "table",
+          "x": 14,
+          "y": 7,
+          "rot": 0,
+          "paint": "white"
+        },
+        {
+          "uid": 112,
+          "id": "table",
+          "x": 15,
+          "y": 7,
+          "rot": 0,
+          "paint": "white"
+        },
+        {
+          "uid": 113,
+          "id": "chair",
+          "x": 14,
+          "y": 8,
+          "rot": 0
+        },
+        {
+          "uid": 114,
+          "id": "chair",
+          "x": 16,
+          "y": 8,
+          "rot": 0
+        },
+        {
+          "uid": 115,
+          "id": "grill_elec",
+          "x": 17,
+          "y": 7,
+          "rot": 3
+        },
+        {
+          "uid": 116,
+          "id": "cooking_pot",
+          "x": 17,
+          "y": 8,
+          "rot": 3
+        },
+        {
+          "uid": 117,
+          "id": "juicer",
+          "x": 16,
+          "y": 7,
+          "rot": 2
+        },
+        {
+          "uid": 118,
+          "id": "cupboard",
+          "x": 13,
+          "y": 6,
+          "rot": 1,
+          "paint": "white"
+        },
+        {
+          "uid": 119,
+          "id": "chest_lg",
+          "x": 13,
+          "y": 5,
+          "rot": 0
+        },
+        {
+          "uid": 120,
+          "id": "chest_lg",
+          "x": 14,
+          "y": 5,
+          "rot": 0
+        },
+        {
+          "uid": 121,
+          "id": "chest_lg",
+          "x": 15,
+          "y": 5,
+          "rot": 0
+        },
+        {
+          "uid": 122,
+          "id": "smelter_elec",
+          "x": 17,
+          "y": 5,
+          "rot": 0
+        },
+        {
+          "uid": 123,
+          "id": "recycler",
+          "x": 17,
+          "y": 6,
+          "rot": 3
+        },
+        {
+          "uid": 124,
+          "id": "research",
+          "x": 16,
+          "y": 6,
+          "rot": 0
+        },
+        {
+          "uid": 125,
+          "id": "charger",
+          "x": 15,
+          "y": 6,
+          "rot": 0
+        },
+        {
+          "uid": 126,
+          "id": "paint_mill",
+          "x": 14,
+          "y": 6,
+          "rot": 0
+        },
+        {
+          "uid": 127,
+          "id": "engine",
+          "x": 3,
+          "y": 1,
+          "rot": 2
+        },
+        {
+          "uid": 128,
+          "id": "engine",
+          "x": 6,
+          "y": 1,
+          "rot": 2
+        },
+        {
+          "uid": 129,
+          "id": "engine",
+          "x": 9,
+          "y": 1,
+          "rot": 2
+        },
+        {
+          "uid": 130,
+          "id": "engine",
+          "x": 13,
+          "y": 1,
+          "rot": 2
+        },
+        {
+          "uid": 131,
+          "id": "engine",
+          "x": 16,
+          "y": 1,
+          "rot": 2
+        },
+        {
+          "uid": 132,
+          "id": "engine",
+          "x": 19,
+          "y": 1,
+          "rot": 2
+        },
+        {
+          "uid": 133,
+          "id": "biofuel",
+          "x": 5,
+          "y": 3,
+          "rot": 0
+        },
+        {
+          "uid": 134,
+          "id": "fuel_tank",
+          "x": 6,
+          "y": 3,
+          "rot": 0
+        },
+        {
+          "uid": 135,
+          "id": "biofuel",
+          "x": 14,
+          "y": 3,
+          "rot": 0
+        },
+        {
+          "uid": 136,
+          "id": "fuel_tank",
+          "x": 15,
+          "y": 3,
+          "rot": 0
+        },
+        {
+          "uid": 137,
+          "id": "water_tank",
+          "x": 18,
+          "y": 3,
+          "rot": 0
+        },
+        {
+          "uid": 138,
+          "id": "water_tank",
+          "x": 19,
+          "y": 3,
+          "rot": 0
+        },
+        {
+          "uid": 139,
+          "id": "purifier_elec",
+          "x": 22,
+          "y": 6,
+          "rot": 0
+        },
+        {
+          "uid": 140,
+          "id": "purifier_elec",
+          "x": 22,
+          "y": 8,
+          "rot": 0
+        },
+        {
+          "uid": 141,
+          "id": "adv_anchor",
+          "x": 13,
+          "y": 20,
+          "rot": 0
+        },
+        {
+          "uid": 142,
+          "id": "grass_plot",
+          "x": 4,
+          "y": 15,
+          "rot": 0
+        },
+        {
+          "uid": 143,
+          "id": "grass_plot",
+          "x": 4,
+          "y": 16,
+          "rot": 0
+        },
+        {
+          "uid": 144,
+          "id": "grass_plot",
+          "x": 4,
+          "y": 17,
+          "rot": 0
+        },
+        {
+          "uid": 145,
+          "id": "grass_plot",
+          "x": 4,
+          "y": 18,
+          "rot": 0
+        },
+        {
+          "uid": 146,
+          "id": "grass_plot",
+          "x": 4,
+          "y": 19,
+          "rot": 0
+        },
+        {
+          "uid": 147,
+          "id": "grass_plot",
+          "x": 5,
+          "y": 15,
+          "rot": 0
+        },
+        {
+          "uid": 148,
+          "id": "grass_plot",
+          "x": 5,
+          "y": 16,
+          "rot": 0
+        },
+        {
+          "uid": 149,
+          "id": "grass_plot",
+          "x": 5,
+          "y": 17,
+          "rot": 0
+        },
+        {
+          "uid": 150,
+          "id": "grass_plot",
+          "x": 5,
+          "y": 18,
+          "rot": 0
+        },
+        {
+          "uid": 151,
+          "id": "grass_plot",
+          "x": 5,
+          "y": 19,
+          "rot": 0
+        },
+        {
+          "uid": 152,
+          "id": "grass_plot",
+          "x": 6,
+          "y": 15,
+          "rot": 0
+        },
+        {
+          "uid": 153,
+          "id": "grass_plot",
+          "x": 6,
+          "y": 16,
+          "rot": 0
+        },
+        {
+          "uid": 154,
+          "id": "sprinkler",
+          "x": 6,
+          "y": 17,
+          "rot": 0
+        },
+        {
+          "uid": 155,
+          "id": "grass_plot",
+          "x": 6,
+          "y": 18,
+          "rot": 0
+        },
+        {
+          "uid": 156,
+          "id": "grass_plot",
+          "x": 6,
+          "y": 19,
+          "rot": 0
+        },
+        {
+          "uid": 157,
+          "id": "grass_plot",
+          "x": 7,
+          "y": 15,
+          "rot": 0
+        },
+        {
+          "uid": 158,
+          "id": "grass_plot",
+          "x": 7,
+          "y": 16,
+          "rot": 0
+        },
+        {
+          "uid": 159,
+          "id": "grass_plot",
+          "x": 7,
+          "y": 17,
+          "rot": 0
+        },
+        {
+          "uid": 160,
+          "id": "grass_plot",
+          "x": 7,
+          "y": 18,
+          "rot": 0
+        },
+        {
+          "uid": 161,
+          "id": "grass_plot",
+          "x": 7,
+          "y": 19,
+          "rot": 0
+        },
+        {
+          "uid": 162,
+          "id": "grass_plot",
+          "x": 8,
+          "y": 15,
+          "rot": 0
+        },
+        {
+          "uid": 163,
+          "id": "grass_plot",
+          "x": 8,
+          "y": 16,
+          "rot": 0
+        },
+        {
+          "uid": 164,
+          "id": "sprinkler",
+          "x": 8,
+          "y": 17,
+          "rot": 0
+        },
+        {
+          "uid": 165,
+          "id": "grass_plot",
+          "x": 8,
+          "y": 18,
+          "rot": 0
+        },
+        {
+          "uid": 166,
+          "id": "grass_plot",
+          "x": 8,
+          "y": 19,
+          "rot": 0
+        },
+        {
+          "uid": 167,
+          "id": "grass_plot",
+          "x": 9,
+          "y": 15,
+          "rot": 0
+        },
+        {
+          "uid": 168,
+          "id": "grass_plot",
+          "x": 9,
+          "y": 16,
+          "rot": 0
+        },
+        {
+          "uid": 169,
+          "id": "grass_plot",
+          "x": 9,
+          "y": 17,
+          "rot": 0
+        },
+        {
+          "uid": 170,
+          "id": "grass_plot",
+          "x": 9,
+          "y": 18,
+          "rot": 0
+        },
+        {
+          "uid": 171,
+          "id": "grass_plot",
+          "x": 9,
+          "y": 19,
+          "rot": 0
+        },
+        {
+          "uid": 172,
+          "id": "plot_lg",
+          "x": 3,
+          "y": 13,
+          "rot": 0
+        },
+        {
+          "uid": 173,
+          "id": "plot_lg",
+          "x": 10,
+          "y": 13,
+          "rot": 0
+        },
+        {
+          "uid": 174,
+          "id": "table",
+          "x": 6,
+          "y": 13,
+          "rot": 0,
+          "paint": "white"
+        },
+        {
+          "uid": 175,
+          "id": "chair",
+          "x": 5,
+          "y": 13,
+          "rot": 1
+        },
+        {
+          "uid": 176,
+          "id": "chair",
+          "x": 7,
+          "y": 13,
+          "rot": 3
+        },
+        {
+          "uid": 177,
+          "id": "plot_md",
+          "x": 3,
+          "y": 20,
+          "rot": 0
+        },
+        {
+          "uid": 178,
+          "id": "plot_md",
+          "x": 10,
+          "y": 20,
+          "rot": 0
+        },
+        {
+          "uid": 179,
+          "id": "plot_lg",
+          "x": 16,
+          "y": 14,
+          "rot": 0
+        },
+        {
+          "uid": 180,
+          "id": "plot_lg",
+          "x": 16,
+          "y": 17,
+          "rot": 0
+        },
+        {
+          "uid": 181,
+          "id": "sprinkler",
+          "x": 17,
+          "y": 16,
+          "rot": 0
+        },
+        {
+          "uid": 182,
+          "id": "plot_md",
+          "x": 19,
+          "y": 15,
+          "rot": 0
+        },
+        {
+          "uid": 183,
+          "id": "plot_md",
+          "x": 19,
+          "y": 17,
+          "rot": 0
+        },
+        {
+          "uid": 184,
+          "id": "plot_sm",
+          "x": 18,
+          "y": 15,
+          "rot": 0
+        },
+        {
+          "uid": 185,
+          "id": "plot_sm",
+          "x": 18,
+          "y": 17,
+          "rot": 0
+        },
+        {
+          "uid": 186,
+          "id": "beehive",
+          "x": 21,
+          "y": 14,
+          "rot": 3
+        },
+        {
+          "uid": 187,
+          "id": "beehive",
+          "x": 21,
+          "y": 15,
+          "rot": 3
+        },
+        {
+          "uid": 188,
+          "id": "beehive",
+          "x": 21,
+          "y": 16,
+          "rot": 3
+        },
+        {
+          "uid": 189,
+          "id": "beehive",
+          "x": 21,
+          "y": 17,
+          "rot": 3
+        },
+        {
+          "uid": 190,
+          "id": "plot_sm",
+          "x": 20,
+          "y": 15,
+          "rot": 0
+        },
+        {
+          "uid": 191,
+          "id": "plot_sm",
+          "x": 20,
+          "y": 16,
+          "rot": 0
+        },
+        {
+          "uid": 192,
+          "id": "scarecrow",
+          "x": 14,
+          "y": 14,
+          "rot": 0
+        },
+        {
+          "uid": 193,
+          "id": "bird_nest",
+          "x": 20,
+          "y": 20,
+          "rot": 0
+        },
+        {
+          "uid": 194,
+          "id": "bird_nest",
+          "x": 20,
+          "y": 21,
+          "rot": 0
+        }
+      ],
+      "occ": {}
+    },
+    {
+      "base": {
+        "4,5": {
+          "id": "floor",
+          "rot": 0
+        },
+        "4,6": {
+          "id": "floor",
+          "rot": 0
+        },
+        "4,7": {
+          "id": "floor",
+          "rot": 0
+        },
+        "4,8": {
+          "id": "floor",
+          "rot": 0
+        },
+        "4,9": {
+          "id": "floor",
+          "rot": 0
+        },
+        "4,10": {
+          "id": "floor",
+          "rot": 0
+        },
+        "5,5": {
+          "id": "floor",
+          "rot": 0
+        },
+        "5,10": {
+          "id": "floor",
+          "rot": 0
+        },
+        "6,5": {
+          "id": "floor",
+          "rot": 0
+        },
+        "6,10": {
+          "id": "floor",
+          "rot": 0
+        },
+        "7,5": {
+          "id": "floor",
+          "rot": 0
+        },
+        "7,10": {
+          "id": "floor",
+          "rot": 0
+        },
+        "8,5": {
+          "id": "floor",
+          "rot": 0
+        },
+        "8,10": {
+          "id": "floor",
+          "rot": 0
+        },
+        "9,5": {
+          "id": "floor",
+          "rot": 0
+        },
+        "9,6": {
+          "id": "floor",
+          "rot": 0
+        },
+        "9,7": {
+          "id": "floor",
+          "rot": 0
+        },
+        "9,8": {
+          "id": "floor",
+          "rot": 0
+        },
+        "9,9": {
+          "id": "floor",
+          "rot": 0
+        },
+        "9,10": {
+          "id": "floor",
+          "rot": 0
+        },
+        "10,5": {
+          "id": "floor",
+          "rot": 0
+        },
+        "10,6": {
+          "id": "floor",
+          "rot": 0
+        },
+        "10,7": {
+          "id": "floor",
+          "rot": 0
+        },
+        "10,8": {
+          "id": "floor",
+          "rot": 0
+        },
+        "10,9": {
+          "id": "floor",
+          "rot": 0
+        },
+        "10,10": {
+          "id": "floor",
+          "rot": 0
+        },
+        "11,5": {
+          "id": "floor",
+          "rot": 0
+        },
+        "11,6": {
+          "id": "floor",
+          "rot": 0
+        },
+        "11,7": {
+          "id": "floor",
+          "rot": 0
+        },
+        "11,8": {
+          "id": "floor",
+          "rot": 0
+        },
+        "11,9": {
+          "id": "floor",
+          "rot": 0
+        },
+        "11,10": {
+          "id": "floor",
+          "rot": 0
+        },
+        "4,11": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "white"
+        },
+        "5,11": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "white"
+        },
+        "6,11": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "white"
+        },
+        "7,11": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "white"
+        },
+        "8,11": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "white"
+        },
+        "9,11": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "white"
+        },
+        "10,11": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "white"
+        },
+        "11,11": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "white"
+        },
+        "12,5": {
+          "id": "floor",
+          "rot": 0
+        },
+        "12,6": {
+          "id": "floor",
+          "rot": 0
+        },
+        "12,7": {
+          "id": "floor",
+          "rot": 0
+        },
+        "12,8": {
+          "id": "floor",
+          "rot": 0
+        },
+        "13,5": {
+          "id": "floor",
+          "rot": 0
+        },
+        "13,6": {
+          "id": "floor",
+          "rot": 0
+        },
+        "13,7": {
+          "id": "floor",
+          "rot": 0
+        },
+        "13,8": {
+          "id": "floor",
+          "rot": 0
+        },
+        "14,5": {
+          "id": "floor",
+          "rot": 0
+        },
+        "14,6": {
+          "id": "floor",
+          "rot": 0
+        },
+        "14,7": {
+          "id": "floor",
+          "rot": 0
+        },
+        "14,8": {
+          "id": "floor",
+          "rot": 0
+        },
+        "15,5": {
+          "id": "floor",
+          "rot": 0
+        },
+        "15,6": {
+          "id": "floor",
+          "rot": 0
+        },
+        "15,7": {
+          "id": "floor",
+          "rot": 0
+        },
+        "15,8": {
+          "id": "floor",
+          "rot": 0
+        },
+        "16,5": {
+          "id": "floor",
+          "rot": 0
+        },
+        "16,6": {
+          "id": "floor",
+          "rot": 0
+        },
+        "16,7": {
+          "id": "floor",
+          "rot": 0
+        },
+        "16,8": {
+          "id": "floor",
+          "rot": 0
+        },
+        "17,5": {
+          "id": "floor",
+          "rot": 0
+        },
+        "17,6": {
+          "id": "floor",
+          "rot": 0
+        },
+        "17,7": {
+          "id": "floor",
+          "rot": 0
+        },
+        "17,8": {
+          "id": "floor",
+          "rot": 0
+        },
+        "18,5": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "white"
+        },
+        "18,6": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "white"
+        },
+        "18,7": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "white"
+        },
+        "18,8": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "white"
+        }
+      },
+      "edge": {
+        "4,11,2": {
+          "id": "railing",
+          "rot": 2,
+          "paint": "charcoal"
+        },
+        "5,11,2": {
+          "id": "railing",
+          "rot": 2,
+          "paint": "charcoal"
+        },
+        "6,11,2": {
+          "id": "railing",
+          "rot": 2,
+          "paint": "charcoal"
+        },
+        "7,11,2": {
+          "id": "railing",
+          "rot": 2,
+          "paint": "charcoal"
+        },
+        "8,11,2": {
+          "id": "railing",
+          "rot": 2,
+          "paint": "charcoal"
+        },
+        "9,11,2": {
+          "id": "railing",
+          "rot": 2,
+          "paint": "charcoal"
+        },
+        "10,11,2": {
+          "id": "railing",
+          "rot": 2,
+          "paint": "charcoal"
+        },
+        "11,11,2": {
+          "id": "railing",
+          "rot": 2,
+          "paint": "charcoal"
+        },
+        "4,11,3": {
+          "id": "railing",
+          "rot": 3,
+          "paint": "charcoal"
+        },
+        "11,11,1": {
+          "id": "railing",
+          "rot": 1,
+          "paint": "charcoal"
+        },
+        "18,5,1": {
+          "id": "railing",
+          "rot": 1,
+          "paint": "charcoal"
+        },
+        "18,6,1": {
+          "id": "railing",
+          "rot": 1,
+          "paint": "charcoal"
+        },
+        "18,7,1": {
+          "id": "railing",
+          "rot": 1,
+          "paint": "charcoal"
+        },
+        "18,8,1": {
+          "id": "railing",
+          "rot": 1,
+          "paint": "charcoal"
+        },
+        "18,5,0": {
+          "id": "railing",
+          "rot": 0,
+          "paint": "charcoal"
+        },
+        "18,8,2": {
+          "id": "railing",
+          "rot": 2,
+          "paint": "charcoal"
+        },
+        "5,5,2": {
+          "id": "railing",
+          "rot": 2,
+          "paint": "charcoal"
+        },
+        "5,10,0": {
+          "id": "railing",
+          "rot": 0,
+          "paint": "charcoal"
+        },
+        "6,5,2": {
+          "id": "railing",
+          "rot": 2,
+          "paint": "charcoal"
+        },
+        "6,10,0": {
+          "id": "railing",
+          "rot": 0,
+          "paint": "charcoal"
+        },
+        "7,5,2": {
+          "id": "railing",
+          "rot": 2,
+          "paint": "charcoal"
+        },
+        "7,10,0": {
+          "id": "railing",
+          "rot": 0,
+          "paint": "charcoal"
+        },
+        "8,5,2": {
+          "id": "railing",
+          "rot": 2,
+          "paint": "charcoal"
+        },
+        "8,10,0": {
+          "id": "railing",
+          "rot": 0,
+          "paint": "charcoal"
+        },
+        "4,6,1": {
+          "id": "railing",
+          "rot": 1,
+          "paint": "charcoal"
+        },
+        "9,6,3": {
+          "id": "railing",
+          "rot": 3,
+          "paint": "charcoal"
+        },
+        "4,7,1": {
+          "id": "railing",
+          "rot": 1,
+          "paint": "charcoal"
+        },
+        "9,7,3": {
+          "id": "railing",
+          "rot": 3,
+          "paint": "charcoal"
+        },
+        "4,8,1": {
+          "id": "railing",
+          "rot": 1,
+          "paint": "charcoal"
+        },
+        "9,8,3": {
+          "id": "railing",
+          "rot": 3,
+          "paint": "charcoal"
+        },
+        "4,9,1": {
+          "id": "railing",
+          "rot": 1,
+          "paint": "charcoal"
+        },
+        "9,9,3": {
+          "id": "railing",
+          "rot": 3,
+          "paint": "charcoal"
+        },
+        "4,5,0": {
+          "id": "wall",
+          "rot": 0,
+          "paint": "white"
+        },
+        "4,10,2": {
+          "id": "wall",
+          "rot": 2,
+          "paint": "white"
+        },
+        "5,5,0": {
+          "id": "window",
+          "rot": 0,
+          "paint": "white"
+        },
+        "5,10,2": {
+          "id": "window",
+          "rot": 2,
+          "paint": "white"
+        },
+        "6,5,0": {
+          "id": "window",
+          "rot": 0,
+          "paint": "white"
+        },
+        "6,10,2": {
+          "id": "window",
+          "rot": 2,
+          "paint": "white"
+        },
+        "7,5,0": {
+          "id": "window",
+          "rot": 0,
+          "paint": "white"
+        },
+        "7,10,2": {
+          "id": "window",
+          "rot": 2,
+          "paint": "white"
+        },
+        "8,5,0": {
+          "id": "window",
+          "rot": 0,
+          "paint": "white"
+        },
+        "8,10,2": {
+          "id": "window",
+          "rot": 2,
+          "paint": "white"
+        },
+        "9,5,0": {
+          "id": "window",
+          "rot": 0,
+          "paint": "white"
+        },
+        "9,10,2": {
+          "id": "door",
+          "rot": 2,
+          "paint": "charcoal"
+        },
+        "10,5,0": {
+          "id": "window",
+          "rot": 0,
+          "paint": "white"
+        },
+        "10,10,2": {
+          "id": "window",
+          "rot": 2,
+          "paint": "white"
+        },
+        "11,5,0": {
+          "id": "wall",
+          "rot": 0,
+          "paint": "white"
+        },
+        "11,10,2": {
+          "id": "door",
+          "rot": 2,
+          "paint": "charcoal"
+        },
+        "4,5,3": {
+          "id": "wall",
+          "rot": 3,
+          "paint": "white"
+        },
+        "11,5,1": {
+          "id": "wall",
+          "rot": 1,
+          "paint": "white"
+        },
+        "4,6,3": {
+          "id": "window",
+          "rot": 3,
+          "paint": "white"
+        },
+        "4,7,3": {
+          "id": "window",
+          "rot": 3,
+          "paint": "white"
+        },
+        "4,8,3": {
+          "id": "window",
+          "rot": 3,
+          "paint": "white"
+        },
+        "4,9,3": {
+          "id": "window",
+          "rot": 3,
+          "paint": "white"
+        },
+        "11,9,1": {
+          "id": "window",
+          "rot": 1,
+          "paint": "white"
+        },
+        "4,10,3": {
+          "id": "wall",
+          "rot": 3,
+          "paint": "white"
+        },
+        "11,10,1": {
+          "id": "wall",
+          "rot": 1,
+          "paint": "white"
+        },
+        "12,5,0": {
+          "id": "window",
+          "rot": 0,
+          "paint": "white"
+        },
+        "12,8,2": {
+          "id": "window",
+          "rot": 2,
+          "paint": "white"
+        },
+        "13,5,0": {
+          "id": "wall",
+          "rot": 0,
+          "paint": "white"
+        },
+        "13,8,2": {
+          "id": "wall",
+          "rot": 2,
+          "paint": "white"
+        },
+        "14,5,0": {
+          "id": "window",
+          "rot": 0,
+          "paint": "white"
+        },
+        "14,8,2": {
+          "id": "window",
+          "rot": 2,
+          "paint": "white"
+        },
+        "15,5,0": {
+          "id": "window",
+          "rot": 0,
+          "paint": "white"
+        },
+        "15,8,2": {
+          "id": "window",
+          "rot": 2,
+          "paint": "white"
+        },
+        "16,5,0": {
+          "id": "window",
+          "rot": 0,
+          "paint": "white"
+        },
+        "16,8,2": {
+          "id": "window",
+          "rot": 2,
+          "paint": "white"
+        },
+        "17,5,0": {
+          "id": "wall",
+          "rot": 0,
+          "paint": "white"
+        },
+        "17,8,2": {
+          "id": "wall",
+          "rot": 2,
+          "paint": "white"
+        },
+        "13,5,3": {
+          "id": "wall",
+          "rot": 3,
+          "paint": "white"
+        },
+        "17,5,1": {
+          "id": "wall",
+          "rot": 1,
+          "paint": "white"
+        },
+        "17,6,1": {
+          "id": "window",
+          "rot": 1,
+          "paint": "white"
+        },
+        "17,7,1": {
+          "id": "door",
+          "rot": 1,
+          "paint": "charcoal"
+        },
+        "17,8,1": {
+          "id": "wall",
+          "rot": 1,
+          "paint": "white"
+        },
+        "13,6,2": {
+          "id": "wall",
+          "rot": 2,
+          "paint": "white"
+        },
+        "14,6,2": {
+          "id": "door",
+          "rot": 2,
+          "paint": "charcoal"
+        },
+        "15,6,2": {
+          "id": "wall",
+          "rot": 2,
+          "paint": "white"
+        },
+        "15,5,1": {
+          "id": "wall",
+          "rot": 1,
+          "paint": "white"
+        },
+        "15,6,1": {
+          "id": "wall",
+          "rot": 1,
+          "paint": "white"
+        },
+        "16,7,3": {
+          "id": "door",
+          "rot": 3,
+          "paint": "charcoal"
+        },
+        "16,8,3": {
+          "id": "wall",
+          "rot": 3,
+          "paint": "white"
+        },
+        "10,8,0": {
+          "id": "door",
+          "rot": 0,
+          "paint": "charcoal"
+        },
+        "11,8,0": {
+          "id": "wall",
+          "rot": 0,
+          "paint": "white"
+        },
+        "10,8,3": {
+          "id": "wall",
+          "rot": 3,
+          "paint": "white"
+        },
+        "10,9,3": {
+          "id": "wall",
+          "rot": 3,
+          "paint": "white"
+        },
+        "10,10,3": {
+          "id": "wall",
+          "rot": 3,
+          "paint": "white"
+        }
+      },
+      "attach": {
+        "6,5,0": {
+          "id": "lantern",
+          "rot": 0
+        },
+        "12,5,0": {
+          "id": "lantern",
+          "rot": 0
+        },
+        "14,5,0": {
+          "id": "lantern",
+          "rot": 0
+        }
+      },
+      "pillar": {
+        "15,14": {
+          "id": "horiz_pillar",
+          "rot": 1,
+          "paint": "charcoal"
+        },
+        "15,16": {
+          "id": "horiz_pillar",
+          "rot": 1,
+          "paint": "charcoal"
+        },
+        "15,18": {
+          "id": "horiz_pillar",
+          "rot": 1,
+          "paint": "charcoal"
+        },
+        "16,14": {
+          "id": "horiz_pillar",
+          "rot": 1,
+          "paint": "charcoal"
+        },
+        "16,16": {
+          "id": "horiz_pillar",
+          "rot": 1,
+          "paint": "charcoal"
+        },
+        "16,18": {
+          "id": "horiz_pillar",
+          "rot": 1,
+          "paint": "charcoal"
+        },
+        "17,14": {
+          "id": "horiz_pillar",
+          "rot": 1,
+          "paint": "charcoal"
+        },
+        "17,16": {
+          "id": "horiz_pillar",
+          "rot": 1,
+          "paint": "charcoal"
+        },
+        "17,18": {
+          "id": "horiz_pillar",
+          "rot": 1,
+          "paint": "charcoal"
+        },
+        "18,14": {
+          "id": "horiz_pillar",
+          "rot": 1,
+          "paint": "charcoal"
+        },
+        "18,16": {
+          "id": "horiz_pillar",
+          "rot": 1,
+          "paint": "charcoal"
+        },
+        "18,18": {
+          "id": "horiz_pillar",
+          "rot": 1,
+          "paint": "charcoal"
+        },
+        "19,14": {
+          "id": "horiz_pillar",
+          "rot": 1,
+          "paint": "charcoal"
+        },
+        "19,16": {
+          "id": "horiz_pillar",
+          "rot": 1,
+          "paint": "charcoal"
+        },
+        "19,18": {
+          "id": "horiz_pillar",
+          "rot": 1,
+          "paint": "charcoal"
+        },
+        "4,5": {
+          "id": "pillar",
+          "rot": 0,
+          "paint": "charcoal"
+        },
+        "8,5": {
+          "id": "pillar",
+          "rot": 0,
+          "paint": "charcoal"
+        },
+        "11,5": {
+          "id": "pillar",
+          "rot": 0,
+          "paint": "charcoal"
+        },
+        "13,5": {
+          "id": "pillar",
+          "rot": 0,
+          "paint": "charcoal"
+        },
+        "17,5": {
+          "id": "pillar",
+          "rot": 0,
+          "paint": "charcoal"
+        },
+        "4,10": {
+          "id": "pillar",
+          "rot": 0,
+          "paint": "charcoal"
+        },
+        "8,10": {
+          "id": "pillar",
+          "rot": 0,
+          "paint": "charcoal"
+        },
+        "11,10": {
+          "id": "pillar",
+          "rot": 0,
+          "paint": "charcoal"
+        },
+        "13,8": {
+          "id": "pillar",
+          "rot": 0,
+          "paint": "charcoal"
+        },
+        "17,8": {
+          "id": "pillar",
+          "rot": 0,
+          "paint": "charcoal"
+        }
+      },
+      "objects": [
+        {
+          "uid": 195,
+          "id": "bed",
+          "x": 13,
+          "y": 5,
+          "rot": 0
+        },
+        {
+          "uid": 196,
+          "id": "chest_lg",
+          "x": 15,
+          "y": 5,
+          "rot": 0
+        },
+        {
+          "uid": 197,
+          "id": "plant_pot",
+          "x": 13,
+          "y": 6,
+          "rot": 0
+        },
+        {
+          "uid": 198,
+          "id": "bed",
+          "x": 16,
+          "y": 5,
+          "rot": 0
+        },
+        {
+          "uid": 199,
+          "id": "chest_lg",
+          "x": 17,
+          "y": 6,
+          "rot": 3
+        },
+        {
+          "uid": 200,
+          "id": "table",
+          "x": 16,
+          "y": 8,
+          "rot": 0,
+          "paint": "white"
+        },
+        {
+          "uid": 201,
+          "id": "plant_pot",
+          "x": 17,
+          "y": 8,
+          "rot": 0
+        },
+        {
+          "uid": 202,
+          "id": "bed",
+          "x": 10,
+          "y": 9,
+          "rot": 0
+        },
+        {
+          "uid": 203,
+          "id": "chest_lg",
+          "x": 11,
+          "y": 8,
+          "rot": 2
+        },
+        {
+          "uid": 204,
+          "id": "plant_pot",
+          "x": 10,
+          "y": 10,
+          "rot": 0
+        },
+        {
+          "uid": 205,
+          "id": "stair",
+          "x": 11,
+          "y": 5,
+          "rot": 0
+        }
+      ],
+      "occ": {}
+    },
+    {
+      "base": {
+        "4,5": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "white"
+        },
+        "4,6": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "white"
+        },
+        "4,7": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "white"
+        },
+        "4,8": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "white"
+        },
+        "4,9": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "white"
+        },
+        "4,10": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "white"
+        },
+        "5,5": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "white"
+        },
+        "5,6": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "white"
+        },
+        "5,7": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "white"
+        },
+        "5,8": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "white"
+        },
+        "5,9": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "white"
+        },
+        "5,10": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "white"
+        },
+        "6,5": {
+          "id": "floor",
+          "rot": 0
+        },
+        "6,6": {
+          "id": "floor",
+          "rot": 0
+        },
+        "6,7": {
+          "id": "floor",
+          "rot": 0
+        },
+        "6,8": {
+          "id": "floor",
+          "rot": 0
+        },
+        "6,9": {
+          "id": "floor",
+          "rot": 0
+        },
+        "6,10": {
+          "id": "floor",
+          "rot": 0
+        },
+        "7,5": {
+          "id": "floor",
+          "rot": 0
+        },
+        "7,6": {
+          "id": "floor",
+          "rot": 0
+        },
+        "7,7": {
+          "id": "floor",
+          "rot": 0
+        },
+        "7,8": {
+          "id": "floor",
+          "rot": 0
+        },
+        "7,9": {
+          "id": "floor",
+          "rot": 0
+        },
+        "7,10": {
+          "id": "floor",
+          "rot": 0
+        },
+        "8,5": {
+          "id": "floor",
+          "rot": 0
+        },
+        "8,6": {
+          "id": "floor",
+          "rot": 0
+        },
+        "8,7": {
+          "id": "floor",
+          "rot": 0
+        },
+        "8,8": {
+          "id": "floor",
+          "rot": 0
+        },
+        "8,9": {
+          "id": "floor",
+          "rot": 0
+        },
+        "8,10": {
+          "id": "floor",
+          "rot": 0
+        },
+        "9,5": {
+          "id": "floor",
+          "rot": 0
+        },
+        "9,6": {
+          "id": "floor",
+          "rot": 0
+        },
+        "9,7": {
+          "id": "floor",
+          "rot": 0
+        },
+        "9,8": {
+          "id": "floor",
+          "rot": 0
+        },
+        "9,9": {
+          "id": "floor",
+          "rot": 0
+        },
+        "9,10": {
+          "id": "floor",
+          "rot": 0
+        },
+        "10,5": {
+          "id": "floor",
+          "rot": 0
+        },
+        "10,6": {
+          "id": "floor",
+          "rot": 0
+        },
+        "10,7": {
+          "id": "floor",
+          "rot": 0
+        },
+        "10,8": {
+          "id": "floor",
+          "rot": 0
+        },
+        "10,9": {
+          "id": "floor",
+          "rot": 0
+        },
+        "10,10": {
+          "id": "floor",
+          "rot": 0
+        },
+        "11,5": {
+          "id": "floor",
+          "rot": 0
+        },
+        "11,7": {
+          "id": "floor",
+          "rot": 0
+        },
+        "11,8": {
+          "id": "floor",
+          "rot": 0
+        },
+        "11,9": {
+          "id": "floor",
+          "rot": 0
+        },
+        "11,10": {
+          "id": "floor",
+          "rot": 0
+        },
+        "12,5": {
+          "id": "floor",
+          "rot": 0
+        },
+        "12,6": {
+          "id": "floor",
+          "rot": 0
+        },
+        "12,7": {
+          "id": "floor",
+          "rot": 0
+        },
+        "12,8": {
+          "id": "floor",
+          "rot": 0
+        },
+        "13,5": {
+          "id": "floor",
+          "rot": 0
+        },
+        "13,6": {
+          "id": "floor",
+          "rot": 0
+        },
+        "13,7": {
+          "id": "floor",
+          "rot": 0
+        },
+        "13,8": {
+          "id": "floor",
+          "rot": 0
+        },
+        "14,5": {
+          "id": "floor",
+          "rot": 0
+        },
+        "14,6": {
+          "id": "floor",
+          "rot": 0
+        },
+        "14,7": {
+          "id": "floor",
+          "rot": 0
+        },
+        "14,8": {
+          "id": "floor",
+          "rot": 0
+        },
+        "15,5": {
+          "id": "floor",
+          "rot": 0
+        },
+        "15,6": {
+          "id": "floor",
+          "rot": 0
+        },
+        "15,7": {
+          "id": "floor",
+          "rot": 0
+        },
+        "15,8": {
+          "id": "floor",
+          "rot": 0
+        },
+        "16,5": {
+          "id": "floor",
+          "rot": 0
+        },
+        "16,6": {
+          "id": "floor",
+          "rot": 0
+        },
+        "16,7": {
+          "id": "floor",
+          "rot": 0
+        },
+        "16,8": {
+          "id": "floor",
+          "rot": 0
+        },
+        "17,5": {
+          "id": "floor",
+          "rot": 0
+        },
+        "17,6": {
+          "id": "floor",
+          "rot": 0
+        },
+        "17,7": {
+          "id": "floor",
+          "rot": 0
+        },
+        "17,8": {
+          "id": "floor",
+          "rot": 0
+        }
+      },
+      "edge": {
+        "4,5,3": {
+          "id": "railing",
+          "rot": 3,
+          "paint": "charcoal"
+        },
+        "4,6,3": {
+          "id": "railing",
+          "rot": 3,
+          "paint": "charcoal"
+        },
+        "4,7,3": {
+          "id": "railing",
+          "rot": 3,
+          "paint": "charcoal"
+        },
+        "4,8,3": {
+          "id": "railing",
+          "rot": 3,
+          "paint": "charcoal"
+        },
+        "4,9,3": {
+          "id": "railing",
+          "rot": 3,
+          "paint": "charcoal"
+        },
+        "4,10,3": {
+          "id": "railing",
+          "rot": 3,
+          "paint": "charcoal"
+        },
+        "4,5,0": {
+          "id": "railing",
+          "rot": 0,
+          "paint": "charcoal"
+        },
+        "5,5,0": {
+          "id": "railing",
+          "rot": 0,
+          "paint": "charcoal"
+        },
+        "4,10,2": {
+          "id": "railing",
+          "rot": 2,
+          "paint": "charcoal"
+        },
+        "5,10,2": {
+          "id": "railing",
+          "rot": 2,
+          "paint": "charcoal"
+        },
+        "6,5,0": {
+          "id": "wall",
+          "rot": 0,
+          "paint": "white"
+        },
+        "6,10,2": {
+          "id": "wall",
+          "rot": 2,
+          "paint": "white"
+        },
+        "7,5,0": {
+          "id": "window",
+          "rot": 0,
+          "paint": "white"
+        },
+        "7,10,2": {
+          "id": "window",
+          "rot": 2,
+          "paint": "white"
+        },
+        "8,5,0": {
+          "id": "window",
+          "rot": 0,
+          "paint": "white"
+        },
+        "8,10,2": {
+          "id": "window",
+          "rot": 2,
+          "paint": "white"
+        },
+        "9,5,0": {
+          "id": "window",
+          "rot": 0,
+          "paint": "white"
+        },
+        "9,10,2": {
+          "id": "window",
+          "rot": 2,
+          "paint": "white"
+        },
+        "10,5,0": {
+          "id": "window",
+          "rot": 0,
+          "paint": "white"
+        },
+        "10,10,2": {
+          "id": "window",
+          "rot": 2,
+          "paint": "white"
+        },
+        "11,5,0": {
+          "id": "wall",
+          "rot": 0,
+          "paint": "white"
+        },
+        "11,10,2": {
+          "id": "wall",
+          "rot": 2,
+          "paint": "white"
+        },
+        "6,5,3": {
+          "id": "wall",
+          "rot": 3,
+          "paint": "white"
+        },
+        "11,5,1": {
+          "id": "wall",
+          "rot": 1,
+          "paint": "white"
+        },
+        "6,6,3": {
+          "id": "window",
+          "rot": 3,
+          "paint": "white"
+        },
+        "6,7,3": {
+          "id": "door",
+          "rot": 3,
+          "paint": "charcoal"
+        },
+        "6,8,3": {
+          "id": "window",
+          "rot": 3,
+          "paint": "white"
+        },
+        "6,9,3": {
+          "id": "window",
+          "rot": 3,
+          "paint": "white"
+        },
+        "11,9,1": {
+          "id": "window",
+          "rot": 1,
+          "paint": "white"
+        },
+        "6,10,3": {
+          "id": "wall",
+          "rot": 3,
+          "paint": "white"
+        },
+        "11,10,1": {
+          "id": "wall",
+          "rot": 1,
+          "paint": "white"
+        },
+        "12,5,0": {
+          "id": "window",
+          "rot": 0,
+          "paint": "white"
+        },
+        "12,8,2": {
+          "id": "window",
+          "rot": 2,
+          "paint": "white"
+        },
+        "13,5,0": {
+          "id": "wall",
+          "rot": 0,
+          "paint": "white"
+        },
+        "13,8,2": {
+          "id": "wall",
+          "rot": 2,
+          "paint": "white"
+        },
+        "14,5,0": {
+          "id": "window",
+          "rot": 0,
+          "paint": "white"
+        },
+        "14,8,2": {
+          "id": "window",
+          "rot": 2,
+          "paint": "white"
+        },
+        "15,5,0": {
+          "id": "window",
+          "rot": 0,
+          "paint": "white"
+        },
+        "15,8,2": {
+          "id": "window",
+          "rot": 2,
+          "paint": "white"
+        },
+        "16,5,0": {
+          "id": "window",
+          "rot": 0,
+          "paint": "white"
+        },
+        "16,8,2": {
+          "id": "window",
+          "rot": 2,
+          "paint": "white"
+        },
+        "17,5,0": {
+          "id": "wall",
+          "rot": 0,
+          "paint": "white"
+        },
+        "17,8,2": {
+          "id": "wall",
+          "rot": 2,
+          "paint": "white"
+        },
+        "13,5,3": {
+          "id": "wall",
+          "rot": 3,
+          "paint": "white"
+        },
+        "17,5,1": {
+          "id": "wall",
+          "rot": 1,
+          "paint": "white"
+        },
+        "17,6,1": {
+          "id": "window",
+          "rot": 1,
+          "paint": "white"
+        },
+        "17,7,1": {
+          "id": "window",
+          "rot": 1,
+          "paint": "white"
+        },
+        "17,8,1": {
+          "id": "wall",
+          "rot": 1,
+          "paint": "white"
+        },
+        "6,8,0": {
+          "id": "wall",
+          "rot": 0,
+          "paint": "white"
+        },
+        "7,8,0": {
+          "id": "wall",
+          "rot": 0,
+          "paint": "white"
+        },
+        "8,8,0": {
+          "id": "door",
+          "rot": 0,
+          "paint": "charcoal"
+        },
+        "9,8,0": {
+          "id": "wall",
+          "rot": 0,
+          "paint": "white"
+        },
+        "10,8,0": {
+          "id": "wall",
+          "rot": 0,
+          "paint": "white"
+        },
+        "10,8,1": {
+          "id": "wall",
+          "rot": 1,
+          "paint": "white"
+        },
+        "10,9,1": {
+          "id": "wall",
+          "rot": 1,
+          "paint": "white"
+        },
+        "10,10,1": {
+          "id": "wall",
+          "rot": 1,
+          "paint": "white"
+        },
+        "14,5,3": {
+          "id": "wall",
+          "rot": 3,
+          "paint": "white"
+        },
+        "14,6,3": {
+          "id": "door",
+          "rot": 3,
+          "paint": "charcoal"
+        },
+        "14,7,3": {
+          "id": "wall",
+          "rot": 3,
+          "paint": "white"
+        },
+        "14,8,3": {
+          "id": "wall",
+          "rot": 3,
+          "paint": "white"
+        }
+      },
+      "attach": {
+        "7,5,0": {
+          "id": "lantern",
+          "rot": 0
+        },
+        "15,5,0": {
+          "id": "lantern",
+          "rot": 0
+        }
+      },
+      "pillar": {
+        "6,5": {
+          "id": "pillar",
+          "rot": 0,
+          "paint": "charcoal"
+        },
+        "11,5": {
+          "id": "pillar",
+          "rot": 0,
+          "paint": "charcoal"
+        },
+        "14,5": {
+          "id": "pillar",
+          "rot": 0,
+          "paint": "charcoal"
+        },
+        "17,5": {
+          "id": "pillar",
+          "rot": 0,
+          "paint": "charcoal"
+        },
+        "6,10": {
+          "id": "pillar",
+          "rot": 0,
+          "paint": "charcoal"
+        },
+        "11,10": {
+          "id": "pillar",
+          "rot": 0,
+          "paint": "charcoal"
+        },
+        "14,8": {
+          "id": "pillar",
+          "rot": 0,
+          "paint": "charcoal"
+        },
+        "17,8": {
+          "id": "pillar",
+          "rot": 0,
+          "paint": "charcoal"
+        }
+      },
+      "objects": [
+        {
+          "uid": 206,
+          "id": "sofa",
+          "x": 4,
+          "y": 6,
+          "rot": 1,
+          "paint": "white"
+        },
+        {
+          "uid": 207,
+          "id": "grill_adv",
+          "x": 4,
+          "y": 9,
+          "rot": 1
+        },
+        {
+          "uid": 208,
+          "id": "table",
+          "x": 5,
+          "y": 8,
+          "rot": 0,
+          "paint": "white"
+        },
+        {
+          "uid": 209,
+          "id": "wheel",
+          "x": 7,
+          "y": 5,
+          "rot": 0
+        },
+        {
+          "uid": 210,
+          "id": "engine_ctrl",
+          "x": 8,
+          "y": 5,
+          "rot": 0
+        },
+        {
+          "uid": 211,
+          "id": "receiver",
+          "x": 6,
+          "y": 5,
+          "rot": 0
+        },
+        {
+          "uid": 212,
+          "id": "chair",
+          "x": 9,
+          "y": 5,
+          "rot": 0
+        },
+        {
+          "uid": 213,
+          "id": "bed",
+          "x": 6,
+          "y": 9,
+          "rot": 0
+        },
+        {
+          "uid": 214,
+          "id": "chest_lg",
+          "x": 9,
+          "y": 9,
+          "rot": 2
+        },
+        {
+          "uid": 215,
+          "id": "plant_pot",
+          "x": 10,
+          "y": 10,
+          "rot": 0
+        },
+        {
+          "uid": 216,
+          "id": "table",
+          "x": 6,
+          "y": 10,
+          "rot": 0,
+          "paint": "white"
+        },
+        {
+          "uid": 217,
+          "id": "bed",
+          "x": 15,
+          "y": 5,
+          "rot": 0
+        },
+        {
+          "uid": 218,
+          "id": "chest_lg",
+          "x": 17,
+          "y": 5,
+          "rot": 3
+        },
+        {
+          "uid": 219,
+          "id": "sofa",
+          "x": 15,
+          "y": 7,
+          "rot": 0,
+          "paint": "sand"
+        },
+        {
+          "uid": 220,
+          "id": "plant_pot",
+          "x": 17,
+          "y": 8,
+          "rot": 0
+        },
+        {
+          "uid": 221,
+          "id": "stair",
+          "x": 13,
+          "y": 5,
+          "rot": 0
+        }
+      ],
+      "occ": {}
+    },
+    {
+      "base": {
+        "6,5": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "white"
+        },
+        "6,6": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "white"
+        },
+        "6,7": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "white"
+        },
+        "6,8": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "white"
+        },
+        "6,9": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "white"
+        },
+        "6,10": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "white"
+        },
+        "7,5": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "white"
+        },
+        "7,6": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "white"
+        },
+        "7,7": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "white"
+        },
+        "7,8": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "white"
+        },
+        "7,9": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "white"
+        },
+        "7,10": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "white"
+        },
+        "8,5": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "white"
+        },
+        "8,6": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "white"
+        },
+        "8,7": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "white"
+        },
+        "8,8": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "white"
+        },
+        "8,9": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "white"
+        },
+        "8,10": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "white"
+        },
+        "9,5": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "white"
+        },
+        "9,6": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "white"
+        },
+        "9,7": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "white"
+        },
+        "9,8": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "white"
+        },
+        "9,9": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "white"
+        },
+        "9,10": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "white"
+        },
+        "10,5": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "white"
+        },
+        "10,6": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "white"
+        },
+        "10,7": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "white"
+        },
+        "10,8": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "white"
+        },
+        "10,9": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "white"
+        },
+        "10,10": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "white"
+        },
+        "11,5": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "white"
+        },
+        "11,6": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "white"
+        },
+        "11,7": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "white"
+        },
+        "11,8": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "white"
+        },
+        "11,9": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "white"
+        },
+        "11,10": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "white"
+        },
+        "12,5": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "white"
+        },
+        "12,6": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "white"
+        },
+        "12,7": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "white"
+        },
+        "12,8": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "white"
+        },
+        "13,5": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "white"
+        },
+        "13,7": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "white"
+        },
+        "13,8": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "white"
+        },
+        "14,5": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "white"
+        },
+        "14,6": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "white"
+        },
+        "14,7": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "white"
+        },
+        "14,8": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "white"
+        },
+        "15,5": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "white"
+        },
+        "15,6": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "white"
+        },
+        "15,7": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "white"
+        },
+        "15,8": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "white"
+        },
+        "16,5": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "white"
+        },
+        "16,6": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "white"
+        },
+        "16,7": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "white"
+        },
+        "16,8": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "white"
+        },
+        "17,5": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "white"
+        },
+        "17,6": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "white"
+        },
+        "17,7": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "white"
+        },
+        "17,8": {
+          "id": "floor",
+          "rot": 0,
+          "paint": "white"
+        }
+      },
+      "edge": {
+        "6,5,0": {
+          "id": "railing",
+          "rot": 0,
+          "paint": "charcoal"
+        },
+        "7,5,0": {
+          "id": "railing",
+          "rot": 0,
+          "paint": "charcoal"
+        },
+        "8,5,0": {
+          "id": "railing",
+          "rot": 0,
+          "paint": "charcoal"
+        },
+        "9,5,0": {
+          "id": "railing",
+          "rot": 0,
+          "paint": "charcoal"
+        },
+        "10,5,0": {
+          "id": "railing",
+          "rot": 0,
+          "paint": "charcoal"
+        },
+        "11,5,0": {
+          "id": "railing",
+          "rot": 0,
+          "paint": "charcoal"
+        },
+        "12,5,0": {
+          "id": "railing",
+          "rot": 0,
+          "paint": "charcoal"
+        },
+        "13,5,0": {
+          "id": "railing",
+          "rot": 0,
+          "paint": "charcoal"
+        },
+        "14,5,0": {
+          "id": "railing",
+          "rot": 0,
+          "paint": "charcoal"
+        },
+        "15,5,0": {
+          "id": "railing",
+          "rot": 0,
+          "paint": "charcoal"
+        },
+        "16,5,0": {
+          "id": "railing",
+          "rot": 0,
+          "paint": "charcoal"
+        },
+        "17,5,0": {
+          "id": "railing",
+          "rot": 0,
+          "paint": "charcoal"
+        },
+        "6,10,2": {
+          "id": "railing",
+          "rot": 2,
+          "paint": "charcoal"
+        },
+        "7,10,2": {
+          "id": "railing",
+          "rot": 2,
+          "paint": "charcoal"
+        },
+        "8,10,2": {
+          "id": "railing",
+          "rot": 2,
+          "paint": "charcoal"
+        },
+        "9,10,2": {
+          "id": "railing",
+          "rot": 2,
+          "paint": "charcoal"
+        },
+        "10,10,2": {
+          "id": "railing",
+          "rot": 2,
+          "paint": "charcoal"
+        },
+        "11,10,2": {
+          "id": "railing",
+          "rot": 2,
+          "paint": "charcoal"
+        },
+        "12,8,2": {
+          "id": "railing",
+          "rot": 2,
+          "paint": "charcoal"
+        },
+        "13,8,2": {
+          "id": "railing",
+          "rot": 2,
+          "paint": "charcoal"
+        },
+        "14,8,2": {
+          "id": "railing",
+          "rot": 2,
+          "paint": "charcoal"
+        },
+        "15,8,2": {
+          "id": "railing",
+          "rot": 2,
+          "paint": "charcoal"
+        },
+        "16,8,2": {
+          "id": "railing",
+          "rot": 2,
+          "paint": "charcoal"
+        },
+        "17,8,2": {
+          "id": "railing",
+          "rot": 2,
+          "paint": "charcoal"
+        },
+        "6,5,3": {
+          "id": "railing",
+          "rot": 3,
+          "paint": "charcoal"
+        },
+        "6,6,3": {
+          "id": "railing",
+          "rot": 3,
+          "paint": "charcoal"
+        },
+        "6,7,3": {
+          "id": "railing",
+          "rot": 3,
+          "paint": "charcoal"
+        },
+        "6,8,3": {
+          "id": "railing",
+          "rot": 3,
+          "paint": "charcoal"
+        },
+        "6,9,3": {
+          "id": "railing",
+          "rot": 3,
+          "paint": "charcoal"
+        },
+        "6,10,3": {
+          "id": "railing",
+          "rot": 3,
+          "paint": "charcoal"
+        },
+        "17,5,1": {
+          "id": "railing",
+          "rot": 1,
+          "paint": "charcoal"
+        },
+        "17,6,1": {
+          "id": "railing",
+          "rot": 1,
+          "paint": "charcoal"
+        },
+        "17,7,1": {
+          "id": "railing",
+          "rot": 1,
+          "paint": "charcoal"
+        },
+        "17,8,1": {
+          "id": "railing",
+          "rot": 1,
+          "paint": "charcoal"
+        },
+        "11,9,1": {
+          "id": "railing",
+          "rot": 1,
+          "paint": "charcoal"
+        },
+        "11,10,1": {
+          "id": "railing",
+          "rot": 1,
+          "paint": "charcoal"
+        }
+      },
+      "attach": {},
+      "pillar": {},
+      "objects": [
+        {
+          "uid": 222,
+          "id": "antenna",
+          "x": 6,
+          "y": 5,
+          "rot": 0
+        },
+        {
+          "uid": 223,
+          "id": "antenna",
+          "x": 11,
+          "y": 10,
+          "rot": 0
+        },
+        {
+          "uid": 224,
+          "id": "antenna",
+          "x": 17,
+          "y": 5,
+          "rot": 0
+        },
+        {
+          "uid": 225,
+          "id": "wind_turbine",
+          "x": 17,
+          "y": 8,
+          "rot": 0
+        },
+        {
+          "uid": 226,
+          "id": "wind_turbine",
+          "x": 6,
+          "y": 10,
+          "rot": 0
+        },
+        {
+          "uid": 227,
+          "id": "sail",
+          "x": 9,
+          "y": 7,
+          "rot": 0
+        }
+      ],
+      "occ": {}
+    },
+    {
+      "base": {},
+      "edge": {},
+      "attach": {},
+      "pillar": {},
+      "objects": [],
+      "occ": {}
+    },
+    {
+      "base": {},
+      "edge": {},
+      "attach": {},
+      "pillar": {},
+      "objects": [],
+      "occ": {}
+    }
+  ]
+}
