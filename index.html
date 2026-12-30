@@ -3036,7 +3036,7 @@ const Raft3D = {
 
       this.scene = new THREE.Scene();
       this.scene.background = new THREE.Color(0x9fd8f4);
-      this.scene.fog = new THREE.FogExp2(0xa8ddf6, 0.0055);
+      this.scene.fog = new THREE.FogExp2(0xa8ddf6, 0.0032);
       this.camera = new THREE.PerspectiveCamera(44, 1, 0.1, 320);
       this.raycaster = new THREE.Raycaster();
 
@@ -4061,9 +4061,17 @@ const Raft3D = {
   centerOnRaft() {
     const keys = Object.keys(state.floors[0].base);
     if (!keys.length) { this.orbit.tx = 0; this.orbit.ty = 0.6; this.orbit.tz = 0; this.updateCamera(); return; }
-    let sx = 0, sz = 0;
-    keys.forEach(k => { const [x, y] = k.split(',').map(Number); const wp = RaftCore.gridToWorld(x, y, 0); sx += wp.wx; sz += wp.wz; });
-    this.orbit.tx = sx / keys.length; this.orbit.tz = sz / keys.length; this.orbit.ty = 0.7;
+    let sx = 0, sz = 0, minX = Infinity, maxX = -Infinity, minZ = Infinity, maxZ = -Infinity;
+    keys.forEach(k => {
+      const [x, y] = k.split(',').map(Number);
+      const wp = RaftCore.gridToWorld(x, y, 0);
+      sx += wp.wx; sz += wp.wz;
+      if (wp.wx < minX) minX = wp.wx; if (wp.wx > maxX) maxX = wp.wx;
+      if (wp.wz < minZ) minZ = wp.wz; if (wp.wz > maxZ) maxZ = wp.wz;
+    });
+    const span = Math.max(maxX - minX, maxZ - minZ, 6);
+    this.orbit.tx = sx / keys.length; this.orbit.tz = sz / keys.length; this.orbit.ty = Math.min(2.5, 0.7 + span * 0.025);
+    this.orbit.dist = Math.max(12.5, Math.min(105, span * 1.32));
     this.updateCamera();
   },
   updateCamera() {
@@ -4840,7 +4848,7 @@ const Raft3D = {
     else if (p === 'top') { this.orbit.yaw = 0; this.orbit.pitch = 1.48; }
     this.updateCamera();
   },
-  zoomBy(d) { this.orbit.dist = Math.max(4, Math.min(68, this.orbit.dist + d)); this.updateCamera(); },
+  zoomBy(d) { this.orbit.dist = Math.max(4, Math.min(120, this.orbit.dist + d)); this.updateCamera(); },
   resetCamera() { this.orbit.yaw = 0.65; this.orbit.pitch = 0.56; this.orbit.dist = 12.5; this.centerOnRaft(); },
   resize() {
     if (!this.ready) return;
@@ -5198,7 +5206,7 @@ const Raft3D = {
   applyPinchZoom(prevDist, nextDist, midDx = 0, midDy = 0) {
     if (prevDist > 1 && nextDist > 1) {
       const ratio = Math.max(0.7, Math.min(1.4, prevDist / nextDist));
-      this.orbit.dist = Math.max(4, Math.min(68, this.orbit.dist * ratio));
+      this.orbit.dist = Math.max(4, Math.min(120, this.orbit.dist * ratio));
     }
     if (midDx || midDy) {
       this.panOrbit(midDx, midDy);
@@ -5415,7 +5423,8 @@ const Raft3D = {
         pickBrush(FP_HOTBAR[next]);
         return;
       }
-      this.zoomBy(e.deltaY > 0 ? 1.15 : -1.15);
+      const step = Math.max(1.15, this.orbit.dist * 0.085);
+      this.zoomBy(e.deltaY > 0 ? step : -step);
     }, { passive: false });
 
     // Mobile FP floating virtual joystick (spawns dynamically + nonlinear precision curve + upward Auto-Sprint Lock!)

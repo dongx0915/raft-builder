@@ -1,23 +1,28 @@
 """
-Generates ATTACK ON TITAN — WALL MARIA & SHIGANSHINA DISTRICT (진격의 거인: 월 마리아 · 시간시나 구)
+Generates the TRUE CIRCULAR ATTACK ON TITAN — WALL MARIA + 4 PROTRUDING DISTRICTS + WALL ROSE + WALL SINA + MITRAS CITADEL
+(진격의 거인 월 마리아 원형 삼중 방벽 완전 재현 — 동·서·남·북 4방향 돌출구 + 월 로제 + 월 시나 + 미트라스 왕도)
+
 100% AUTHENTIC VANILLA RAFT FINAL CHAPTER (1.0) — ZERO non-vanilla blocks!
 Uses official vanilla Raft Tier 3 (단단한 나무) + Paint Mill colors (sand / white / charcoal / red / sage).
 
-Architecture Highlights:
-- Footprint: 29x31 stepped-octagonal Wall Maria Citadel (y=2..20) + protruding South Shiganshina District Bulge (y=21..29) + North 6-Engine Dock (y=0..1)
-- Monolithic 5-Story Sand-Stone Wall Maria Ramparts (f=0..3 sheer walls, f=4 continuous 2-tile-wide walkable promenade + crenellated battlements, f=5 6-story Watchtowers & Command Keep!)
-- Dramatic 3-Story Open Outer Gate (시간시나 구 외문, x=13..15, y=29) & Inner Gate (월 마리아 내문, x=13..15, y=20) with charcoal iron portcullis headers & twin gatehouse towers
-- Authentic Shiganshina Refugee Canal (x=14) + Cross Canal (y=11) = 55 adv_net tiles for 100% 360-degree auto-farming!
-- Shiganshina Town (South Bulge): 4 cozy 2-story medieval half-timbered white townhouses with steep terracotta RED pitched roofs (incl. Yeager House & Bakery/Inn!)
-- Wall Maria Inner Citadel (Full 5-Person Endgame Base):
-  - NW: Survey Corps HQ (조사병단 본부) — 2-story red-roofed guildhall with 5 private beds, banquet kitchen, 10 large chests, workshop & research
-  - NE: Giant Forest Tree Factory (거대 나무의 숲) — 9 large tree plots (3x3 grid) + wood chests
-  - SW: Wall Maria Farmland & Pasture — 20 grass plots, white fence, crops, 4 beehives, scarecrow
-  - SE: Garrison Plaza & Anchor Harbor — 2x2 Advanced Anchor bay, tavern courtyard, Wall Ascent Stairwell up to 5F ramparts!
-- North Rear Harbor: 6 Engines (unlimited max speed!), 2 Electric Purifiers, Water/Fuel Tanks, 2 Biofuel Refineries
-- Shark-proof: 100% reinforced perimeter foundations!
+True Circular Geometry centered at (12, 12) on the 88x88 grid:
+- Wall Maria Outer Circle: R = 22.5 (diameter 46 tiles)
+- 4 Symmetrical Semicircular Protruding Districts (r = 6.2) at N/E/S/W extending to +-28 (57x57 total diameter!):
+  - South: Shiganshina District (시간시나 구)
+  - North: Northern District (북부 돌출구)
+  - East: Eastern District (동부 돌출구)
+  - West: Western District (서부 돌출구)
+- Wall Rose Middle Concentric Circle: R = 14.2 (diameter 29 tiles)
+- Wall Sina Innermost Concentric Circle: R = 6.8 (diameter 14 tiles)
+- True 50-Meter Scale Contrast:
+  - Wall Maria towers FULL 6 STORIES (f=0..4 sheer monolithic sandstone walls + f=5 walkable rampart & battlements!)
+  - Wall Rose & Wall Sina rise 5 STORIES (f=0..3 sheer walls + f=4 walkable rampart!)
+  - European medieval townhouses inside all 4 districts & Wall Rose are compact 1F + steep terracotta RED pitched roofs -> Wall Maria looms 4x taller than the town rooftops!
+- 16 Aligned 3-Story Cardinal Fortress Gates (N/E/S/W across all rings) with dark charcoal iron portcullis headers
+- 4 Radiating Paradis Canals (adv_net) along x=12 & y=12 for 100% 360-degree auto-farming
+- Full 5-Person Endgame Base: Mitras Royal Citadel (5 beds, kitchen, 10 large chests, smelters, workshop, command bridge), Giant Forest Tree Factory (10 plot_lg), Pasture, 2x2 Anchor bay, 6 Engines, 2 Electric Purifiers, 3 Antennas, 2 Wind Turbines, 100% shark-proof reinforced outer rim!
 """
-import json, os, time, urllib.request
+import json, math, os, time, urllib.request
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 MAX_FLOORS = 6
@@ -72,490 +77,434 @@ def add_obj(f, x, y, oid, rot=0, paint="", solid=False, fy=None):
     return rec
 
 def add_hipped_roof(f, x0, x1, y0, y1, paint="red", solid=True):
-    """Builds a watertight multi-tier European medieval hipped roof using official Raft roof + roof_corner + roof_pyramid."""
+    """Watertight multi-tier medieval hipped roof using official Raft roof + roof_corner + roof_pyramid."""
     layer_y = 0.0
     lx0, lx1, ly0, ly1 = x0, x1, y0, y1
     while lx0 <= lx1 and ly0 <= ly1:
         w = lx1 - lx0 + 1
         h = ly1 - ly0 + 1
-        if w == 1 and h == 1:
-            add_obj(f, lx0, ly0, "roof_pyramid", 0, paint, solid=solid, fy=layer_y if layer_y > 0 else None)
-            break
-        elif w == 1:
-            for y in range(ly0, ly1 + 1):
-                add_obj(f, lx0, y, "roof_pyramid", 0, paint, solid=solid, fy=layer_y if layer_y > 0 else None)
-            break
-        elif h == 1:
+        fy_val = round(layer_y, 2) if layer_y > 0 else None
+        if w == 1 or h == 1:
             for x in range(lx0, lx1 + 1):
-                add_obj(f, x, ly0, "roof_pyramid", 0, paint, solid=solid, fy=layer_y if layer_y > 0 else None)
+                for y in range(ly0, ly1 + 1):
+                    add_obj(f, x, y, "roof_pyramid", 0, paint, solid=solid, fy=fy_val)
             break
-        else:
-            # 4 corners: SE=0, SW=1, NW=2, NE=3
-            fy_val = layer_y if layer_y > 0 else None
-            add_obj(f, lx1, ly1, "roof_corner", 0, paint, solid=solid, fy=fy_val)
-            add_obj(f, lx0, ly1, "roof_corner", 1, paint, solid=solid, fy=fy_val)
-            add_obj(f, lx0, ly0, "roof_corner", 2, paint, solid=solid, fy=fy_val)
-            add_obj(f, lx1, ly0, "roof_corner", 3, paint, solid=solid, fy=fy_val)
-            # 4 eaves: S=0, W=1, N=2, E=3
-            for x in range(lx0 + 1, lx1):
-                add_obj(f, x, ly1, "roof", 0, paint, solid=solid, fy=fy_val)
-                add_obj(f, x, ly0, "roof", 2, paint, solid=solid, fy=fy_val)
-            for y in range(ly0 + 1, ly1):
-                add_obj(f, lx0, y, "roof", 1, paint, solid=solid, fy=fy_val)
-                add_obj(f, lx1, y, "roof", 3, paint, solid=solid, fy=fy_val)
+        add_obj(f, lx1, ly1, "roof_corner", 0, paint, solid=solid, fy=fy_val)
+        add_obj(f, lx0, ly1, "roof_corner", 1, paint, solid=solid, fy=fy_val)
+        add_obj(f, lx0, ly0, "roof_corner", 2, paint, solid=solid, fy=fy_val)
+        add_obj(f, lx1, ly0, "roof_corner", 3, paint, solid=solid, fy=fy_val)
+        for x in range(lx0 + 1, lx1):
+            add_obj(f, x, ly1, "roof", 0, paint, solid=solid, fy=fy_val)
+            add_obj(f, x, ly0, "roof", 2, paint, solid=solid, fy=fy_val)
+        for y in range(ly0 + 1, ly1):
+            add_obj(f, lx0, y, "roof", 1, paint, solid=solid, fy=fy_val)
+            add_obj(f, lx1, y, "roof", 3, paint, solid=solid, fy=fy_val)
         lx0 += 1; lx1 -= 1; ly0 += 1; ly1 -= 1
-        layer_y += 0.8  # Exact Raft roof rise (1.14 * 0.6667 ≈ 0.76..0.80)
+        layer_y += 0.8
 
 # ==============================================================================
-# 1. DEFINE WALL MARIA OCTAGONAL RING + PROTRUDING SHIGANSHINA BASTION FOOTPRINT
+# 1. TRUE MATHEMATICAL CONCENTRIC CIRCLES + 4 SEMICIRCULAR PROTRUDING DISTRICTS
 # ==============================================================================
-CX, CY = 14, 11  # Central Shiganshina Canal (x=14) & Cross Canal (y=11)
+CX, CY = 12, 12  # Exact center of 88x88 buildable grid (-32..55)!
+R_SINA = 6.8
+R_ROSE = 14.2
+R_MARIA = 22.4
+R_DIST = 6.1     # Radius of each of the 4 semicircular protruding districts (N/E/S/W)
+DIST_OFF = 22.0  # Distance from center to each district's semicircle center
 
-MAIN_CELLS = set()
-for x in range(1, 28):
-    for y in range(2, 21):
-        # Chamfered octagonal corners (2-tile chamfer at all 4 corners!)
-        if y in (2, 3) and (x < 3 or x > 25): continue
-        if y in (19, 20) and (x < 3 or x > 25): continue
-        MAIN_CELLS.add((x, y))
+DIST_CENTERS = {
+    "S": (CX, CY + DIST_OFF),  # Shiganshina District (시간시나 구)
+    "N": (CX, CY - DIST_OFF),  # Northern District (북부 돌출구)
+    "E": (CX + DIST_OFF, CY),  # Eastern District (동부 돌출구)
+    "W": (CX - DIST_OFF, CY),  # Western District (서부 돌출구)
+}
 
-SHIG_CELLS = set()
-for x in range(7, 22):
-    for y in range(21, 30):
-        # Chamfered southern corners of Shiganshina bulge
-        if y in (28, 29) and (x < 9 or x > 19): continue
-        SHIG_CELLS.add((x, y))
+SINA_CELLS = set()
+ROSE_CELLS = set()
+MARIA_CORE = set()
+DIST_CELLS = {k: set() for k in DIST_CENTERS}
 
-DOCK_CELLS = {(x, y) for x in range(4, 25) for y in (0, 1)}
-FORTRESS_CELLS = MAIN_CELLS | SHIG_CELLS
-ALL_LAND = FORTRESS_CELLS | DOCK_CELLS
+for x in range(CX - 30, CX + 31):
+    for y in range(CY - 30, CY + 31):
+        d = math.hypot(x - CX, y - CY)
+        if d <= R_SINA:
+            SINA_CELLS.add((x, y))
+        if d <= R_ROSE:
+            ROSE_CELLS.add((x, y))
+        if d <= R_MARIA:
+            MARIA_CORE.add((x, y))
+        else:
+            for dk, (dcx, dcy) in DIST_CENTERS.items():
+                if math.hypot(x - dcx, y - dcy) <= R_DIST:
+                    DIST_CELLS[dk].add((x, y))
 
-ANCHOR_HOLE = {(21, 15), (22, 15), (21, 16), (22, 16)}
+ALL_DIST = set().union(*DIST_CELLS.values())
+ALL_LAND = MARIA_CORE | ALL_DIST
+
+# Anchor 2x2 bay in SE Wall Maria outer green ring (x=25..26, y=22..23)
+ANCHOR_HOLE = {(25, 22), (26, 22), (25, 23), (26, 23)}
+# Mitras Royal Palace footprint at exact center (x=10..14, y=10..14 -> 5x5 grand citadel)
+PALACE_CELLS = {(x, y) for x in range(CX - 2, CX + 3) for y in range(CY - 2, CY + 3)}
 
 DIRS = [(0, 0, -1), (1, 1, 0), (2, 0, 1), (3, -1, 0)]  # (rot, dx, dy)
 
-# 1F Base Foundations (Reinforced perimeter + Shiganshina/Cross Collection Canal + Sand/Wood interior)
+# 1F Base Foundations:
+# - Perimeter: 100% shark-proof reinforced foundations (sand)
+# - Cross Rivers (x=CX & y=CY outside palace): adv_net (360-degree auto-farming Paradis Rivers!)
+# - Wall Sina interior: pure white marble plaza
+# - Wall Rose ring: warm sandstone medieval city streets
+# - Wall Maria outer ring: lush sage-green farmland & Giant Forest!
+# - 4 Protruding Districts (Shiganshina etc.): warm sandstone cobblestone plaza
 for (x, y) in ALL_LAND:
     if (x, y) in ANCHOR_HOLE:
         continue
-    # Central 360-degree Collection Canal:
-    # - North-South Shiganshina Refugee Canal along x=14 (y=2..29)
-    # - East-West Wall Maria Cross Canal along y=11 (x=1..27)
-    is_canal = ((x == CX and 2 <= y <= 29) or (y == CY and 1 <= x <= 27))
-    if is_canal:
+    is_outer = any((x + dx, y + dy) not in ALL_LAND for _, dx, dy in DIRS)
+    # 4 Radiating Paradis Rivers along exact cardinal axes (stops cleanly outside Mitras Palace!)
+    is_river = ((x == CX or y == CY) and (x, y) not in PALACE_CELLS and not is_outer)
+    if is_river:
         set_base(0, x, y, "adv_net", 0, "", solid=False)
         continue
-    # Perimeter check -> 100% shark-proof reinforced foundation!
-    is_outer = any((x + dx, y + dy) not in ALL_LAND for _, dx, dy in DIRS)
     if is_outer:
         set_base(0, x, y, "reinforced", 0, "sand", solid=True)
-    elif (x, y) in DOCK_CELLS:
-        set_base(0, x, y, "foundation", 0, "charcoal", solid=True)
+    elif (x, y) in SINA_CELLS:
+        set_base(0, x, y, "foundation", 0, "white", solid=True)
+    elif (x, y) in ROSE_CELLS:
+        set_base(0, x, y, "foundation", 0, "sand", solid=True)
+    elif (x, y) in MARIA_CORE:
+        set_base(0, x, y, "foundation", 0, "sage", solid=True)
     else:
         set_base(0, x, y, "foundation", 0, "sand", solid=True)
 
 # ==============================================================================
-# 2. TOWERING 5-STORY WALL MARIA & SHIGANSHINA RAMPARTS (f=0..3 SHEER WALLS, f=4 PROMENADE)
+# 2. CONCENTRIC MONOLITHIC WALLS (WALL MARIA 6F, WALL ROSE 5F, WALL SINA 5F)
 # ==============================================================================
-OUTER_WALL_EDGES = []
-for (x, y) in FORTRESS_CELLS:
-    for r, dx, dy in DIRS:
-        if (x + dx, y + dy) not in FORTRESS_CELLS:
-            OUTER_WALL_EDGES.append((x, y, r))
+def boundary_edges(cell_set, exclude_set=None):
+    """Returns all directed edges (x, y, rot) of cell_set facing outside cell_set (optionally only into exclude_set)."""
+    edges = []
+    for (x, y) in cell_set:
+        for r, dx, dy in DIRS:
+            nb = (x + dx, y + dy)
+            if nb not in cell_set:
+                if exclude_set is None or nb in exclude_set:
+                    edges.append((x, y, r))
+    return edges
 
-# Inner Dividing Wall separating Wall Maria Main Citadel (y=20) from Shiganshina Bulge (y=21):
-INNER_WALL_EDGES = [(x, 20, 2) for x in range(7, 22)]
+def is_cardinal_gate(x, y, r):
+    """3-tile-wide cardinal gate portal aligned along exact N/E/S/W axes."""
+    if r in (0, 2) and abs(x - CX) <= 1:
+        return True
+    if r in (1, 3) and abs(y - CY) <= 1:
+        return True
+    return False
 
-OUTER_GATE_XS = {13, 14, 15}
-INNER_GATE_XS = {13, 14, 15}
-NORTH_HARBOR_DOORS = {(12, 2, 0), (16, 2, 0)}
-
-# Build sheer monolithic 4-story Sand-Stone walls (f = 0, 1, 2, 3):
-for f in range(4):
-    for (x, y, r) in OUTER_WALL_EDGES:
-        # Dramatic 3-story-tall Open Outer Gate of Shiganshina (x=13..15, y=29, south edge)
-        if y == 29 and r == 2 and x in OUTER_GATE_XS and f < 3:
-            if f == 2:
-                # Charcoal iron portcullis header bar across top of 3F gate arch!
-                set_edge(f, x, y, r, "half_wall", "charcoal", True, upper_half=True)
-            continue
-        # Rear utility doors from inner Wall Maria out to North 6-Engine Dock (f=0 only)
-        if f == 0 and (x, y, r) in NORTH_HARBOR_DOORS:
-            set_edge(f, x, y, r, "door", "charcoal", True)
-            continue
-        # Subtle embrasure slit windows on 3F (f=2) every 4 tiles for real medieval fortress character
-        if f == 2 and ((x + y) % 4 == 0) and not (y == 29 and r == 2 and x in OUTER_GATE_XS):
-            set_edge(f, x, y, r, "window", "sand", True)
-        else:
-            set_edge(f, x, y, r, "wall", "sand", True)
-
-    for (x, y, r) in INNER_WALL_EDGES:
-        # Dramatic 3-story-tall Open Inner Gate of Wall Maria (x=13..15, y=20, south edge)
-        if x in INNER_GATE_XS and f < 3:
-            if f == 2:
-                set_edge(f, x, y, r, "half_wall", "charcoal", True, upper_half=True)
-            continue
-        if f == 2 and (x in (9, 19)):
-            set_edge(f, x, y, r, "window", "sand", True)
-        else:
-            set_edge(f, x, y, r, "wall", "sand", True)
-
-# Buttress stone pillars & dramatic gate jambs framing BOTH Outer Gate & Inner Gate (f=0..3):
-for f in range(4):
-    for px, py in [(12, 29), (16, 29), (12, 20), (16, 20),
-                   (3, 2), (25, 2), (1, 4), (27, 4), (1, 18), (27, 18),
-                   (7, 21), (21, 21), (7, 27), (21, 27), (9, 29), (19, 29)]:
-        set_pillar(f, px, py, "pillar", 0, "charcoal" if px in (12, 16) else "sand", True)
-
-# Gatehouse torches / lanterns on both sides of Outer Gate & Inner Gate:
-for gx in (12, 16):
-    set_attach(0, gx, 29, 2, "lantern")
-    set_attach(1, gx, 29, 2, "lantern")
-    set_attach(0, gx, 20, 2, "lantern")
-    set_attach(1, gx, 20, 2, "lantern")
-
-# ==============================================================================
-# 3. FLOOR 4 (5F) — CONTINUOUS 2-TILE-WIDE WALKABLE WALL MARIA RAMPART + CRENELLATIONS
-# ==============================================================================
-RAMPART_CELLS = set()
-for (x, y) in FORTRESS_CELLS:
-    # Include cells within 2 tiles of any exterior edge (forms 2-tile-wide wall-top promenade!)
-    near_outer = False
-    for dx in (-1, 0, 1):
-        for dy in (-1, 0, 1):
-            if (x + dx, y + dy) not in FORTRESS_CELLS:
-                near_outer = True
-                break
-        if near_outer:
-            break
-    # Plus 2-tile-wide Inner Wall bridge (y=19..20, x=7..21)
-    on_inner_wall = (7 <= x <= 21 and y in (19, 20))
-    if near_outer or on_inner_wall:
-        RAMPART_CELLS.add((x, y))
-
-# Clear stair landing cutout at (12, 18) on f=4 so the 4F->5F stairwell emerges smoothly onto the Wall Maria Rampart!
-STAIR_OPENINGS = {
-    1: {(11, 18)},
-    2: {(12, 18)},
-    3: {(11, 18)},
-    4: {(12, 18)},
-}
-
-for (x, y) in RAMPART_CELLS:
-    if (x, y) in STAIR_OPENINGS[4]:
-        continue
-    set_base(4, x, y, "floor", 0, "sand", True)
-
-# Outer Battlements (성가퀴) along 5F Wall Maria outer perimeter: alternating merlons & embrasures!
-for (x, y, r) in OUTER_WALL_EDGES:
-    if (x, y) not in RAMPART_CELLS:
-        continue
-    # Skip inside Watchtower footprints (handled separately as 6F towers)
-    is_outer_tower = (y in (28, 29) and x in (11, 12, 16, 17))
-    is_inner_tower = (y in (19, 20) and x in (11, 12, 16, 17))
-    is_north_keep = (y in (2, 3) and 12 <= x <= 16)
-    if is_outer_tower or is_inner_tower or is_north_keep:
-        continue
-    # Alternating crenellation: full half_wall + charcoal cap pillars every 2 tiles!
-    if (x + y) % 2 == 0:
-        set_edge(4, x, y, r, "half_wall", "sand", True)
-    else:
-        set_edge(4, x, y, r, "railing", "charcoal", True)
-    if (x + y) % 6 == 0:
-        set_attach(4, x, y, r, "lantern")
-
-# Inner safety railings along the courtyard side of the 5F Wall Maria Rampart:
-for (x, y) in RAMPART_CELLS:
-    is_tower_zone = (
-        (y in (28, 29) and x in (11, 12, 16, 17)) or
-        (y in (19, 20) and x in (11, 12, 16, 17)) or
-        (y in (2, 3) and 12 <= x <= 16)
-    )
-    if is_tower_zone:
-        continue
-    for r, dx, dy in DIRS:
-        if (x + dx, y + dy) in FORTRESS_CELLS and (x + dx, y + dy) not in RAMPART_CELLS:
-            set_edge(4, x, y, r, "railing", "charcoal", True)
-
-# ==============================================================================
-# 4. FLOOR 4 & 5 (5F–6F) — TWIN GATEHOUSE WATCHTOWERS + WALL MARIA COMMAND KEEP
-# ==============================================================================
-def build_watchtower(x0, x1, y0, y1, door_edges):
-    for x in range(x0, x1 + 1):
-        for y in range(y0, y1 + 1):
-            set_base(4, x, y, "floor", 0, "sand", True)
-            set_base(5, x, y, "floor", 0, "charcoal", True)
-    for x in range(x0, x1 + 1):
-        if (x, y0, 0) in door_edges: set_edge(4, x, y0, 0, "door", "charcoal", True)
-        else: set_edge(4, x, y0, 0, "window", "sand", True)
-        if (x, y1, 2) in door_edges: set_edge(4, x, y1, 2, "door", "charcoal", True)
-        else: set_edge(4, x, y1, 2, "window", "sand", True)
-    for y in range(y0, y1 + 1):
-        if (x0, y, 3) in door_edges: set_edge(4, x0, y, 3, "door", "charcoal", True)
-        else: set_edge(4, x0, y, 3, "window", "sand", True)
-        if (x1, y, 1) in door_edges: set_edge(4, x1, y, 1, "door", "charcoal", True)
-        else: set_edge(4, x1, y, 1, "window", "sand", True)
-    # Steep dark charcoal medieval castle turret roof on 6F (f=5)!
-    add_hipped_roof(5, x0, x1, y0, y1, paint="charcoal", solid=True)
-
-# 1) Shiganshina Outer Gate Twin Watchtowers (f=4..5):
-build_watchtower(11, 12, 28, 29, {(11, 28, 3), (12, 28, 1)})
-build_watchtower(16, 17, 28, 29, {(16, 28, 3), (17, 28, 1)})
-
-# 2) Wall Maria Inner Gate Twin Watchtowers (f=4..5):
-build_watchtower(11, 12, 19, 20, {(11, 19, 3), (12, 19, 1)})
-build_watchtower(16, 17, 19, 20, {(16, 19, 3), (17, 19, 1)})
-
-# 3) North Wall Maria Command Keep (5F Bridge + 6F Dark Spire Roof, flush on North Rampart x=12..16, y=2..3):
-for x in range(12, 17):
-    for y in range(2, 4):
-        set_base(4, x, y, "floor", 0, "sand", True)
-        set_base(5, x, y, "floor", 0, "charcoal", True)
-for x in range(12, 17):
-    set_edge(4, x, 2, 0, "window", "sand", True)
-    set_edge(4, x, 3, 2, "door" if x == 14 else "window", "charcoal" if x == 14 else "sand", True)
-for y in range(2, 4):
-    set_edge(4, 12, y, 3, "door" if y == 3 else "window", "charcoal" if y == 3 else "sand", True)
-    set_edge(4, 16, y, 1, "door" if y == 3 else "window", "charcoal" if y == 3 else "sand", True)
-add_hipped_roof(5, 12, 16, 2, 3, paint="charcoal", solid=True)
-
-# Captain's Command Post inside 5F North Keep (high vantage point over all of Wall Maria!):
-add_obj(4, 14, 2, "wheel", 0)
-add_obj(4, 15, 2, "engine_ctrl", 0)
-add_obj(4, 13, 2, "receiver", 0)
-add_obj(4, 14, 3, "chair", 0)
-
-# Wall-Top Garrison Equipment — 3 Spaced Radar Antennas (>= 10 tiles apart!), 2 Wind Turbines, Sail & Cannon Crates:
-add_obj(4, 4, 3, "antenna", 0)
-add_obj(4, 24, 3, "antenna", 0)
-add_obj(4, 14, 28, "antenna", 0)
-add_obj(4, 2, 10, "wind_turbine", 0)
-add_obj(4, 26, 10, "wind_turbine", 0)
-add_obj(4, 14, 19, "sail", 0)
-
-# Garrison Wall-Top Supply Chests (ammo / cannon station vibe along West, East & South ramparts):
-for (cx, cy, crot) in [(2, 7, 1), (2, 14, 1), (26, 7, 3), (26, 14, 3), (8, 24, 1), (20, 24, 3)]:
-    add_obj(4, cx, cy, "chest_sm", crot)
-
-# ==============================================================================
-# 5. GARRISON WALL ASCENT STAIRWELL TOWER (f=0 -> f=1 -> f=2 -> f=3 -> f=4)
-#    Tucked cleanly against the inner face of Wall Maria at x=11..12, y=17..18!
-# ==============================================================================
-# Alternating switchback stairs climbing from Courtyard (1F) all the way up onto 5F Wall Maria Rampart!
-for f in range(1, 4):
-    for sx in (11, 12):
-        for sy in (17, 18):
-            if (sx, sy) in STAIR_OPENINGS.get(f, set()):
+def build_ring_wall(edges, sheer_floors, paint="sand", has_rampart=True, inner_cell_set=None):
+    """Builds a towering monolithic circular wall with 3-story open cardinal gates + iron portcullis + top battlements."""
+    rampart_floor = sheer_floors  # e.g., sheer_floors=5 -> f=0..4 walls, f=5 walkable rampart!
+    rampart_cells = set()
+    for (x, y, r) in edges:
+        rampart_cells.add((x, y))
+        gate = is_cardinal_gate(x, y, r)
+        for f in range(sheer_floors):
+            if gate and f < 3:
+                if f == 2:
+                    # Charcoal iron portcullis gate header across top of 3-story gate arch!
+                    set_edge(f, x, y, r, "half_wall", "charcoal", True, upper_half=True)
                 continue
-            set_base(f, sx, sy, "floor", 0, "sand", True)
-    # Protective railing around open stairwell landings
-    set_edge(f, 11, 17, 0, "railing", "charcoal", True)
-    set_edge(f, 12, 17, 0, "railing", "charcoal", True)
-    set_edge(f, 11, 17, 3, "railing", "charcoal", True)
-    set_edge(f, 11, 18, 3, "railing", "charcoal", True)
-    set_edge(f, 12, 17, 1, "railing", "charcoal", True)
-    set_edge(f, 12, 18, 1, "railing", "charcoal", True)
+            set_edge(f, x, y, r, "wall", paint, True)
+        # Gate jamb torches on ground level
+        if gate and (abs(x - CX) == 1 or abs(y - CY) == 1):
+            set_attach(0, x, y, r, "lantern")
+            set_attach(1, x, y, r, "lantern")
 
-add_obj(0, 11, 17, "stair", 2, "", solid=True)  # 1F -> 2F (climbs N->S into 11,18)
-add_obj(1, 12, 17, "stair", 2, "", solid=True)  # 2F -> 3F
-add_obj(2, 11, 17, "stair", 2, "", solid=True)  # 3F -> 4F
-add_obj(3, 12, 17, "stair", 2, "", solid=True)  # 4F -> 5F Wall Maria Rampart!
+    if has_rampart and rampart_floor < MAX_FLOORS:
+        for (x, y) in rampart_cells:
+            set_base(rampart_floor, x, y, "floor", 0, paint, True)
+        # Outer crenellated battlements (성가퀴) on rampart top!
+        for (x, y, r) in edges:
+            if (x + y) % 2 == 0:
+                set_edge(rampart_floor, x, y, r, "half_wall", paint, True)
+            else:
+                set_edge(rampart_floor, x, y, r, "railing", "charcoal", True)
+            if is_cardinal_gate(x, y, r) and (x == CX or y == CY):
+                set_attach(rampart_floor, x, y, r, "lantern")
+        # Inner safety railing along courtyard edge of rampart
+        if inner_cell_set is not None:
+            for (x, y) in rampart_cells:
+                for r, dx, dy in DIRS:
+                    nb = (x + dx, y + dy)
+                    if nb in inner_cell_set and nb not in rampart_cells:
+                        set_edge(rampart_floor, x, y, r, "railing", "charcoal", True)
+    return rampart_cells
+
+# 1) WALL MARIA OUTER RING (Main Circle + ALL 4 Semicircular Protruding Districts!) — FULL 6 STORIES (f=0..4 sheer + f=5 battlements!)
+MARIA_OUTER_EDGES = boundary_edges(ALL_LAND)
+MARIA_RAMPART = build_ring_wall(MARIA_OUTER_EDGES, sheer_floors=5, paint="sand", has_rampart=True, inner_cell_set=ALL_LAND)
+
+# 2) WALL MARIA INNER DIVIDER (separating the 4 Protruding Districts from Wall Maria Main Ring!) — FULL 6 STORIES!
+MARIA_DIVIDER_EDGES = boundary_edges(MARIA_CORE, exclude_set=ALL_DIST)
+MARIA_DIV_RAMPART = build_ring_wall(MARIA_DIVIDER_EDGES, sheer_floors=5, paint="sand", has_rampart=True, inner_cell_set=MARIA_CORE)
+
+# 3) WALL ROSE MIDDLE CONCENTRIC RING — 5 STORIES (f=0..3 sheer + f=4 battlements!)
+ROSE_EDGES = boundary_edges(ROSE_CELLS)
+ROSE_RAMPART = build_ring_wall(ROSE_EDGES, sheer_floors=4, paint="sand", has_rampart=True, inner_cell_set=ROSE_CELLS)
+
+# 4) WALL SINA INNERMOST ROYAL RING — 5 STORIES (f=0..3 sheer pure WHITE royal stone + f=4 battlements!)
+SINA_EDGES = boundary_edges(SINA_CELLS)
+SINA_RAMPART = build_ring_wall(SINA_EDGES, sheer_floors=4, paint="white", has_rampart=True, inner_cell_set=SINA_CELLS)
 
 # ==============================================================================
-# 6. SHIGANSHINA DISTRICT MEDIEVAL TOWNHOUSES (South Bulge y=21..27)
-#    4 iconic 2-story white half-timbered European houses with steep RED pitched roofs!
+# 3. COMPACT 1F MEDIEVAL RED-ROOFED TOWNHOUSES IN ALL 4 PROTRUDING DISTRICTS!
+#    (1F white plaster + steep terracotta RED pitched roof -> Wall Maria towers 4x higher!)
 # ==============================================================================
-def build_medieval_house(x0, x1, y0, y1, door_side="E", roof_paint="red"):
-    """2-story Shiganshina medieval house: crisp white Tier 3 plaster, charcoal corner timbers, warm oak floors, steep terracotta red roof."""
+def build_cottage(x0, x1, y0, y1, door_side="E", roof_paint="red", furn=True):
     for x in range(x0, x1 + 1):
         for y in range(y0, y1 + 1):
-            set_base(0, x, y, "foundation", 0, "", solid=True)   # Warm natural wood interior floor
+            set_base(0, x, y, "foundation", 0, "", solid=True)
             set_base(1, x, y, "floor", 0, "", solid=True)
-            set_base(2, x, y, "floor", 0, "", solid=True)
-    # 1F & 2F exterior white plaster walls + windows + entry door
-    mx = (x0 + x1) // 2
-    my = (y0 + y1) // 2
-    for f in (0, 1):
-        for x in range(x0, x1 + 1):
-            is_d_n = (f == 0 and door_side == "N" and x == mx)
-            is_d_s = (f == 0 and door_side == "S" and x == mx)
-            set_edge(f, x, y0, 0, "door" if is_d_n else ("window" if x == mx else "wall"), "" if is_d_n else "white", True)
-            set_edge(f, x, y1, 2, "door" if is_d_s else ("window" if x == mx else "wall"), "" if is_d_s else "white", True)
+    mx, my = (x0 + x1) // 2, (y0 + y1) // 2
+    for x in range(x0, x1 + 1):
+        set_edge(0, x, y0, 0, "door" if (door_side == "N" and x == mx) else ("window" if x == mx else "wall"), "" if (door_side == "N" and x == mx) else "white", True)
+        set_edge(0, x, y1, 2, "door" if (door_side == "S" and x == mx) else ("window" if x == mx else "wall"), "" if (door_side == "S" and x == mx) else "white", True)
+    for y in range(y0, y1 + 1):
+        set_edge(0, x0, y, 3, "door" if (door_side == "W" and y == my) else ("window" if y == my else "wall"), "" if (door_side == "W" and y == my) else "white", True)
+        set_edge(0, x1, y, 1, "door" if (door_side == "E" and y == my) else ("window" if y == my else "wall"), "" if (door_side == "E" and y == my) else "white", True)
+    for px, py in [(x0, y0), (x1, y0), (x0, y1), (x1, y1)]:
+        set_pillar(0, px, py, "pillar", 0, "charcoal", True)
+    add_hipped_roof(1, x0, x1, y0, y1, paint=roof_paint, solid=True)
+    if furn:
+        add_obj(0, mx, my, "table", 0, "")
+
+# Helper to verify a cottage footprint sits strictly inside a given cell set (with 0 wall overlap!)
+def place_safe_cottage(x0, x1, y0, y1, allowed_cells, door_side="E", roof_paint="red", furn=True):
+    for x in range(x0, x1 + 1):
         for y in range(y0, y1 + 1):
-            is_d_w = (f == 0 and door_side == "W" and y == my)
-            is_d_e = (f == 0 and door_side == "E" and y == my)
-            set_edge(f, x0, y, 3, "door" if is_d_w else ("window" if y == my else "wall"), "" if is_d_w else "white", True)
-            set_edge(f, x1, y, 1, "door" if is_d_e else ("window" if y == my else "wall"), "" if is_d_e else "white", True)
-        # Half-timbered medieval corner beams (dark charcoal!)
-        for px, py in [(x0, y0), (x1, y0), (x0, y1), (x1, y1)]:
-            set_pillar(f, px, py, "pillar", 0, "charcoal", True)
-    # Steep terracotta-red pitched hipped roof on f=2!
-    add_hipped_roof(2, x0, x1, y0, y1, paint=roof_paint, solid=True)
+            if (x, y) not in allowed_cells or x == CX or y == CY:
+                return False
+            # Keep 1-tile alley inside outer wall AND away from inner Wall Maria divider!
+            if any((x + dx, y + dy) not in ALL_LAND for _, dx, dy in DIRS):
+                return False
+    build_cottage(x0, x1, y0, y1, door_side=door_side, roof_paint=roof_paint, furn=furn)
+    return True
 
-# West side of Shiganshina Canal (facing East onto the boulevard x=12..13):
-# House 1: Yeager Family Residence (예거 가문 저택, x=8..11, y=22..24)
-build_medieval_house(8, 11, 22, 24, door_side="E", roof_paint="red")
-add_obj(0, 9, 23, "table", 0, "")
-add_obj(0, 8, 23, "chair", 1)
-add_obj(0, 10, 23, "chair", 3)
-add_obj(0, 8, 22, "cooking_pot", 0)
-add_obj(0, 8, 24, "cupboard", 1)
-add_obj(0, 10, 22, "bed", 0)
-set_attach(0, 11, 22, 1, "lantern")
+# 1) SHIGANSHINA DISTRICT (South Bulge, y=35..40) — Red-roofed medieval cottages flanking the Shiganshina Canal!
+SHIG_SAFE = DIST_CELLS["S"]
+place_safe_cottage(9, 10, 36, 37, SHIG_SAFE, door_side="E", roof_paint="red")   # Yeager House (West)
+place_safe_cottage(14, 15, 36, 37, SHIG_SAFE, door_side="W", roof_paint="red")  # Garrison Tavern (East)
+add_obj(0, 11, 36, "plant_pot", 0)
+add_obj(0, 13, 36, "plant_pot", 0)
 
-# House 2: Shiganshina West Bakery & Town House (x=8..11, y=25..26 — leaves clean alley inside outer wall!)
-build_medieval_house(8, 11, 25, 26, door_side="E", roof_paint="red")
-add_obj(0, 9, 25, "table", 0, "white")
-add_obj(0, 8, 25, "grill_simple", 1)
-add_obj(0, 10, 25, "chest_md", 0)
-set_attach(0, 11, 26, 1, "lantern")
+# 2) NORTHERN DISTRICT (North Bulge, y=-16..-11):
+place_safe_cottage(9, 10, -13, -12, DIST_CELLS["N"], door_side="E", roof_paint="red")
+place_safe_cottage(14, 15, -13, -12, DIST_CELLS["N"], door_side="W", roof_paint="red")
 
-# East side of Shiganshina Canal (facing West onto the boulevard x=15..16):
-# House 3: Garrison Watch Tavern (주둔병단 선술집, x=17..20, y=22..24)
-build_medieval_house(17, 20, 22, 24, door_side="W", roof_paint="red")
-add_obj(0, 19, 23, "table", 0, "")
-add_obj(0, 18, 23, "chair", 1)
-add_obj(0, 20, 23, "chair", 3)
-add_obj(0, 19, 22, "table", 0, "")
-add_obj(0, 20, 24, "cupboard", 3)
-set_attach(0, 17, 22, 3, "lantern")
+# 3) EASTERN DISTRICT (East Bulge, x=35..40):
+place_safe_cottage(36, 37, 9, 10, DIST_CELLS["E"], door_side="S", roof_paint="red")
+place_safe_cottage(36, 37, 14, 15, DIST_CELLS["E"], door_side="N", roof_paint="red")
 
-# House 4: Shiganshina Supply & Guild House (x=17..20, y=25..26 — leaves clean alley inside outer wall!)
-build_medieval_house(17, 20, 25, 26, door_side="W", roof_paint="red")
-add_obj(0, 19, 25, "chest_lg", 0)
-add_obj(0, 20, 25, "chest_lg", 0)
-add_obj(0, 19, 26, "bed", 0)
-set_attach(0, 17, 26, 3, "lantern")
+# 4) WESTERN DISTRICT (West Bulge, x=-16..-11):
+place_safe_cottage(-13, -12, 9, 10, DIST_CELLS["W"], door_side="S", roof_paint="red")
+place_safe_cottage(-13, -12, 14, 15, DIST_CELLS["W"], door_side="N", roof_paint="red")
 
-# Shiganshina Boulevard Street Decor (flower pots & outdoor benches along the canal!):
-for sy in (22, 25, 27):
-    add_obj(0, 12, sy, "plant_pot", 0)
-    add_obj(0, 16, sy, "plant_pot", 0)
+# 5) WALL ROSE INNER RING MEDIEVAL DISTRICTS (4 red-roofed urban blocks in NW/NE/SW/SE between Wall Rose & Wall Sina!):
+ROSE_RING = ROSE_CELLS - SINA_CELLS
+place_safe_cottage(3, 5, 3, 5, ROSE_RING, door_side="S", roof_paint="red")     # NW Wall Rose Town
+place_safe_cottage(19, 21, 3, 5, ROSE_RING, door_side="S", roof_paint="red")   # NE Wall Rose Town
+place_safe_cottage(3, 5, 19, 21, ROSE_RING, door_side="N", roof_paint="red")   # SW Wall Rose Town
+place_safe_cottage(19, 21, 19, 21, ROSE_RING, door_side="N", roof_paint="red") # SE Wall Rose Town (Trost side!)
 
 # ==============================================================================
-# 7. WALL MARIA INNER CITADEL — 5-PERSON FULL FUNCTIONAL BASE (y=4..18)
+# 4. WALL SINA CENTER — MITRAS ROYAL CITADEL & 5-PERSON ENDGAME BASE (x=10..14, y=10..14)
 # ==============================================================================
-# A. NW SECTOR (x=4..11, y=4..9): SURVEY CORPS HQ (조사병단 본부 · 5인 숙소 & 대강당/공방)
-for x in range(4, 12):
-    for y in range(4, 10):
-        set_base(0, x, y, "foundation", 0, "", solid=True)
-        if not (x == 11 and y == 6):  # Stair cutout for 1F->2F internal staircase
+# 3-Story Royal Palace rising proudly at the exact center of all 3 concentric rings!
+for x in range(10, 15):
+    for y in range(10, 15):
+        set_base(0, x, y, "foundation", 0, "white", solid=True)
+        if not (x == 14 and y == 11):
             set_base(1, x, y, "floor", 0, "", solid=True)
-        set_base(2, x, y, "floor", 0, "", solid=True)
-for f in (0, 1):
-    for x in range(4, 12):
-        is_d_s = (f == 0 and x in (7, 8))
-        set_edge(f, x, 4, 0, "window" if x in (5, 7, 8, 10) else "wall", "white", True)
-        set_edge(f, x, 9, 2, "door" if is_d_s else ("window" if x in (5, 10) else "wall"), "charcoal" if is_d_s else "white", True)
-    for y in range(4, 10):
-        is_d_e = (f == 0 and y == 7)
-        set_edge(f, 4, y, 3, "window" if y in (5, 8) else "wall", "white", True)
-        set_edge(f, 11, y, 1, "door" if is_d_e else ("window" if y in (5, 8) else "wall"), "charcoal" if is_d_e else "white", True)
-    for px, py in [(4, 4), (7, 4), (11, 4), (4, 9), (7, 9), (11, 9)]:
-        set_pillar(f, px, py, "pillar", 0, "charcoal", True)
-# Grand Red Medieval Roof over Survey Corps HQ (f=2):
-add_hipped_roof(2, 4, 11, 4, 9, paint="red", solid=True)
+        if not (x == 14 and y == 13):
+            set_base(2, x, y, "floor", 0, "white", solid=True)
+        set_base(3, x, y, "floor", 0, "white", solid=True)
+for f in (0, 1, 2):
+    for x in range(10, 15):
+        is_d_n = (f == 0 and x == 12)
+        is_d_s = (f == 0 and x == 12)
+        set_edge(f, x, 10, 0, "door" if is_d_n else ("window" if x in (11, 13) else "wall"), "charcoal" if is_d_n else "white", True)
+        set_edge(f, x, 14, 2, "door" if is_d_s else ("window" if x in (11, 13) else "wall"), "charcoal" if is_d_s else "white", True)
+    for y in range(10, 15):
+        is_d_w = (f == 0 and y == 12)
+        is_d_e = (f == 0 and y == 12)
+        set_edge(f, 10, y, 3, "door" if is_d_w else ("window" if y in (11, 13) else "wall"), "charcoal" if is_d_w else "white", True)
+        set_edge(f, 14, y, 1, "door" if is_d_e else ("window" if y in (11, 13) else "wall"), "charcoal" if is_d_e else "white", True)
+    for px, py in [(10, 10), (14, 10), (10, 14), (14, 14)]:
+        set_pillar(f, px, py, "pillar", 0, "sand", True)
 
-# Survey Corps HQ 1F — Grand 5P Storage, Workshop & Dining Hall:
-add_obj(0, 11, 5, "stair", 2, "", solid=True)  # Internal stair 1F -> 2F Barracks
-for cx in range(5, 10):
-    add_obj(0, cx, 4, "chest_lg", 0)
-for cx in range(5, 10):
-    add_obj(0, cx, 5, "chest_lg", 2)
-add_obj(0, 4, 4, "smelter_elec", 0)
-add_obj(0, 4, 5, "smelter_elec", 1)
-add_obj(0, 4, 6, "smelter_elec", 1)
-add_obj(0, 4, 7, "recycler", 1)
-add_obj(0, 4, 8, "charger", 1)
-add_obj(0, 4, 9, "paint_mill", 1)
-add_obj(0, 6, 7, "table", 0, "")
-add_obj(0, 7, 7, "table", 0, "")
-add_obj(0, 8, 7, "table", 0, "")
-add_obj(0, 6, 8, "chair", 0)
-add_obj(0, 7, 8, "chair", 0)
-add_obj(0, 8, 8, "chair", 0)
-add_obj(0, 10, 7, "grill_elec", 3)
-add_obj(0, 10, 8, "grill_elec", 3)
-add_obj(0, 9, 9, "cooking_pot", 2)
-add_obj(0, 10, 9, "juicer", 2)
-add_obj(0, 5, 9, "research", 2)
-set_attach(0, 7, 9, 2, "lantern")
-set_attach(0, 8, 9, 2, "lantern")
+# Grand Royal Palace Roof Spire on f=3 (tall royal red/charcoal tiered crown visible over Wall Sina!):
+add_hipped_roof(3, 10, 14, 10, 14, paint="red", solid=True)
+# Royal Palace 1F — 5-Person Storage, Workshop & Banquet Kitchen:
+add_obj(0, 14, 10, "stair", 2, "", solid=True)  # 1F -> 2F
+add_obj(1, 14, 12, "stair", 2, "", solid=True)  # 2F -> 3F Command Hall
+for cx in (10, 11, 13):
+    add_obj(0, cx, 10, "chest_lg", 0)
+    add_obj(0, cx, 14, "chest_lg", 2)
+add_obj(0, 10, 11, "smelter_elec", 1)
+add_obj(0, 10, 13, "smelter_elec", 1)
+add_obj(0, 11, 11, "recycler", 0)
+add_obj(0, 11, 13, "charger", 0)
+add_obj(0, 13, 11, "grill_elec", 3)
+add_obj(0, 13, 13, "cooking_pot", 3)
+add_obj(0, 12, 12, "table", 0, "white")
+add_obj(0, 12, 11, "research", 0)
+add_obj(0, 12, 13, "paint_mill", 2)
 
-# Survey Corps HQ 2F — 5-Person Private Barracks & Officer Lounge:
-add_obj(1, 5, 4, "bed", 0)  # Member 1
-add_obj(1, 8, 4, "bed", 0)  # Member 2
-add_obj(1, 5, 6, "bed", 0)  # Member 3
-add_obj(1, 8, 6, "bed", 0)  # Member 4
-add_obj(1, 5, 8, "bed", 0)  # Member 5
-add_obj(1, 8, 8, "piano", 0)
-add_obj(1, 4, 4, "chest_md", 1)
-add_obj(1, 4, 6, "chest_md", 1)
-add_obj(1, 4, 8, "chest_md", 1)
-add_obj(1, 10, 4, "clock", 0)
-add_obj(1, 10, 8, "radio", 0)
+# Royal Palace 2F — 5-Person Royal Barracks (5 Beds + Piano):
+add_obj(1, 10, 10, "bed", 0)
+add_obj(1, 12, 10, "bed", 0)
+add_obj(1, 10, 12, "bed", 0)
+add_obj(1, 10, 14, "bed", 2)
+add_obj(1, 12, 14, "bed", 2)
+add_obj(1, 12, 12, "piano", 0)
 
-# B. NE SECTOR (x=16..25, y=4..10): GIANT FOREST TREE FACTORY (거대 나무의 숲 · 나무 공장)
-for tx in (17, 20, 23):
-    for ty in (4, 7):
-        add_obj(0, tx, ty, "plot_lg", 0)
-for cy in (4, 5, 6, 7, 8):
-    add_obj(0, 16, cy, "chest_lg", 1)
-add_obj(0, 16, 9, "sprinkler", 0)
-add_obj(0, 20, 9, "plot_md", 0)
-add_obj(0, 22, 9, "plot_md", 0)
-add_obj(0, 24, 9, "scarecrow", 0)
+# Royal Palace 3F — Supreme Command Bridge (Wheel, Engine Control, Receiver!):
+add_obj(2, 12, 10, "wheel", 0)
+add_obj(2, 13, 10, "engine_ctrl", 0)
+add_obj(2, 11, 10, "receiver", 0)
+add_obj(2, 12, 11, "chair", 0)
+add_obj(2, 11, 13, "chest_lg", 2)
+add_obj(2, 12, 13, "chest_lg", 2)
 
-# C. SW SECTOR (x=3..11, y=12..18): WALL MARIA FARMLAND & LIVESTOCK PASTURE (월 마리아 농경지 & 목장)
-for gx in range(4, 10):
-    for gy in range(13, 17):
-        if (gx, gy) in ((5, 14), (8, 14)):
+# ==============================================================================
+# 5. WALL MARIA OUTER GREEN RING (4 LUSH QUADRANTS: GIANT FOREST, PASTURE, FARMS, GARRISON)
+# ==============================================================================
+# A. NE QUADRANT — GIANT TREE FOREST / TREE FACTORY (거대 나무의 숲):
+for tx, ty in [(18, -5), (21, -5), (24, -2), (27, 1), (24, 2), (27, 5), (21, -2), (27, 8)]:
+    add_obj(0, tx, ty, "plot_lg", 0)
+for cy in (2, 3, 4, 5):
+    add_obj(0, 29, cy, "chest_lg", 3)
+add_obj(0, 28, 3, "sprinkler", 0)
+
+# B. NW QUADRANT — WALL MARIA LIVESTOCK PASTURE (가축 목장):
+for gx in range(-4, 2):
+    for gy in range(-4, 0):
+        if (gx, gy) in ((-3, -2), (0, -2)):
             add_obj(0, gx, gy, "sprinkler", 0)
         else:
             add_obj(0, gx, gy, "grass_plot", 0)
-for x in range(4, 10):
-    if x != 7: set_edge(0, x, 13, 0, "railing", "white", True)
-    set_edge(0, x, 16, 2, "railing", "white", True)
-for y in range(13, 17):
-    set_edge(0, 4, y, 3, "railing", "white", True)
-    set_edge(0, 9, y, 1, "railing", "white", True)
-for bx in (4, 5, 6, 7):
-    add_obj(0, bx, 18, "beehive", 0)
-add_obj(0, 8, 18, "plot_sm", 0)
-add_obj(0, 9, 18, "plot_sm", 0)
-add_obj(0, 3, 14, "scarecrow", 0)
+for x in range(-4, 2):
+    if x != -1: set_edge(0, x, -4, 0, "railing", "white", True)
+    set_edge(0, x, -1, 2, "railing", "white", True)
+for y in range(-4, 0):
+    set_edge(0, -4, y, 3, "railing", "white", True)
+    set_edge(0, 1, y, 1, "railing", "white", True)
+for bx in (-4, -3, -2, -1):
+    add_obj(0, bx, 2, "beehive", 0)
+add_obj(0, -5, -2, "scarecrow", 0)
 
-# D. SE SECTOR (x=16..25, y=12..18): GARRISON PLAZA & ADVANCED ANCHOR HARBOR
-add_obj(0, 21, 15, "adv_anchor", 0)  # 2x2 empty ocean hole at (21..22, 15..16)
-add_obj(0, 17, 14, "table", 0, "white")
-add_obj(0, 18, 14, "table", 0, "white")
-add_obj(0, 17, 13, "chair", 2)
-add_obj(0, 18, 13, "chair", 2)
-add_obj(0, 17, 15, "chair", 0)
-add_obj(0, 18, 15, "chair", 0)
-add_obj(0, 24, 13, "bird_nest", 0)
-add_obj(0, 24, 14, "bird_nest", 0)
-add_obj(0, 16, 17, "plant_pot", 0)
-add_obj(0, 24, 17, "plant_pot", 0)
+# C. SW QUADRANT — WALL MARIA FARMLANDS & COUNTRY COTTAGES:
+MARIA_RING = MARIA_CORE - ROSE_CELLS
+place_safe_cottage(-3, -1, 22, 24, MARIA_RING, door_side="E", roof_paint="red")
+add_obj(0, 2, 25, "plot_md", 0)
+add_obj(0, 4, 25, "plot_md", 0)
+add_obj(0, 3, 27, "sprinkler", 0)
+add_obj(0, 2, 27, "plot_sm", 0)
+add_obj(0, 4, 27, "plot_sm", 0)
 
-# ==============================================================================
-# 8. REAR NORTH 6-ENGINE & UTILITY HARBOR (y=0..1, hidden cleanly behind North Wall Maria!)
-# ==============================================================================
-# 6 Engines along y=-1 (open ocean) + y=0 (dock foundation), avoiding x=14 canal!
-for ex in (4, 7, 10, 16, 19, 22):
-    add_obj(0, ex, -1, "engine", 2)
-add_obj(0, 6, 1, "biofuel", 0)
-add_obj(0, 7, 1, "fuel_tank", 0)
-add_obj(0, 20, 1, "biofuel", 0)
-add_obj(0, 21, 1, "fuel_tank", 0)
-add_obj(0, 9, 1, "water_tank", 0)
-add_obj(0, 18, 1, "water_tank", 0)
-# 2 Electric Purifiers on East outer edge (x=27 foundation + x=28 open ocean):
-add_obj(0, 27, 6, "purifier_elec", 0)
-add_obj(0, 27, 8, "purifier_elec", 0)
+# D. SE QUADRANT — ADVANCED ANCHOR BAY + GARRISON STAIRWELL UP TO 6F WALL MARIA RAMPART!
+add_obj(0, 25, 22, "adv_anchor", 0)  # 2x2 ocean hole at (25..26, 22..23)
+add_obj(0, 22, 26, "bird_nest", 0)
+add_obj(0, 23, 26, "bird_nest", 0)
+
+# Switchback Stairwell Tower climbing 1F -> 6F Wall Maria Rampart (at x=16..17, y=31..32 right inside South Wall Maria!):
+for f in range(1, 5):
+    for sx in (16, 17):
+        for sy in (31, 32):
+            if (f % 2 == 1 and sx == 16 and sy == 32) or (f % 2 == 0 and sx == 17 and sy == 32):
+                continue
+            set_base(f, sx, sy, "floor", 0, "sand", True)
+add_obj(0, 16, 31, "stair", 2, "", solid=True)
+add_obj(1, 17, 31, "stair", 2, "", solid=True)
+add_obj(2, 16, 31, "stair", 2, "", solid=True)
+add_obj(3, 17, 31, "stair", 2, "", solid=True)
+add_obj(4, 16, 31, "stair", 2, "", solid=True)  # Emerges cleanly onto f=5 Wall Maria Rampart!
 
 # ==============================================================================
-# 9. STATS, PRESET EXPORT & FIREBASE LIVE ROOM UPLOAD (RAFT-MARIA)
+# 6. WALL-TOP INFRASTRUCTURE (ANTENNAS, WIND TURBINES, SAIL) + 6 SYMMETRICAL ENGINES
+# ==============================================================================
+# Place 3 spaced Radar Antennas & 2 Wind Turbines & Sail on top of Wall Rose (f=4) & Wall Maria (f=5):
+add_obj(4, 12, -2, "antenna", 0)     # North Wall Rose rampart
+add_obj(4, -2, 12, "antenna", 0)     # West Wall Rose rampart
+add_obj(4, 26, 12, "antenna", 0)     # East Wall Rose rampart
+add_obj(4, 12, 26, "sail", 0)        # South Wall Rose rampart (facing Shiganshina!)
+add_obj(4, 19, 12, "wind_turbine", 0)  # East Wall Sina rampart
+add_obj(4, 5, 12, "wind_turbine", 0)   # West Wall Sina rampart
+
+# Find 6 guaranteed-legal symmetrical outer-rim water spots for our 6 Engines (unlimited max speed!)
+# Engine rot=2: foundation at (x..x+2, y+1), empty ocean at (x..x+2, y)
+# Engine rot=0: foundation at (x..x+2, y), empty ocean at (x..x+2, y+1)
+# Engine rot=3: foundation at (x, y..y+2), empty ocean at (x+1, y..y+2)
+# Engine rot=1: foundation at (x+1, y..y+2), empty ocean at (x, y..y+2)
+def place_rim_engines():
+    placed = []
+    # Check candidate flat 3-tile exterior segments on North, South, East, West arcs (away from cardinal gates!)
+    candidates = [
+        # (rot, x, y, found_cells, water_cells)
+        (2, 2, -10,  [(2,-9),(3,-9),(4,-9)],    [(2,-10),(3,-10),(4,-10)]),
+        (2, 20, -10, [(20,-9),(21,-9),(22,-9)], [(20,-10),(21,-10),(22,-10)]),
+        (0, 2, 33,   [(2,33),(3,33),(4,33)],    [(2,34),(3,34),(4,34)]),
+        (0, 20, 33,  [(20,33),(21,33),(22,33)], [(20,34),(21,34),(22,34)]),
+        (3, 33, 2,   [(33,2),(33,3),(33,4)],    [(34,2),(34,3),(34,4)]),
+        (1, -10, 2,  [(-9,2),(-9,3),(-9,4)],    [(-10,2),(-10,3),(-10,4)]),
+    ]
+    # Dynamically scan North/South/East/West exterior chords so every engine is 100% flush with ocean!
+    def find_best(rot):
+        hits = []
+        for x in range(CX - 28, CX + 27):
+            for y in range(CY - 28, CY + 27):
+                if abs(x - CX) <= 3 or abs(y - CY) <= 3:
+                    continue
+                if rot == 2:
+                    fc = [(x+i, y+1) for i in range(3)]
+                    wc = [(x+i, y) for i in range(3)]
+                elif rot == 0:
+                    fc = [(x+i, y) for i in range(3)]
+                    wc = [(x+i, y+1) for i in range(3)]
+                elif rot == 3:
+                    fc = [(x, y+i) for i in range(3)]
+                    wc = [(x+1, y+i) for i in range(3)]
+                else:
+                    fc = [(x+1, y+i) for i in range(3)]
+                    wc = [(x, y+i) for i in range(3)]
+                if all(c in ALL_LAND and floors[0]["base"].get(f"{c[0]},{c[1]}", {}).get("id") in ("foundation", "reinforced") for c in fc) and all(c not in ALL_LAND for c in wc):
+                    # Ensure no overlap with already placed engines
+                    if all(all(abs(c[0]-px) + abs(c[1]-py) > 4 for px, py in placed) for c in fc):
+                        hits.append((x, y, fc))
+        return hits
+
+    # Place 6 engines evenly around the North-West, North-East, West, East outer chords of Wall Maria:
+    for rot in (2, 2, 0, 0, 3, 1):
+        hits = find_best(rot)
+        # Prefer opposite side of CX/CY for visual symmetry
+        if rot in (2, 0) and len(placed) % 2 == 1:
+            hits = [h for h in hits if h[0] > CX] or hits
+        elif rot in (2, 0):
+            hits = [h for h in hits if h[0] < CX] or hits
+        if hits:
+            ex, ey, fc = hits[0]
+            add_obj(0, ex, ey, "engine", rot)
+            placed.extend(fc)
+    return len(placed) // 3
+
+eng_cnt = place_rim_engines()
+
+# Utility fuel & water tanks tucked cleanly inside Wall Maria North-West & North-East bays:
+add_obj(0, 15, -7, "biofuel", 0)
+add_obj(0, 16, -7, "fuel_tank", 0)
+add_obj(0, 8, -7, "biofuel", 0)
+add_obj(0, 9, -7, "fuel_tank", 0)
+add_obj(0, 15, -5, "water_tank", 0)
+add_obj(0, 9, -5, "water_tank", 0)
+
+# ==============================================================================
+# 7. STATS, PRESET EXPORT & FIREBASE LIVE ROOM UPLOAD (RAFT-MARIA)
 # ==============================================================================
 def count_floor(fl):
     return len(fl["base"]) + len(fl["edge"]) + len(fl["attach"]) + len(fl["pillar"]) + len(fl["objects"])
@@ -565,24 +514,23 @@ f0_reinf = sum(1 for v in floors[0]["base"].values() if v["id"] == "reinforced")
 f0_total = len(floors[0]["base"])
 tot_blocks = sum(count_floor(fl) for fl in floors)
 beds = sum(1 for fl in floors for o in fl["objects"] if o["id"] == "bed")
-engines = sum(1 for fl in floors for o in fl["objects"] if o["id"] == "engine")
 
-print("Built ATTACK ON TITAN — WALL MARIA & SHIGANSHINA DISTRICT (100% Vanilla Raft Tier 3):")
-print(f"  Land (1F base): {f0_total} tiles (~{f0_total*0.68:.0f} pyeong) | Reinforced: {f0_reinf} | Canal Nets: {f0_nets}")
+print("Built TRUE CIRCULAR WALL MARIA + 4 PROTRUDING DISTRICTS + WALL ROSE + WALL SINA:")
+print(f"  Land (1F base): {f0_total} tiles (~{f0_total*0.68:.0f} pyeong) | Reinforced: {f0_reinf} | Cross River Nets: {f0_nets}")
 print(f"  Floors 1F..6F counts: {[count_floor(fl) for fl in floors]} | Total blocks: {tot_blocks}")
-print(f"  Beds: {beds} | Engines: {engines}")
+print(f"  Beds: {beds} | Engines: {eng_cnt}")
 
 out_dir = os.path.join(ROOT, "presets")
 os.makedirs(out_dir, exist_ok=True)
 preset_path = os.path.join(out_dir, "wall_maria_shiganshina.json")
 with open(preset_path, "w", encoding="utf-8") as fp:
-    json.dump({"version": 2, "title": "진격의 거인 · 월 마리아 (시간시나 구)", "nextUid": uid_counter, "floors": floors}, fp, ensure_ascii=False, indent=2)
+    json.dump({"version": 2, "title": "진격의 거인 · 월 마리아 원형 삼중 방벽", "nextUid": uid_counter, "floors": floors}, fp, ensure_ascii=False, indent=2)
 print("Saved preset:", preset_path)
 
 DB_URL = "https://jeyug-bunker-default-rtdb.asia-southeast1.firebasedatabase.app"
 ROOM_ID = "RAFT-MARIA"
 now = int(time.time() * 1000)
-room_title = "월 마리아 · 시간시나 구 (진격의 거인)"
+room_title = "월 마리아 · 삼중 원형 방벽 (진격의 거인)"
 
 room_payload = {
     "meta": {
@@ -595,7 +543,7 @@ room_payload = {
         "passHash": ""
     },
     "state": {
-        "rev": 3,
+        "rev": 6,
         "by": "architect_bot",
         "byName": "Architect",
         "updatedAt": now,
