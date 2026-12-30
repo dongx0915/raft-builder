@@ -1382,6 +1382,7 @@
         <button class="tool-btn" onclick="rotateBrush()"><span class="ui-ico" data-ico="rotate"></span><span class="lbl" id="lblRot">0°</span></button>
         <button class="tool-btn" onclick="undoAction()"><span class="ui-ico" data-ico="undo"></span><span class="lbl">취소</span></button>
         <div class="bar-sep desk-only"></div>
+        <button class="tool-btn desk-only" id="btnBrushSolid" onclick="toggleBrushSolid()" title="일반 나무 벽 대신 매끈한 신축(단단한 나무 + 통창 유리) 마감으로 배치"><span class="lbl">매끈 마감</span></button>
         <div class="paint-bar desk-only" id="paintBar" title="블록 페인트 색상"></div>
       </div>
     </main>
@@ -2105,6 +2106,7 @@ const state = {
   brushId: 'anchor',
   brushRot: 0,
   brushPaint: '',
+  brushSolid: false,
   rulesOn: true,
   catFilter: 'all',
   bomScope: 'all',
@@ -3678,6 +3680,137 @@ const Raft3D = {
     return hits;
   },
 
+  SOLID_IDS: new Set(['foundation', 'reinforced', 'floor', 'half_floor', 'wall', 'half_wall', 'window', 'door', 'railing', 'pillar', 'half_pillar', 'horiz_pillar', 'stair', 'half_stair']),
+  _solidMatCache: {},
+  getSmoothOakTex() {
+    if (this.tex.smoothOak) return this.tex.smoothOak;
+    this.tex.smoothOak = this.makeTex(256, 256, (ctx, w, h) => {
+      ctx.fillStyle = '#c89d6c'; ctx.fillRect(0, 0, w, h);
+      const shades = ['#cda474', '#c39765', '#d1aa7c', '#bf9260'];
+      for (let i = 0; i < 4; i++) {
+        ctx.fillStyle = shades[i];
+        ctx.fillRect(0, i * 64, w, 62);
+        ctx.fillStyle = 'rgba(110, 76, 42, 0.14)';
+        for (let g = 0; g < 6; g++) ctx.fillRect(0, i * 64 + g * 10 + 3, w, 1);
+        ctx.fillStyle = 'rgba(92, 62, 34, 0.34)';
+        ctx.fillRect(0, (i + 1) * 64 - 2, w, 2);
+      }
+    });
+    return this.tex.smoothOak;
+  },
+  getSolidMat(kind, paint = '', useFastMat = false) {
+    const key = `${kind}:${paint || ''}:${useFastMat ? '1' : '0'}`;
+    if (this._solidMatCache[key]) return this._solidMatCache[key];
+    let mat;
+    if (kind === 'glass') {
+      mat = useFastMat
+        ? new THREE.MeshLambertMaterial({ color: 0xcbeeff, transparent: true, opacity: 0.24, depthWrite: false, side: THREE.DoubleSide })
+        : new THREE.MeshStandardMaterial({ color: 0xcbeeff, roughness: 0.08, metalness: 0.18, transparent: true, opacity: 0.25, depthWrite: false, side: THREE.DoubleSide });
+    } else if (kind === 'frame') {
+      const col = paint === 'white' ? 0xf2f1ec : 0x22252b;
+      mat = useFastMat
+        ? new THREE.MeshLambertMaterial({ color: col })
+        : new THREE.MeshStandardMaterial({ color: col, roughness: 0.42, metalness: 0.28 });
+    } else if (kind === 'oak') {
+      const oakTex = this.getSmoothOakTex();
+      mat = useFastMat
+        ? new THREE.MeshLambertMaterial({ map: oakTex })
+        : new THREE.MeshStandardMaterial({ map: oakTex, roughness: 0.62, metalness: 0.04 });
+    } else {
+      const spec = GlbManager.PAINT_PALETTE[paint || ''];
+      if (spec && spec.rgb) {
+        const col = new THREE.Color(spec.hex);
+        mat = useFastMat
+          ? new THREE.MeshLambertMaterial({ color: col })
+          : new THREE.MeshStandardMaterial({ color: col, roughness: paint === 'charcoal' ? 0.52 : 0.72, metalness: paint === 'charcoal' ? 0.14 : 0.03 });
+      } else {
+        const oakTex = this.getSmoothOakTex();
+        mat = useFastMat
+          ? new THREE.MeshLambertMaterial({ map: oakTex })
+          : new THREE.MeshStandardMaterial({ map: oakTex, roughness: 0.64, metalness: 0.04 });
+      }
+    }
+    this._solidMatCache[key] = mat;
+    return mat;
+  },
+  buildSolidSample(item, paint = '', useFastMat = false) {
+    if (!item || !this.SOLID_IDS.has(item.id)) return null;
+    const g = new THREE.Group();
+    const mBody = this.getSolidMat('body', paint, useFastMat);
+    const mFrame = this.getSolidMat('frame', '', useFastMat);
+    const mGlass = this.getSolidMat('glass', '', useFastMat);
+    const mOak = this.getSolidMat('oak', '', useFastMat);
+    const add = (mat, sx, sy, sz, px, py, pz) => {
+      const m = new THREE.Mesh(this.geos.box, mat);
+      m.scale.set(sx, sy, sz); m.position.set(px, py, pz);
+      m.castShadow = mat !== mGlass; m.receiveShadow = mat !== mGlass;
+      g.add(m);
+    };
+    switch (item.id) {
+      case 'foundation':
+        add(mBody, 1.0, 0.14, 1.0, 0, -0.05, 0);
+        add(mFrame, 0.96, 0.16, 0.96, 0, -0.18, 0);
+        break;
+      case 'reinforced':
+        add(mBody, 1.0, 0.14, 1.0, 0, -0.05, 0);
+        add(mFrame, 1.01, 0.16, 1.01, 0, -0.18, 0);
+        break;
+      case 'floor': case 'half_floor':
+        add(mBody, 1.0, 0.13, 1.0, 0, -0.04, 0);
+        break;
+      case 'wall':
+        add(mBody, 1.0, FLOOR_H, 0.12, 0, FLOOR_H * 0.5, -0.45);
+        break;
+      case 'half_wall':
+        add(mBody, 1.0, FLOOR_H * 0.52, 0.12, 0, FLOOR_H * 0.26, -0.45);
+        break;
+      case 'window':
+        // Sleek 2026 floor-to-ceiling panoramic glass curtain wall (charcoal aluminum mullions + crystal glass pane)
+        add(mFrame, 1.0, 0.06, 0.09, 0, 0.03, -0.45);
+        add(mFrame, 1.0, 0.06, 0.09, 0, FLOOR_H - 0.03, -0.45);
+        add(mFrame, 0.05, FLOOR_H, 0.09, -0.475, FLOOR_H * 0.5, -0.45);
+        add(mFrame, 0.05, FLOOR_H, 0.09, 0.475, FLOOR_H * 0.5, -0.45);
+        add(mGlass, 0.94, FLOOR_H - 0.10, 0.025, 0, FLOOR_H * 0.5, -0.45);
+        break;
+      case 'door':
+        // Modern sliding/pivot architectural glass door frame
+        add(mFrame, 0.07, FLOOR_H, 0.10, -0.465, FLOOR_H * 0.5, -0.45);
+        add(mFrame, 0.07, FLOOR_H, 0.10, 0.465, FLOOR_H * 0.5, -0.45);
+        add(mFrame, 1.0, 0.08, 0.10, 0, FLOOR_H - 0.04, -0.45);
+        add(mGlass, 0.86, FLOOR_H - 0.10, 0.025, 0, (FLOOR_H - 0.08) * 0.5, -0.45);
+        break;
+      case 'railing':
+        // Frameless modern glass balustrade with slim charcoal handrail & posts
+        add(mFrame, 1.0, 0.04, 0.05, 0, 0.68, -0.45);
+        add(mFrame, 1.0, 0.04, 0.05, 0, 0.04, -0.45);
+        add(mFrame, 0.04, 0.68, 0.04, -0.48, 0.34, -0.45);
+        add(mFrame, 0.04, 0.68, 0.04, 0.48, 0.34, -0.45);
+        add(mGlass, 0.94, 0.60, 0.02, 0, 0.36, -0.45);
+        break;
+      case 'pillar': case 'half_pillar': {
+        const ph = item.id === 'half_pillar' ? FLOOR_H * 0.5 : FLOOR_H;
+        add(mBody, 0.12, ph, 0.12, 0, ph * 0.5, 0);
+        break;
+      }
+      case 'horiz_pillar':
+        add(mBody, 1.0, 0.11, 0.11, 0, FLOOR_H - 0.06, 0);
+        break;
+      case 'stair': case 'half_stair': {
+        // Sculptural floating wide-oak staircase on sleek charcoal stringer
+        const steps = item.h === 2 ? 8 : 4;
+        const len = item.h === 2 ? 1.92 : 0.94;
+        const hSpan = item.h === 2 ? FLOOR_H : FLOOR_H * 0.5;
+        for (let i = 0; i < steps; i++) {
+          const yStep = ((i + 0.7) / steps) * hSpan;
+          const zStep = (len * 0.5) - ((i + 0.5) / steps) * len;
+          add(mOak, 0.92, 0.06, (len / steps) * 0.92, 0, yStep, zStep);
+          add(mFrame, 0.10, 0.14, (len / steps) * 0.8, 0, yStep - 0.08, zStep);
+        }
+        break;
+      }
+    }
+    return g;
+  },
   rebuildScene() {
     if (!this.ready) return;
     while (this.worldGroup.children.length) this.worldGroup.remove(this.worldGroup.children[0]);
@@ -3689,10 +3822,11 @@ const Raft3D = {
     const allowShadows = !(state.viewMode === 'fp' && this.fp.quality === 'fast');
     const CHUNK_SZ = 6;
 
-    // Group repeated static GLBs into 6x6 spatial chunks for true per-chunk frustum culling in 1st-person!
+    // Group repeated static GLBs & Solid architectural panels into 6x6 spatial chunks for true per-chunk frustum culling!
     const instanceBuckets = new Map();
-    const canInstanceKey = (item, decorKey) => {
+    const canInstanceKey = (item, decorKey, solid) => {
       if (!item) return null;
+      if (solid && this.SOLID_IDS.has(item.id)) return `solid:${item.id}`;
       if (decorKey && item.id === 'decor_prop') {
         return GlbManager.decorLoaded[decorKey] ? `decor:${decorKey}` : null;
       }
@@ -3704,7 +3838,7 @@ const Raft3D = {
       return `item:${item.id}`;
     };
 
-    const queueOrPlace = (item, x, y, rot, meta, yBase, extraY = 0, exactPos = null, decorKey = null, paint = '') => {
+    const queueOrPlace = (item, x, y, rot, meta, yBase, extraY = 0, exactPos = null, decorKey = null, paint = '', solid = false) => {
       if (!item) return;
       const { rw, rh } = RaftCore.getDims(item, rot);
       const wp = RaftCore.gridToWorld(x, y, meta.f);
@@ -3714,11 +3848,11 @@ const Raft3D = {
       const hEst = item.layer === 'base' ? 0.35 : (item.layer === 'object' ? 1.45 : FLOOR_H);
       const rad = Math.hypot(rw * 0.65, hEst * 0.65, rh * 0.65) + 0.35;
 
-      const bKey = canInstanceKey(item, decorKey);
+      const bKey = canInstanceKey(item, decorKey, solid);
       if (bKey) {
         const chKey = `${bKey}:${paint || ''}@${Math.floor(wx / CHUNK_SZ)},${Math.floor(wz / CHUNK_SZ)}`;
         let bucket = instanceBuckets.get(chKey);
-        if (!bucket) { bucket = { item, decorKey, paint: paint || '', list: [] }; instanceBuckets.set(chKey, bucket); }
+        if (!bucket) { bucket = { item, decorKey, paint: paint || '', solid: !!solid, list: [] }; instanceBuckets.set(chKey, bucket); }
         bucket.list.push({ wx, wy, wz, rot, meta, cy: wy + hEst * 0.45, rad });
         return;
       }
@@ -3745,36 +3879,38 @@ const Raft3D = {
 
       for (const [k, v] of Object.entries(fl.base)) {
         const [x, y] = k.split(',').map(Number);
-        queueOrPlace(ITEM_MAP[v.id], x, y, v.rot, { f, x, y, kind: 'base', key: k }, yBase, v.halfHeight ? -FLOOR_H * 0.5 : 0, null, null, v.paint || '');
+        queueOrPlace(ITEM_MAP[v.id], x, y, v.rot, { f, x, y, kind: 'base', key: k }, yBase, v.halfHeight ? -FLOOR_H * 0.5 : 0, null, null, v.paint || '', !!v.solid);
       }
       for (const [k, v] of Object.entries(fl.edge)) {
         const [x, y, r] = k.split(',').map(Number);
-        queueOrPlace(ITEM_MAP[v.id], x, y, r, { f, x, y, kind: 'edge', key: k }, yBase, v.upperHalf ? FLOOR_H * 0.5 : 0, null, null, v.paint || '');
+        queueOrPlace(ITEM_MAP[v.id], x, y, r, { f, x, y, kind: 'edge', key: k }, yBase, v.upperHalf ? FLOOR_H * 0.5 : 0, null, null, v.paint || '', !!v.solid);
       }
       for (const [k, v] of Object.entries(fl.attach)) {
         const [x, y, r] = k.split(',').map(Number);
-        queueOrPlace(ITEM_MAP[v.id], x, y, r, { f, x, y, kind: 'attach', key: k }, yBase, 0, null, null, v.paint || '');
+        queueOrPlace(ITEM_MAP[v.id], x, y, r, { f, x, y, kind: 'attach', key: k }, yBase, 0, null, null, v.paint || '', !!v.solid);
       }
       for (const [k, v] of Object.entries(fl.pillar)) {
         const [x, y] = k.split(',').map(Number);
         const ep = (v.fx !== undefined && v.fz !== undefined) ? { fx: v.fx, fz: v.fz } : null;
-        queueOrPlace(ITEM_MAP[v.id], x, y, v.rot, { f, x, y, kind: 'pillar', key: k }, yBase, 0, ep, null, v.paint || '');
+        queueOrPlace(ITEM_MAP[v.id], x, y, v.rot, { f, x, y, kind: 'pillar', key: k }, yBase, 0, ep, null, v.paint || '', !!v.solid);
       }
       for (const obj of fl.objects) {
         const baseCell = fl.base[`${obj.x},${obj.y}`];
         const onHalfFloor = f >= 1 && (baseCell?.id === 'half_floor' || baseCell?.halfHeight);
         const extraY = (obj.fy !== undefined) ? obj.fy : (onHalfFloor ? -FLOOR_H * 0.5 : 0);
         const ep = (obj.fx !== undefined && obj.fz !== undefined) ? { fx: obj.fx, fz: obj.fz } : null;
-        queueOrPlace(ITEM_MAP[obj.id], obj.x, obj.y, obj.rot, { f, x: obj.x, y: obj.y, kind: 'object', uid: obj.uid }, yBase, extraY, ep, obj.decorKey || null, obj.paint || '');
+        queueOrPlace(ITEM_MAP[obj.id], obj.x, obj.y, obj.rot, { f, x: obj.x, y: obj.y, kind: 'object', uid: obj.uid }, yBase, extraY, ep, obj.decorKey || null, obj.paint || '', !!obj.solid);
       }
     }
 
-    // Flush spatially chunked instanced GLB batches with exact world bounding spheres for instant frustum culling
+    // Flush spatially chunked instanced batches with exact world bounding spheres for instant frustum culling
     for (const [, bucket] of instanceBuckets) {
-      const { item, decorKey, paint, list } = bucket;
-      const sample = decorKey
-        ? GlbManager.buildDecorInstance(decorKey, 0, null)
-        : GlbManager.buildCalibratedInstance(item, 0, null);
+      const { item, decorKey, paint, solid, list } = bucket;
+      const sample = solid
+        ? this.buildSolidSample(item, paint, useFastMat)
+        : (decorKey
+          ? GlbManager.buildDecorInstance(decorKey, 0, null)
+          : GlbManager.buildCalibratedInstance(item, 0, null));
       if (!sample) continue;
       const childMeshes = [];
       sample.traverse(ch => { if (ch.isMesh) childMeshes.push(ch); });
@@ -3788,9 +3924,9 @@ const Raft3D = {
         sample.userData.pick = itm.meta;
         childMeshes.forEach(cm => {
           cm.userData.pick = itm.meta;
-          if (paint || useFastMat) cm.material = GlbManager.getPaintedMaterial(cm.material, paint, useFastMat);
-          if (noCast) cm.castShadow = false;
-          cm.receiveShadow = allowShadows;
+          if (!solid && (paint || useFastMat)) cm.material = GlbManager.getPaintedMaterial(cm.material, paint, useFastMat);
+          if (noCast || cm.material?.transparent) cm.castShadow = false;
+          cm.receiveShadow = allowShadows && !cm.material?.transparent;
         });
         this.worldGroup.add(sample);
         this.pickEntries.push({ instanced: false, obj: sample, cx: itm.wx, cy: itm.cy, cz: itm.wz, r: itm.rad, pick: itm.meta });
@@ -3800,11 +3936,12 @@ const Raft3D = {
 
       const cast = allowShadows && !((item.layer === 'base' && item.placeRule === 'water_level') || item.id === 'decor_prop');
       const imList = childMeshes.map(cm => {
-        const mat = (paint || useFastMat) ? GlbManager.getPaintedMaterial(cm.material, paint, useFastMat) : cm.material;
+        const mat = (!solid && (paint || useFastMat)) ? GlbManager.getPaintedMaterial(cm.material, paint, useFastMat) : cm.material;
         const im = new THREE.InstancedMesh(cm.geometry, mat, list.length);
         im.frustumCulled = false;
-        im.castShadow = cast;
-        im.receiveShadow = allowShadows;
+        im.castShadow = cast && !mat?.transparent;
+        im.receiveShadow = allowShadows && !mat?.transparent;
+        if (mat?.transparent) im.renderOrder = 3;
         return im;
       });
       let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity, minZ = Infinity, maxZ = -Infinity, maxRad = 1;
@@ -5924,7 +6061,9 @@ function placeAt(f, x, y, item, rot) {
   if (!val.ok) { showToast(val.reason, true); return false; }
   pushHistory();
   const fl = state.floors[f];
-  const pTag = state.brushPaint ? { paint: state.brushPaint } : {};
+  const pTag = {};
+  if (state.brushPaint) pTag.paint = state.brushPaint;
+  if (state.brushSolid && Raft3D.SOLID_IDS.has(item.id)) pTag.solid = true;
   if (item.layer === 'base') fl.base[`${x},${y}`] = { id: item.id, rot, ...pTag };
   else if (item.layer === 'edge') fl.edge[`${x},${y},${rot}`] = { id: item.id, rot, ...pTag };
   else if (item.layer === 'attach') fl.attach[`${x},${y},${rot}`] = { id: item.id, rot, ...pTag };
@@ -6590,6 +6729,34 @@ function renderFloors() {
   document.getElementById('lblCurFloor').textContent = `${state.curFloor + 1}층`;
   document.getElementById('floorGrid').innerHTML = [0,1,2,3,4,5].map(f => `<button class="floor-btn ${state.curFloor === f ? 'active' : ''}" onclick="setCurFloor(${f})">${f + 1}F</button>`).join('');
 }
+function toggleBrushSolid() {
+  state.brushSolid = !state.brushSolid;
+  document.getElementById('btnBrushSolid')?.classList.toggle('active', state.brushSolid);
+  showToast(state.brushSolid ? '매끈 마감 ON (단단한 나무 + 통창 유리)' : '기본 나무 마감');
+}
+function setSolidSelected(enable) {
+  if (!RoomManager.requireEdit()) return;
+  const refs = getSelectedRefs();
+  if (!refs.length) return;
+  pushHistory();
+  let cnt = 0;
+  for (const r of refs) {
+    const fl = state.floors[r.f]; if (!fl) continue;
+    let target = null;
+    if (r.kind === 'base') target = fl.base[r.key];
+    else if (r.kind === 'edge') target = fl.edge[r.key];
+    else if (r.kind === 'attach') target = fl.attach[r.key];
+    else if (r.kind === 'pillar') target = fl.pillar[r.key];
+    else if (r.kind === 'object') target = fl.objects.find(o => o.uid === r.uid);
+    if (target && Raft3D.SOLID_IDS.has(target.id)) {
+      if (enable) target.solid = true; else delete target.solid;
+      cnt++;
+    }
+  }
+  syncAllViews();
+  renderInspector();
+  showToast(`${cnt}개 구조물을 ${enable ? '매끈 마감(단단한 나무)' : '기본 나무 마감'}으로 변경했습니다.`);
+}
 function renderPaintBar() {
   const el = document.getElementById('paintBar');
   if (!el) return;
@@ -6631,7 +6798,7 @@ function renderPaintSwatchesHTML(activeKey) {
     Object.entries(GlbManager.PAINT_PALETTE).map(([k, p]) =>
       `<button class="paint-dot ${activeKey === k ? 'active' : ''}" style="background:${p.hex};" title="${p.name}" onclick="paintSelected('${k}')"></button>`
     ).join('')
-  }</div></div>`;
+  }</div></div><div class="insp-paint-row"><span style="font-size:11px;font-weight:500;color:var(--fg-subtle);">벽/바닥 마감</span><div style="display:flex;gap:4px;"><button class="btn sm" onclick="setSolidSelected(false)">기본 나무</button><button class="btn sm" onclick="setSolidSelected(true)">매끈 신축</button></div></div>`;
 }
 function renderInspector() {
   const pop = document.getElementById('selPopover'), body = document.getElementById('inspBody'), coord = document.getElementById('inspCoord');
@@ -9021,8 +9188,9 @@ window.RaftArchitectTests = {
       const baseMat = new THREE.MeshStandardMaterial({ color: 0xa47040 });
       const whiteStd = GlbManager.getPaintedMaterial(baseMat, 'white', false);
       const charFast = GlbManager.getPaintedMaterial(baseMat, 'charcoal', true);
-      assert('래프트 페인트 시스템(화이트/차콜 머티리얼 및 1인칭 경량 셰이더) 동작',
-        !!(whiteStd && whiteStd !== baseMat && charFast && charFast.isMeshLambertMaterial && document.querySelectorAll('#paintBar .paint-dot').length === 6)
+      const solidWin = Raft3D.buildSolidSample(ITEM_MAP.window, 'white', false);
+      assert('래프트 페인트 및 매끈 마감(단단한 나무 + 통창 유리) 시스템 동작',
+        !!(whiteStd && whiteStd !== baseMat && charFast && charFast.isMeshLambertMaterial && solidWin && solidWin.children.length >= 5 && document.querySelectorAll('#paintBar .paint-dot').length === 6)
       );
       }
     });
