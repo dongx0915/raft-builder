@@ -1185,8 +1185,8 @@
         <button class="btn sm" onclick="Raft3D.resetCamera()">초기화</button>
         <div class="bar-sep"></div>
         <div class="slicer-wrap">
-          <span>표시 <b id="lblMaxFloor">10F</b></span>
-          <input type="range" id="maxFloorSlider" min="1" max="10" value="10" oninput="setMaxVisibleFloor(this.value)" />
+          <span>표시 <b id="lblMaxFloor">14F</b></span>
+          <input type="range" id="maxFloorSlider" min="1" max="14" value="14" oninput="setMaxVisibleFloor(this.value)" />
         </div>
         <div class="bar-sep"></div>
         <span id="snapFloorBadge" style="font-size:11.5px;font-weight:500;color:var(--fg-body);padding:0 8px;white-space:nowrap;">자동 적층</span>
@@ -1598,7 +1598,7 @@ const BUILD_MIN = -32;  // 44 tiles West/North from origin
 const BUILD_MAX = 56;   // 44 tiles East/South from origin
 const GRID_SIZE = BUILD_MAX - BUILD_MIN; // 88x88 = 7,744 buildable tiles!
 const FLOOR_H = 1.6;
-const MAX_FLOORS = 10; // 0..9 (displayed as 1F..10F)
+const MAX_FLOORS = 14; // 0..13 (displayed as 1F..14F)
 
 const MATS = {
   plank: '판자', plastic: '플라스틱', palm: '야자잎', scrap: '고철', nail: '못', rope: '로프',
@@ -2102,7 +2102,7 @@ const state = {
   viewMode: '3d',
   tool: 'place',
   curFloor: 0, // 0 = 1F
-  maxVisFloor: 10,
+  maxVisFloor: 14,
   brushId: 'anchor',
   brushRot: 0,
   brushPaint: '',
@@ -2469,6 +2469,7 @@ const GlbManager = {
     charcoal: { name: '차콜', hex: '#282b32', rgb: [40, 43, 50], floor: 0.55 },
     sand: { name: '샌드', hex: '#e6dcc6', rgb: [230, 220, 198], floor: 0.74 },
     red: { name: '레드', hex: '#b44c3a', rgb: [180, 76, 58], floor: 0.62 },
+    crimson: { name: '진홍', hex: '#7a2520', rgb: [122, 37, 32], floor: 0.52 },
     sage: { name: '세이지', hex: '#86a28c', rgb: [134, 162, 140], floor: 0.68 },
     sky: { name: '스카이', hex: '#7eb7d4', rgb: [126, 183, 212], floor: 0.68 }
   },
@@ -9153,7 +9154,7 @@ window.RaftArchitectTests = {
       const tp1 = GlbManager.ensureTier3Manifest();
       const tp2 = GlbManager.ensureTier3Manifest();
       assert('래프트 페인트 및 공식 Tier 3(단단한 나무) 22종 로더 동작',
-        !!(whiteStd && whiteStd !== baseMat && charFast && charFast.isMeshLambertMaterial && Raft3D.SOLID_IDS.size === 22 && (tp1 === tp2 || location.protocol === 'file:') && document.querySelectorAll('#paintBar .paint-dot').length === 7)
+        !!(whiteStd && whiteStd !== baseMat && charFast && charFast.isMeshLambertMaterial && Raft3D.SOLID_IDS.size === 22 && (tp1 === tp2 || location.protocol === 'file:') && document.querySelectorAll('#paintBar .paint-dot').length === 8)
       );
       }
     });

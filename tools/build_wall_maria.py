@@ -25,7 +25,7 @@ True Circular Geometry centered at (12, 12) on the 88x88 grid:
 import json, math, os, time, urllib.request
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-MAX_FLOORS = 10  # 1F..10F (allows 10-story Colossal Titan towering 4 floors above 6F Wall Maria!)
+MAX_FLOORS = 14  # 1F..14F (allows high-resolution 13-story anatomical Colossal Titan towering over 6F Wall Maria!)
 
 floors = [
     {"base": {}, "edge": {}, "attach": {}, "pillar": {}, "objects": [], "occ": {}}
@@ -504,199 +504,288 @@ add_obj(0, 15, -5, "water_tank", 0)
 add_obj(0, 9, -5, "water_tank", 0)
 
 # ==============================================================================
-# 7. ANIME SCENE #1 — THE 10-STORY COLOSSAL TITAN PEEKING OVER SHIGANSHINA WALL!
-#    (Episode 1 Iconic Scene: "그날 인류는 떠올렸다..." — 60m 초대형 거인이 시간시나 구
-#     외벽(y=40, 6F) 너머로 두 손을 성벽 위에 얹고 시가지를 내려다보는 장면 100% 바닐라 블록 조형!)
+# 7. ANIME SCENE #1 — ULTRA-DETAILED 13-STORY ANATOMICAL COLOSSAL TITAN!
+#    (100% Vanilla Raft Tier 3 Solid Wood + Official Paint Mill red / crimson / white / charcoal!)
+#    - High-resolution 9-wide x 6-story sculpted oval skull with true 3D Z-depth relief:
+#      protruding brow ridge, menacing almond eye slits, glowing recessed eyeballs, hollow
+#      skeletal nose cavity, protruding zygomatic cheekbones, double-row exposed white teeth,
+#      masseter jaw muscles, tapered chin, muscular tendon neck, sloping trapezius shoulders,
+#      exposed white ribcage/clavicles, and two 4-fingered hands gripping the top of Wall Maria!
 # ==============================================================================
 def build_colossal_titan():
-    # Base oceanic footing (y=42..44, x=7..17) directly outside South Shiganshina Outer Wall (y=40)!
-    # 1) Two separated muscular legs rising out of the sea (f=0..2, slim anatomical depth y=42..44):
-    for lx_range in (range(8, 11), range(14, 17)):
+    # 1) Massive Muscular Legs rising out of the sea (f=0..2, y=42..45, 3-tone crimson/red/white striations):
+    for lx_range in (range(7, 11), range(14, 18)):
         for x in lx_range:
-            for y in range(42, 45):
-                is_rim = (x in (lx_range.start, lx_range.stop - 1) or y in (42, 44))
-                set_base(0, x, y, "reinforced" if is_rim else "foundation", 0, "red", True)
+            for y in range(42, 46):
+                is_rim = (x in (lx_range.start, lx_range.stop - 1) or y in (42, 45))
+                set_base(0, x, y, "reinforced" if is_rim else "foundation", 0, "crimson", True)
                 for f in range(3):
-                    if y == 42: set_edge(f, x, y, 0, "wall", "white" if x in (9, 15) else "red", True)
-                    if y == 44: set_edge(f, x, y, 2, "wall", "red", True)
-                    if x == lx_range.start: set_edge(f, x, y, 3, "wall", "red", True)
-                    if x == lx_range.stop - 1: set_edge(f, x, y, 1, "wall", "red", True)
+                    if y == 42:
+                        p = "white" if x in (8, 16) else ("crimson" if x in (7, 17) else "red")
+                        set_edge(f, x, y, 0, "wall", p, True)
+                    if y == 45: set_edge(f, x, y, 2, "wall", "crimson", True)
+                    if x == lx_range.start: set_edge(f, x, y, 3, "wall", "crimson", True)
+                    if x == lx_range.stop - 1: set_edge(f, x, y, 1, "wall", "crimson", True)
 
-    # 2) V-Taper Muscular Torso & Broad Colossal Shoulders (f=3..5, slim anatomical depth y=42..44!):
-    #    - f=3: narrow muscular waist (x=8..16)
-    #    - f=4: broad ribcage chest (x=7..17)
-    #    - f=5: massive broad shoulders (x=6..18) right at Wall Maria's height!
-    for f, (tx0, tx1) in ((3, (8, 16)), (4, (7, 17)), (5, (6, 18))):
+    # 2) Broad V-Taper Anatomical Torso, Ribcage & 15-Wide Shoulders (f=3..5, y=42..45):
+    for f, (tx0, tx1) in ((3, (7, 17)), (4, (6, 18)), (5, (5, 19))):
         for x in range(tx0, tx1 + 1):
-            for y in range(42, 45):
-                set_base(f, x, y, "floor", 0, "red", True)
+            for y in range(42, 46):
+                set_base(f, x, y, "floor", 0, "crimson", True)
         for x in range(tx0, tx1 + 1):
-            # Front flayed chest facing North (y=42, dir=0) with vertical white sternum & rib stripes!
-            chest_p = "white" if (x in (10, 12, 14) and f in (3, 4)) else "red"
+            # 3-tone flayed chest: white sternum (x=12), crimson deep valleys, red muscle bellies!
+            if x == 12:
+                chest_p = "white"
+            elif x in (9, 15) and f in (3, 4):
+                chest_p = "crimson"
+            elif x in (tx0, tx1):
+                chest_p = "crimson"
+            else:
+                chest_p = "red"
             set_edge(f, x, 42, 0, "wall", chest_p, True)
-            set_edge(f, x, 44, 2, "wall", "white" if x == 12 else "red", True)  # Exposed white spine down the back!
-        for y in range(42, 45):
-            set_edge(f, tx0, y, 3, "wall", "red", True)
-            set_edge(f, tx1, y, 1, "wall", "red", True)
-        for px in (9, 12, 15):
-            if tx0 <= px <= tx1:
-                set_pillar(f, px, 42, "pillar", 0, "white", True)
+            # Back anatomy: exposed white spinal column (x=12) + white scapulae (x=8,16) + crimson lats!
+            back_p = "white" if (x == 12 or (f == 4 and x in (8, 16))) else ("red" if abs(x - 12) <= 3 else "crimson")
+            set_edge(f, x, 45, 2, "wall", back_p, True)
+        for y in range(42, 46):
+            set_edge(f, tx0, y, 3, "wall", "crimson", True)
+            set_edge(f, tx1, y, 1, "wall", "crimson", True)
+        # Horizontal white ribcage bones & clavicles (horiz_pillar!) projecting in 3D relief!
+        for rx in (8, 10, 14, 16):
+            if tx0 < rx < tx1:
+                set_pillar(f, rx, 42, "horiz_pillar", 0, "white", True)
 
-    # Smooth shoulder top cap (f=6) ONLY on outer shoulders x=6..18 (leaving clear central neck silhouette!):
-    for x in range(6, 19):
-        for y in range(42, 45):
-            set_base(6, x, y, "floor", 0, "red", True)
-    # Sloping outer deltoid caps (x=6..9 and x=15..18) so shoulders curve organically down into arms!
+    # 3) Sculpted Sloping Trapezius & Rounded Deltoid Shoulders (f=6, x=5..19, y=42..45):
+    for x in range(5, 20):
+        for y in range(42, 46):
+            set_base(6, x, y, "floor", 0, "red" if 8 <= x <= 16 else "crimson", True)
+    # Sloping outer deltoids (flush at fy=0 so zero floating bevels!):
+    for y in range(42, 46):
+        add_obj(6, 5, y, "roof", 1, "crimson", solid=True)
+        add_obj(6, 19, y, "roof", 3, "crimson", solid=True)
+    # Sloping trapezius muscles connecting shoulders seamlessly up into the neck:
     for y in range(42, 45):
-        add_obj(6, 6, y, "roof", 1, "red", solid=True)
-        add_obj(6, 18, y, "roof", 3, "red", solid=True)
+        add_obj(6, 9, y, "roof", 1, "red", solid=True)
+        add_obj(6, 15, y, "roof", 3, "red", solid=True)
 
-    # 3) TWO SEPARATED MUSCULAR ARMS REACHING FORWARD & GRIPPING THE TOP OF SHIGANSHINA WALL MARIA (y=40, f=5..6)!
-    #    Left Arm & Hand (x=6..8) + Right Arm & Hand (x=16..18) gripping right over the battlements!
-    for hx0, hx1 in ((6, 8), (16, 18)):
-        # Forearm bridging forward from shoulder (y=42) to Wall Maria rim (y=40..41) at f=5:
+    # 4) TWO MASSIVE MUSCULAR ARMS & 4-FINGERED HANDS GRIPPING THE TOP OF SHIGANSHINA WALL (y=39..41, f=5..6)!
+    #    Left Hand (x=5..8) & Right Hand (x=16..19) reaching over the 6F battlements!
+    for hx0, hx1 in ((5, 8), (16, 19)):
         for x in range(hx0, hx1 + 1):
             for y in (40, 41):
-                set_base(5, x, y, "floor", 0, "red", True)
+                set_base(5, x, y, "floor", 0, "crimson", True)
                 set_base(6, x, y, "floor", 0, "red", True)
-            # Thick red forearm walls on outer/inner sides:
-            set_edge(5, hx0, 41, 3, "wall", "red", True)
-            set_edge(5, hx1, 41, 1, "wall", "red", True)
-            # Massive fingers curled OVER the inner edge of Shiganshina's wall (y=40, facing North into town!):
-            set_edge(5, x, 40, 0, "wall", "red", True)         # Crimson fingertips gripping inside the wall!
-            set_edge(6, x, 40, 0, "half_wall", "white", True)  # Exposed white skeletal knuckles on top!
-            set_pillar(5, x, 40, "pillar", 0, "white", True)   # Finger tendon lines!
-            set_edge(5, x, 39, 2, "half_wall", "red", True, upper_half=True)  # Overhanging fingertips!
+            # Muscular forearm sides:
+            set_edge(5, hx0, 41, 3, "wall", "crimson", True)
+            set_edge(5, hx1, 41, 1, "wall", "crimson", True)
+            # Sculpted curved red hand knuckles gripping top of Wall Maria (y=40, f=6):
+            add_obj(6, x, 40, "roof", 2, "red" if (x % 2 == 0) else "crimson", solid=True)
+            # Exposed white bony knuckle joints & tendon ridges:
+            set_edge(6, x, 40, 0, "half_wall", "white", True)
+            set_pillar(5, x, 40, "pillar", 0, "white", True)
+            # Thick crimson fingers hanging down inside Shiganshina's outer wall (y=40 & y=39)!
+            set_edge(5, x, 40, 0, "wall", "red" if (x % 2 == 0) else "crimson", True)
+            set_edge(5, x, 39, 2, "half_wall", "crimson" if x in (hx0, hx1) else "red", True, upper_half=True)
 
-    # 4) DISTINCT NARROWER MUSCULAR NECK (f=6, x=11..13, y=42..43 — 3 wide x 2 deep -> instant human Titan silhouette!)
-    for x in range(11, 14):
-        for y in (42, 43):
-            set_base(6, x, y, "floor", 0, "red", True)
-        set_edge(6, x, 42, 0, "wall", "white" if x == 12 else "red", True)  # Trachea/neck tendon!
-        set_edge(6, x, 43, 2, "wall", "white" if x == 12 else "red", True)
-        set_pillar(6, x, 42, "pillar", 0, "white", True)
-    for y in (42, 43):
-        set_edge(6, 11, y, 3, "wall", "red", True)
-        set_edge(6, 13, y, 1, "wall", "red", True)
-
-    # 5) SCULPTED ANATOMICAL COLOSSAL TITAN HEAD (f=7..9, x=10..14, y=41..43 — 5 wide x 3 deep x 3 stories!)
-    #    Towers unmistakably above Wall Maria (f=5) with distinct jaw, TWO piercing eyes, and rounded skull!
-    for f in (7, 8, 9):
-        for x in range(10, 15):
-            for y in range(41, 44):
-                set_base(f, x, y, "floor", 0, "charcoal" if (f == 7 and 11 <= x <= 13 and y == 41) else "red", True)
-        # Side & back skull walls (compact 3-deep cranium!)
-        for x in range(10, 15):
-            set_edge(f, x, 43, 2, "wall", "white" if x == 12 else "red", True)
-        for y in range(41, 44):
-            side_p = "white" if (f == 7 and y == 42) else "red"
-            set_edge(f, 10, y, 3, "wall", side_p, True)
-            set_edge(f, 14, y, 1, "wall", side_p, True)
-
-    # FRONT FACE SCULPTING (y=41, dir=0 facing NORTH straight into Shiganshina District!):
-    # A) f=7 — EXPOSED WHITE SKELETAL JAW & GRINNING TEETH (x=10..14):
-    set_edge(7, 10, 41, 0, "wall", "red", True)     # Left flayed jaw muscle
-    set_edge(7, 14, 41, 0, "wall", "red", True)     # Right flayed jaw muscle
-    for x in (11, 12, 13):
-        set_edge(7, x, 42, 0, "wall", "charcoal", True)              # Dark hollow mouth behind teeth!
-        set_edge(7, x, 41, 0, "railing", "white", True)              # Exposed grinning white teeth!
-        set_edge(7, x, 41, 0, "half_wall", "white", True, upper_half=True)
-        set_pillar(7, x, 41, "pillar", 0, "white", True)
-
-    # B) f=8 — TWO PIERCING COLOSSAL EYES, EXPOSED NOSE & CHEEKBONES (x=10..14):
-    set_edge(8, 10, 41, 0, "wall", "red", True)     # Left temple
-    set_edge(8, 14, 41, 0, "wall", "red", True)     # Right temple
-    # Center exposed white nasal bridge over dark nostril cavity (x=12):
-    set_edge(8, 12, 42, 0, "wall", "charcoal", True)
-    set_edge(8, 12, 41, 0, "half_wall", "white", True, upper_half=True)
-    # LEFT EYE (x=11) & RIGHT EYE (x=13): Deep red eye sockets -> stark white eyeballs -> dark charcoal pupils + lantern glow!
-    for ex in (11, 13):
-        set_edge(8, ex, 41, 0, "window", "red", True)
-        set_edge(8, ex, 42, 0, "wall", "white", True)
-        set_pillar(8, ex, 41, "pillar", 0, "charcoal", True)
-        set_attach(8, ex, 42, 0, "lantern")
-
-    # C) f=9 — FURROWED FOREHEAD & SMOOTH ROUNDED CRANIUM TOP (no boxy barn roof!):
+    # 5) SCULPTED ANATOMICAL NECK WITH STERNOCLEIDOMASTOID TENDONS (f=6, x=10..14, y=42..44):
     for x in range(10, 15):
-        set_edge(9, x, 41, 0, "half_wall", "white" if x == 12 else "red", True)
-        set_edge(9, x, 43, 2, "half_wall", "red", True)
-    for y in range(41, 44):
-        set_edge(9, 10, y, 3, "half_wall", "red", True)
-        set_edge(9, 14, y, 1, "half_wall", "red", True)
-    # Slim curved skull dome on f=9 (fy=0.8 so it caps right over the forehead smoothly!):
-    add_obj(9, 14, 43, "roof_corner", 0, "red", solid=True, fy=0.8)
-    add_obj(9, 10, 43, "roof_corner", 1, "red", solid=True, fy=0.8)
-    add_obj(9, 10, 41, "roof_corner", 2, "red", solid=True, fy=0.8)
-    add_obj(9, 14, 41, "roof_corner", 3, "red", solid=True, fy=0.8)
-    for x in (11, 12, 13):
-        add_obj(9, x, 43, "roof", 0, "red", solid=True, fy=0.8)
-        add_obj(9, x, 41, "roof", 2, "red", solid=True, fy=0.8)
-    add_obj(9, 10, 42, "roof", 1, "red", solid=True, fy=0.8)
-    add_obj(9, 14, 42, "roof", 3, "red", solid=True, fy=0.8)
-    for x in (11, 12, 13):
-        add_obj(9, x, 42, "roof_pyramid", 0, "red", solid=True, fy=0.8)
+        for y in range(42, 45):
+            set_base(6, x, y, "floor", 0, "crimson", True)
+        # Front throat: deep crimson center throat (x=12) flanked by bold white neck tendons (x=11, 13)!
+        nk_p = "white" if x in (11, 13) else ("crimson" if x == 12 else "red")
+        set_edge(6, x, 42, 0, "wall", nk_p, True)
+        set_edge(6, x, 44, 2, "wall", "white" if x == 12 else "crimson", True)
+        if x in (11, 13):
+            set_pillar(6, x, 42, "pillar", 0, "white", True)
+    for y in range(42, 45):
+        set_edge(6, 10, y, 3, "wall", "crimson", True)
+        set_edge(6, 14, y, 1, "wall", "crimson", True)
 
-    # 6) EXPLOSIVE WHITE STEAM PLUMES rising behind the shoulders (Episode 1 lightning/steam cloud!):
-    add_obj(6, 7, 44, "sail", 2, "white")
-    add_obj(6, 17, 44, "sail", 2, "white")
+    # 6) HIGH-RESOLUTION 9-WIDE x 6-STORY 3D ANATOMICAL COLOSSAL TITAN HEAD (f=7..12, x=8..16, y=40..45)!
+    #    Tapered oval jaw -> protruding cheekbones -> sunken scowling eyes -> overhanging brow -> curved cranium!
+
+    # A) f=7 — TAPERED LOWER JAW & CHIN (5-wide x=10..14, y=41..44 — smooth oval jaw taper!):
+    for x in range(10, 15):
+        for y in range(41, 45):
+            set_base(7, x, y, "floor", 0, "charcoal" if (11 <= x <= 13 and y == 41) else "crimson", True)
+        set_edge(7, x, 44, 2, "wall", "white" if x == 12 else "crimson", True)
+    for y in range(41, 45):
+        set_edge(7, 10, y, 3, "wall", "crimson", True)
+        set_edge(7, 14, y, 1, "wall", "crimson", True)
+    # Tapered jaw front: crimson chin corners (10,14) + ivory lower jawbone & lower white teeth (11..13)!
+    set_edge(7, 10, 41, 0, "wall", "crimson", True)
+    set_edge(7, 14, 41, 0, "wall", "crimson", True)
+    for x in (11, 12, 13):
+        set_edge(7, x, 42, 0, "wall", "charcoal", True)             # Dark inner throat/mouth!
+        set_edge(7, x, 41, 0, "half_wall", "white", True)           # Ivory lower chin bone!
+        set_edge(7, x, 41, 0, "railing", "white", True)             # Exposed lower teeth!
+        set_pillar(7, x, 41, "pillar", 0, "white", True)
+    # Angled bevels under the expanding jawline (x=9 & x=15):
+    for y in (41, 42, 43):
+        set_edge(7, 9, y, 3, "half_wall", "crimson", True, upper_half=True)
+        set_edge(7, 15, y, 1, "half_wall", "crimson", True, upper_half=True)
+
+    # B) f=8 — EXPOSED UPPER TEETH, GAPING MAW & MASSETER JAW MUSCLES (7-wide x=9..15, y=41..44):
+    for x in range(9, 16):
+        for y in range(41, 45):
+            set_base(8, x, y, "floor", 0, "charcoal" if (10 <= x <= 14 and y == 41) else "crimson", True)
+        set_edge(8, x, 44, 2, "wall", "white" if x == 12 else "crimson", True)
+    for y in range(41, 45):
+        set_edge(8, 9, y, 3, "wall", "red" if y == 42 else "crimson", True)
+        set_edge(8, 15, y, 1, "wall", "red" if y == 42 else "crimson", True)
+    # Flayed masseter jaw muscles stretching down on x=9 & x=15:
+    set_edge(8, 9, 41, 0, "wall", "red", True)
+    set_edge(8, 15, 41, 0, "wall", "red", True)
+    set_pillar(8, 9, 41, "pillar", 0, "white", True)
+    set_pillar(8, 15, 41, "pillar", 0, "white", True)
+    # 5-TILE WIDE EXPOSED UPPER SKELETAL TEETH & MAXILLA (x=10..14) over pitch-black maw (y=42)!
+    for x in range(10, 15):
+        set_edge(8, x, 42, 0, "wall", "charcoal", True)
+        set_edge(8, x, 41, 0, "railing", "white", True)
+        set_edge(8, x, 41, 0, "half_wall", "white", True, upper_half=True)  # Exposed upper maxilla gum bone!
+        set_pillar(8, x, 41, "pillar", 0, "white", True)
+
+    # C) f=9 — PROTRUDING CHEEKBONES (광대뼈), SUNKEN CHEEKS & HOLLOW SKELETAL NOSE (9-wide x=8..16, y=40..44):
+    for x in range(8, 17):
+        for y in range(41, 45):
+            set_base(9, x, y, "floor", 0, "crimson", True)
+        set_edge(9, x, 44, 2, "wall", "white" if x == 12 else "crimson", True)
+    for y in range(41, 45):
+        set_edge(9, 8, y, 3, "wall", "crimson", True)
+        set_edge(9, 16, y, 1, "wall", "crimson", True)
+    # Sunken dark crimson cheek walls at y=41:
+    for x in (8, 9, 10, 11, 13, 14, 15, 16):
+        ch_p = "red" if x in (10, 11, 13, 14) else "crimson"
+        set_edge(9, x, 41, 0, "wall", ch_p, True)
+    # PROTRUDING 3D ZYGOMATIC CHEEKBONES jutting forward onto y=40 (x=9..10 & x=14..15)!
+    for cx in (9, 10, 14, 15):
+        set_base(9, cx, 40, "floor", 0, "crimson", True)
+        add_obj(9, cx, 40, "roof", 2, "red", solid=True)  # Angled cheek muscle slope!
+        set_pillar(9, cx, 40, "horiz_pillar", 0, "white", True)  # Exposed white cheekbone arch!
+    # HOLLOW TRIANGULAR SKELETAL NASAL CAVITY (x=12):
+    set_edge(9, 12, 42, 0, "wall", "charcoal", True)                    # Pitch-black nasal cavity!
+    set_edge(9, 12, 41, 0, "half_wall", "white", True, upper_half=True) # White protruding nasal bone bridge!
+    set_pillar(9, 11, 41, "pillar", 0, "white", True)
+    set_pillar(9, 13, 41, "pillar", 0, "white", True)
+
+    # D) f=10 — MENACING DEEP-SET ALMOND EYES & FURROWED NASAL BRIDGE (9-wide x=8..16, y=41..45):
+    for x in range(8, 17):
+        for y in range(41, 45):
+            set_base(10, x, y, "floor", 0, "crimson", True)
+        set_edge(10, x, 44, 2, "wall", "white" if x == 12 else "crimson", True)
+    for y in range(41, 45):
+        set_edge(10, 8, y, 3, "wall", "crimson", True)
+        set_edge(10, 16, y, 1, "wall", "crimson", True)
+    # Outer temples (x=8,16) + furrowed center glabella (x=11,12,13):
+    set_edge(10, 8, 41, 0, "wall", "crimson", True)
+    set_edge(10, 16, 41, 0, "wall", "crimson", True)
+    set_edge(10, 11, 41, 0, "wall", "red", True)
+    set_edge(10, 12, 41, 0, "wall", "crimson", True)  # Deep angry brow furrow!
+    set_edge(10, 13, 41, 0, "wall", "red", True)
+    set_pillar(10, 12, 41, "pillar", 0, "white", True)
+    # LEFT EYE (x=9..10, 2 tiles wide!) & RIGHT EYE (x=14..15, 2 tiles wide!):
+    # Heavy scowling crimson upper eyelid (half_wall upperHalf) + deep recessed white eyeball (y=42) + sharp dark pupil + glowing glare!
+    for ex in (9, 10, 14, 15):
+        set_edge(10, ex, 41, 0, "half_wall", "crimson", True, upper_half=True)  # Heavy scowling eyelid slit!
+        set_edge(10, ex, 42, 0, "wall", "white", True)                          # Stark white sclera staring down!
+        if ex in (10, 14):
+            # Piercing dark iris/pupil focused inward/downward straight at Shiganshina!
+            set_pillar(10, ex, 41, "pillar", 0, "charcoal", True)
+            set_attach(10, ex, 42, 0, "lantern")
+
+    # E) f=11 — HEAVY PROTRUDING FOREHEAD BROW OVERHANG (y=40!) & TAPERED TEMPLES (7-wide x=9..15):
+    #    Protruding brow slab at y=40 casts a dramatic shadow over the sunken eyes below!
+    for x in range(9, 16):
+        for y in range(40, 45):
+            set_base(11, x, y, "floor", 0, "crimson", True)
+        # Organic flayed forehead muscle: crimson anger furrow at center (x=12), red brow muscles + slim white fascia pillars!
+        fh_p = "crimson" if x in (9, 12, 15) else "red"
+        set_edge(11, x, 40, 0, "wall", fh_p, True)
+        if x in (10, 14):
+            set_pillar(11, x, 40, "pillar", 0, "white", True)
+        set_edge(11, x, 44, 2, "wall", "white" if x == 12 else "crimson", True)
+    for y in range(40, 45):
+        set_edge(11, 9, y, 3, "wall", "crimson", True)
+        set_edge(11, 15, y, 1, "wall", "crimson", True)
+    # Angled temple muscle bevels at x=8 & x=16 smoothing the transition from 9-wide eyes -> 7-wide forehead:
+    for y in (41, 42, 43, 44):
+        add_obj(11, 8, y, "roof", 1, "crimson", solid=True)
+        add_obj(11, 16, y, "roof", 3, "crimson", solid=True)
+
+    # F) f=12 — SMOOTH ROUNDED ANATOMICAL CRANIUM DOME (3-tier curved skull tapering organically!):
+    for x in range(9, 16):
+        for y in range(40, 45):
+            set_base(12, x, y, "floor", 0, "red", True)
+    add_hipped_roof(12, 9, 15, 40, 44, paint="red", solid=True)
+
+    # 7) EXPLOSIVE WHITE STEAM PLUMES billowing behind the Colossal Titan's neck & shoulders!
+    add_obj(6, 6, 45, "sail", 2, "white")
+    add_obj(6, 18, 45, "sail", 2, "white")
+    add_obj(7, 8, 44, "sail", 2, "white")
+    add_obj(7, 16, 44, "sail", 2, "white")
 
 build_colossal_titan()
 
 # ==============================================================================
-# 8. ANIME SCENE #2 — HIDDEN TWO-EYED WALL TITANS INSIDE THE CRUMBLED WALLS!
+# 8. ANIME SCENE #2 — HIGH-DETAIL SCULPTED WALL TITANS INSIDE CRUMBLED WALLS!
 #    (Season 1 Finale / Stohess Iconic Reveal: 무너진 성벽 균열 속에서 두 눈으로
-#     밖을 노려보는 '벽 거인' — 월 시나 동쪽 균열 + 월 마리아 서쪽 내부 단면!)
+#     밖을 노려보는 고해상도 3톤(진홍/레드/화이트) 벽 거인!)
 # ==============================================================================
 def build_wall_titans():
-    # A) ICONIC STOHESS BREACH IN WALL SINA (월 시나 동쪽 성벽 균열 — 시즌1 25화 엔딩 그대로!)
-    #    3-tile-wide TWO-EYED Wall Titan Face recessed 1 tile inside the crumbled white Wall Sina!
-    breach_ys = [13, 14, 15]
+    # A) ICONIC STOHESS BREACH IN WALL SINA (월 시나 남동쪽 성벽 균열 — 문과 겹치지 않는 깨끗한 5칸 폭!)
+    #    Centered on y=15..17 on the SE/East face of Wall Sina, with 3-tone crimson/red/white sculpted face,
+    #    heavy scowling eyelids, staring sideways eyes, skeletal nose, and jagged crumbled white stone slabs!
+    breach_ys = [14, 15, 16]
     for by in breach_ys:
         bx = max(x for (x, y) in SINA_CELLS if y == by)
         for bf in (1, 2, 3):
             floors[bf]["edge"].pop(f"{bx},{by},1", None)
-        # Jagged broken white wall remnants framing the crumbled crack:
-        if by in (13, 15):
+        if by in (14, 16):
             set_edge(1, bx, by, 1, "half_wall", "white", True)
             set_edge(3, bx, by, 1, "half_wall", "white", True, upper_half=True)
         tx = bx - 1
         for bf in (1, 2, 3):
-            set_base(bf, tx, by, "floor", 0, "red", True)
-        # Exposed white teeth & dark mouth cavity (f=1):
+            set_base(bf, tx, by, "floor", 0, "crimson", True)
+        # Exposed white teeth & dark mouth recess (f=1):
         set_edge(1, tx, by, 1, "railing", "white", True)
+        set_edge(1, tx, by, 1, "half_wall", "white", True, upper_half=True)
         set_edge(1, tx - 1, by, 1, "wall", "charcoal", True)
-        # TWO PIERCING WALL TITAN EYES at y=13 (left eye) & y=15 (right eye) + red/white nose bridge at y=14 (f=2)!
-        if by in (13, 15):
-            set_edge(2, tx, by, 1, "window", "red", True)
+        set_pillar(1, tx, by, "pillar", 0, "white", True)
+        # TWO MENACING SCOWLING EYES at y=14 & y=16 (heavy crimson eyelid half_wall + stark white sclera + dark pupil + glare)!
+        if by in (14, 16):
+            set_edge(2, tx, by, 1, "half_wall", "crimson", True, upper_half=True)
             set_edge(2, tx - 1, by, 1, "wall", "white", True)
             set_pillar(2, tx, by, "pillar", 0, "charcoal", True)
             set_attach(2, tx - 1, by, 1, "lantern")
         else:
             set_edge(2, tx, by, 1, "wall", "red", True)
             set_pillar(2, tx, by, "pillar", 0, "white", True)
-        # Crimson forehead pressed right under Wall Sina's top rampart (f=3):
-        set_edge(3, tx, by, 1, "wall", "white" if by == 14 else "red", True)
-        # Crumbled white stone rubble blocks at the base (f=0):
+        # Protruding red/crimson furrowed brow right under Wall Sina's top rampart (f=3):
+        set_edge(3, tx, by, 1, "wall", "white" if by == 15 else "red", True)
+        # Fallen white masonry rubble at the foot of the breach (f=0):
         set_edge(0, bx + 1, by, 3, "half_wall", "white", True)
 
-    # B) WALL MARIA INNER WALL CUTAWAY — 2 GIANT TWO-EYED WALL TITANS STANDING SHOULDER-TO-SHOULDER INSIDE THE WALL!
+    # B) WALL MARIA INNER WALL CUTAWAY — 2 SCULPTED 3-TONE WALL TITANS STANDING SHOULDER-TO-SHOULDER INSIDE THE WALL!
     for ty_center in (16, 20):
         wx = min(x for (x, y) in MARIA_CORE if y == ty_center)
         for dy in (-1, 0, 1):
             cy = ty_center + dy
             tx = wx + 1
             for bf in range(1, 5):
-                set_base(bf, tx, cy, "floor", 0, "red", True)
+                set_base(bf, tx, cy, "floor", 0, "crimson", True)
             if dy in (-1, 1):
                 set_edge(1, tx + 1, cy, 1, "half_wall", "sand", True)
                 set_edge(4, tx + 1, cy, 1, "half_wall", "sand", True, upper_half=True)
-            # Muscular torso (f=0..2):
+            # 3-tone anatomical torso with white ribcage & spine (f=0..2):
             for bf in (0, 1, 2):
-                set_edge(bf, tx, cy, 1, "wall", "white" if dy == 0 else "red", True)
-            # Teeth (f=3) & TWO PIERCING EYES (f=4, dy=-1 & dy=+1) right under the 6F Wall Maria Rampart!
+                set_edge(bf, tx, cy, 1, "wall", "white" if dy == 0 else ("red" if bf == 2 else "crimson"), True)
+            # Exposed white teeth & masseter jaw (f=3):
             set_edge(3, tx, cy, 1, "railing" if dy == 0 else "wall", "white" if dy == 0 else "red", True)
+            if dy == 0:
+                set_edge(3, tx - 1, cy, 1, "wall", "charcoal", True)
+                set_pillar(3, tx, cy, "pillar", 0, "white", True)
+            # Menacing scowling TWO EYES (f=4, heavy crimson upper eyelid slit + white eyeball + dark pupil + lantern)!
             if dy in (-1, 1):
-                set_edge(4, tx, cy, 1, "window", "red", True)
+                set_edge(4, tx, cy, 1, "half_wall", "crimson", True, upper_half=True)
                 set_edge(4, tx - 1, cy, 1, "wall", "white", True)
                 set_pillar(4, tx, cy, "pillar", 0, "charcoal", True)
                 set_attach(4, tx - 1, cy, 1, "lantern")
@@ -748,7 +837,7 @@ room_payload = {
         "passHash": ""
     },
     "state": {
-        "rev": 8,
+        "rev": 10,
         "by": "architect_bot",
         "byName": "Architect",
         "updatedAt": now,
